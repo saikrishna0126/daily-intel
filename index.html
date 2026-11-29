@@ -1922,19 +1922,496 @@ print(msg.content[0].text)</code></pre>
 <h2 style="background:#b45309">Career and industry growth (DevOps to Senior, SRE, Architect)</h2>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
-<div class="box" style="--c:#b45309"><h4>8-week roadmap (you are here: Week 2, Day 3)</h4>
+<div class="box" style="--c:#b45309"><h4>8-week roadmap (you are here: Week 2, Day 4)</h4>
 <div class="tw"><table><thead><tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr></thead><tbody>
 <tr><td>W1 (19-25 Nov)</td><td>Linux production troubleshooting, networking, shell scripting | Git/GitHub workflows</td><td>A triage runbook and a safe production shell script; a protected-branch repo with PR rules</td></tr>
-<tr style="background:#fef3c7"><td><strong>W2 (26 Nov-2 Dec) ◀ you are here (Day 3, Sat 28 Nov)</strong></td><td>Jenkins + CI/CD design (GitHub Actions/GitLab CI) | Docker in production and image security</td><td>A pipeline with test, scan, build and deploy stages; a hardened multi-stage image</td></tr>
-<tr><td>W3</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC, upgrades</td><td>A cluster with probes, limits, HPA, PDB and RBAC; a troubleshooting cheat sheet</td></tr>
+<tr style="background:#fef3c7"><td><strong>W2 (26 Nov-2 Dec) ◀ you are here (Day 4, Sun 29 Nov)</strong></td><td>Jenkins + CI/CD design (GitHub Actions/GitLab CI) | Docker in production and image security</td><td>A pipeline with test, scan, build and deploy stages; a hardened multi-stage image</td></tr>
+<tr><td>W3 (3-9 Dec)</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC, upgrades</td><td>A cluster with probes, limits, HPA, PDB and RBAC; a troubleshooting cheat sheet</td></tr>
 <tr><td>W4</td><td>Terraform and IaC at scale | AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3)</td><td>A Terraform module stack with remote state that builds a 3-tier AWS setup</td></tr>
 <tr><td>W5</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) | GCP basics + Ansible</td><td>A multi-cloud comparison note; an Ansible role run against test hosts</td></tr>
 <tr><td>W6</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch | Python automation + GitOps (Argo CD, Helm)</td><td>Dashboards and alerts for a sample app; a GitOps repo deployed by Argo CD</td></tr>
 <tr><td>W7</td><td>DevSecOps and cloud security | SRE: SLI/SLO, incident response, DR, FinOps</td><td>A secured pipeline; SLOs with error-budget policy; a DR test report</td></tr>
 <tr><td>W8</td><td>Platform engineering, HA system design, AIOps | Interview + leadership readiness, 90-day senior plan</td><td>An HA design document; mock interview notes; your 90-day senior plan</td></tr>
-</tbody></table></div></div>
+</tbody></table></div>
+<p class="meta">Progress: the class track is ahead of the calendar week, by design. Classes 19 and 20 (cloud security, SRE) are already on today's list, because GitOps and DevSecOps were taught on 28 Nov. The week themes are a guide, not a gate. Use the 8 weeks to build the outputs in the table, not just to read.</p></div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-11-29"><h3>Study plan: 29 Nov 2026 (Week 2, Day 4)</h3>
+<p class="meta">Sunday. Classes: cloud security (IAM least privilege, KMS, network); SRE (SLI, SLO, error budgets). Scenarios: Terraform drift and state (today's tools); a cost spike (senior level). Interview: real-time troubleshooting. Career: owning reliability. AIOps: guardrails for AI that acts (human approval, blast radius, audit). Recap tools today (deep): GCP, Ansible, Prometheus and Grafana. AI pro: guardrails, PII redaction and audit logging. Weekend learning and assessment included at the end.</p>
+
+<h4>1. You are here (roadmap)</h4>
+<p>Today is <strong>Sunday 29 Nov, Week 2, Day 4</strong>. Week 2 (26 Nov to 2 Dec) has the themes Jenkins with CI/CD design, and Docker in production with image security. The pipeline and container labs from earlier this week should be finished before the end of Week 2. The full 8-week table is at the top of this section.</p>
+<p><strong>What was covered this week:</strong> ELK and Python (26 Nov), GitOps and DevSecOps (28 Nov). Friday 27 Nov was not published (the run failed; see the weekend part). <strong>What comes next:</strong> Week 3 (from Thursday 3 Dec) starts with Kubernetes. <strong>Progress:</strong> today's two classes are items 19 and 20 of the 24-item skill track; Week 2 has 4 of 7 days elapsed. Week 2 ends Wednesday 2 Dec.</p>
+
+<h4>2. Two classes of the day</h4>
+
+<div class="box" style="--c:#0f766e"><h5>Class 1: Cloud security, IAM least privilege, KMS and network controls (permissions as a stack of guardrails)</h5>
+<p><strong>Objective.</strong> By the end you can explain why a single IAM policy is never the whole answer, and you can show which layer blocked an access in a real account.</p>
+
+<p><strong>Theory, from fundamentals.</strong> In AWS, a request is allowed only when every layer that applies allows it, and any explicit <code>Deny</code> wins over any <code>Allow</code>. Four layers matter for a 2y3m engineer. (1) <em>Service control policies</em> (SCPs) are set at the organization, OU or account level. They cap the maximum permissions for principals in member accounts and never grant anything by themselves. (2) <em>Identity policies</em> on a user or role say what that principal may do. (3) A <em>permissions boundary</em> caps a role's identity policies. (4) <em>Resource policies</em> (S3 bucket policy, KMS key policy, trust policy on a role) say who may reach the resource. Cross-account access needs both sides: the caller's identity policy and the target's resource or trust policy. The AWS docs say SCPs do not restrict service-linked roles.</p>
+
+<pre>
+  AWS Organization root
+  +--------------------------------------------------+
+  | SCP on OU "prod": deny region not in [ap-south-1] |  caps everything below
+  +------------------------+-------------------------+
+                           |
+        Account 111122223333 (payments)          Account 444455556666 (data)
+  +------------------------------------+    +-----------------------------------+
+  | role payments-api                  |    | KMS key "orders"                  |
+  |   identity policy: s3:GetObject    |    |   key policy: allow account root  |
+  |   permissions boundary: s3:*       |--->|   and role payments-api via grant |
+  +------------------------------------+    +-----------------------------------+
+  Effective permission = SCP  AND  boundary  AND  identity (plus resource policy)
+  Any explicit Deny anywhere = denied.   No allow anywhere = denied.
+</pre>
+
+<p><strong>KMS in one paragraph.</strong> Every KMS key has exactly one key policy, and the key policy is the primary access control. If you write a key policy that does not delegate to the account, IAM policies alone cannot grant use of that key. AWS states that no principal, including the root user or the key creator, has permissions on a key unless a key policy, IAM policy or grant allows it and nothing denies it. Grants are the right tool for services and short-lived use: they are a policy instrument that lets a principal use a key without a key policy edit.</p>
+
+<p><strong>Network layer.</strong> Security groups are stateful and allow-only. Network ACLs are stateless and evaluate rules in order. Private subnets reach S3 and DynamoDB through gateway endpoints, and other services through interface endpoints, so traffic never leaves the AWS network. The route table, not the subnet's name, decides whether traffic is public.</p>
+
+<p><strong>How it runs in real companies.</strong> Platform teams own the SCPs and a small set of guardrails: deny the root user, deny unapproved regions, deny turning off CloudTrail, and require encryption on storage. Application teams own their roles and keep them small. Access Analyzer and the last-accessed data are run every quarter to remove permissions that were never used. Break-glass access is a separate role with MFA, a short session and a page to the on-call lead.</p>
+
+<p><strong>Pitfalls you will meet.</strong> A deny-list SCP with no allow for the rest of the account blocks everything you did not list. A KMS key created with a key policy that names only a deleted role locks out the team. A boundary that is too strict makes a role fail with AccessDenied that looks like a bug in the app.</p>
+
+<pre>
+# Which SCPs apply to this account? Start at the org level.
+aws organizations list-policies --filter SERVICE_CONTROL_POLICY
+aws organizations list-policies-for-target --target-id 111122223333 --filter SERVICE_CONTROL_POLICY
+
+# Which actions did this role really use? Generate, then read the report.
+aws iam generate-service-last-accessed-details --arn arn:aws:iam::111122223333:role/payments-api
+aws iam get-service-last-accessed-details --job-id JOB_ID_FROM_PREVIOUS_STEP
+
+# Test a policy before you ship it, instead of guessing.
+aws iam simulate-principal-policy \
+  --policy-source-arn arn:aws:iam::111122223333:role/payments-api \
+  --action-names s3:GetObject kms:Decrypt s3:DeleteObject
+
+# Read the KMS key policy as it is stored.
+aws kms get-key-policy --key-id KEY_ID --policy-name default --output text
+</pre>
+
+<p><strong>Lab to try today (sandbox account only, about 40 minutes).</strong> (1) Create a role for a small app with an identity policy that uses <code>s3:*</code> on one bucket. (2) Run the app or a test script for ten minutes so the role is used. (3) Generate and read the last-accessed report. (4) Replace the policy with only the actions seen in the report. (5) Run <code>simulate-principal-policy</code> for one action that must be denied, such as <code>s3:DeleteObject</code>. <strong>Success looks like:</strong> the test shows implicitly denied for the removed action, the app still works, and you can name the layer that denies it.</p>
+
+<p><strong>Assignment.</strong> Write a least-privilege policy for a deploy role that pushes images to ECR and updates one ECS service. Show three things in one short note: the before and after policy, the simulation output, and the one guardrail (SCP or boundary) you would add so the role cannot widen itself. Accept it only if the role cannot call <code>iam:PassRole</code> on <code>*</code>.</p>
+</div>
+
+<div class="box" style="--c:#0f766e"><h5>Class 2: SRE, SLI, SLO and error budgets (turning reliability into a number people agree to)</h5>
+<p><strong>Objective.</strong> You can define an SLI and an SLO for a user journey, calculate the error budget, and set alerts that page on burn rate, not on noise.</p>
+
+<p><strong>Theory, from fundamentals.</strong> An <em>SLI</em> is a measure of service behaviour, usually a ratio: good events divided by valid events. The Google SRE book defines an <em>SLO</em> as "a target value or range of values for a service level that is measured by an SLI". The <em>error budget</em> is 1 minus the SLO. For 99.9 percent over 30 days, the budget is 0.1 percent of 43,200 minutes, which is 43.2 minutes of full outage or the equivalent in partial failures. The <em>burn rate</em> is the observed error ratio divided by the budget ratio. A burn rate of 1 uses the budget exactly over the window. A burn rate of 14.4 uses 2 percent of the monthly budget in one hour.</p>
+
+<pre>
+  user request --> load balancer / app --> SLI: good / valid (per 1 min)
+                                              |
+                                  rolling 30-day window
+                                              |
+              error budget = 1 - SLO  = 0.1 % = 43.2 min / 30 days
+                                              |
+     burn rate = error ratio / (1 - SLO)     -> page or ticket by policy
+                                              |
+        budget spent > 100 %  ->  freeze risky changes (policy agreed up front)
+</pre>
+
+<p><strong>Alerting on burn rate.</strong> The Google SRE Workbook recommends multiwindow, multi-burn-rate alerts. For a 99.9 percent SLO its published parameters are: page when the 1-hour window burns at 14.4 (2 percent of budget) and the 5-minute window confirms; page when the 6-hour window burns at 6 (5 percent) and the 30-minute window confirms; open a ticket for the 3-day window at burn rate 1 (10 percent). The Workbook also explains why an alert on instant error rate misses a 35x burn: it never alerts, yet it consumes the whole 30-day budget in 20.5 hours.</p>
+
+<p><strong>How it runs in real companies.</strong> A team picks two to four SLOs per service, from the user's point of view: availability of the checkout call, and latency of the p99 for a page load. They publish the SLO on the dashboard, and they write an error-budget policy: at 100 percent spent, only fixes ship. Product agrees to the policy before the budget runs out, not during the incident.</p>
+
+<pre>
+# Error ratio over 1 hour (server-side, from the load balancer or app metric)
+sum(rate(http_requests_total{job="checkout",code=~"5.."}[1h]))
+  /
+sum(rate(http_requests_total{job="checkout"}[1h]))
+
+# Burn rate for a 99.9 % SLO: that ratio divided by (1 - 0.999)
+(
+  sum(rate(http_requests_total{job="checkout",code=~"5.."}[1h]))
+    /
+  sum(rate(http_requests_total{job="checkout"}[1h]))
+) / (1 - 0.999)
+
+# Page condition (fast tier, short window confirms): burn > 14.4 over 1h and over 5m
+</pre>
+
+<p><strong>Pitfalls you will meet.</strong> An SLI measured inside the app misses requests that die at the load balancer, so measure as close to the user as you can. A p99 averaged across pods is meaningless; compute it from histogram buckets. Too many SLOs means nobody reads them. An SLO no one has ever missed is set too low to matter.</p>
+
+<p><strong>Lab to try today (about 40 minutes).</strong> (1) Pick one service you know. Write its SLI as a ratio in one sentence. (2) Set the SLO at 99.9 percent for 30 days, and calculate the budget in minutes (43.2 minutes). (3) Write the PromQL above against a test metric, or a counter you generate with a loop of curl calls. (4) Write both burn-rate conditions with the 14.4 and 6 thresholds. <strong>Success looks like:</strong> you can explain in one minute why a 35x burn is more dangerous than it looks, and the alert fires in a test where you inject 5xx responses for ten minutes.</p>
+
+<p><strong>Assignment.</strong> Write a one-page SLO document for one customer journey: the SLI definition, the SLO target and window, the budget in minutes, the two burn-rate alerts, and the error-budget policy with the name of the person who signs it. Accept it only if a developer who never met you could implement the alert from the page.</p>
+</div>
+<h4>3. Scenario practice</h4>
+<p class="meta">Two training scenarios. The numbers and names in them are invented for practice, not real incidents. Read the symptoms, answer the three guiding questions on paper, then open the solution.</p>
+
+<div class="box" style="--c:#ea580c"><h5>Scenario A (today's tools): the security group in production does not match Terraform</h5>
+<p><strong>Symptoms.</strong> Monday 09:10 IST, the nightly drift job posts a plan for the <code>prod-payments</code> stack. The plan wants to remove one ingress rule from <code>sg-0a41c9e2</code>: TCP 22 from 0.0.0.0/0. Nobody on the team remembers adding it, and the security scanner flags it as critical.</p>
+<pre>
+Terraform will perform the following actions:
+  # aws_security_group_rule.bastion_ssh will be destroyed
+  - resource "aws_security_group_rule" "bastion_ssh" {
+      - cidr_blocks = [ "0.0.0.0/0" ]
+      - from_port   = 22
+      - to_port     = 22
+      - protocol    = "tcp"
+      - security_group_id = "sg-0a41c9e2"
+    }
+Plan: 0 to add, 0 to change, 1 to destroy.
+
+CloudTrail (ticket INC-4471, 3 weeks ago):
+  AuthorizeSecurityGroupIngress  user=oncall-shared  sourceIP=203.0.113.44  console
+</pre>
+<p><strong>Constraints.</strong> Production is live and cannot have an unplanned restart. A change freeze is on for the holiday week. The bastion is still needed by two teams for emergency access.</p>
+<p><strong>Guiding questions.</strong> (1) What is the difference between "the state is wrong" and "the cloud changed"? Which one is this, and how do you prove it? (2) Should you accept the drift (update the code) or revert it (apply the code)? What decides it here? (3) What would have stopped a console edit from living for three weeks without anyone noticing?</p>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: confirm the drift is real, read-only.</strong> Run a refresh-only plan so nothing changes: <code>terraform plan -refresh-only -detailed-exitcode</code>. Exit code 2 means the plan has changes. Then confirm the live rule: <code>aws ec2 describe-security-groups --group-ids sg-0a41c9e2 --query 'SecurityGroups[0].IpPermissions'</code>.</p>
+<p><strong>Step 2: find who and when.</strong> <code>aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=sg-0a41c9e2 --max-results 20</code>. The event shows a shared on-call login from an office IP, three weeks ago, linked to INC-4471. That tells you the change was made in an incident and never reverted or recorded.</p>
+<p><strong>Step 3: decide.</strong> Port 22 open to the internet is a security exposure, and nothing in the code wants it. The decision is to revert, but in a controlled way: confirm with the bastion owners that they use SSM or a narrower CIDR, then change the code to the approved rule (for example, the office CIDR) and apply that rule only. Do not use <code>-target</code> as a habit; use it once, record it, and run a full plan afterwards.</p>
+<p><strong>Step 4: change record.</strong> Apply in the freeze window only with an approved emergency change, since it closes access. Run a full plan after the apply and confirm zero changes.</p>
+<p><strong>Root cause.</strong> A break-glass change was made in the console during an incident, and there was no step to reconcile it afterwards. Drift detection ran nightly, but its output went to a channel nobody owns.</p>
+<p><strong>Long-term prevention.</strong> (1) Restrict console write access for production security groups to a break-glass role with a session recording. (2) Use an AWS Config rule to flag security group changes not made by Terraform. (3) Give the nightly drift plan an owner and a ticket on any non-empty result. (4) Add a post-incident checklist item: "every console change is either reverted or written into code within 24 hours."</p>
+
+<p><strong>Sample change record and incident report (what good documentation looks like).</strong></p>
+<pre>
+Title: Revert public SSH ingress on prod-payments bastion security group
+Status: Closed  |  Severity: SEV-3 (security exposure, no confirmed misuse)  |  Date: Monday 09:10 IST
+
+Summary
+  An ingress rule allowing TCP/22 from 0.0.0.0/0 existed on sg-0a41c9e2 for 21 days.
+  It was added by a shared on-call login during INC-4471 and never recorded in code.
+
+Impact
+  Exposure window: 21 days. CloudTrail shows no SSH-related activity from unknown sources
+  in that window (checked on Monday 10:30 IST). No customer data was affected.
+
+Timeline (IST)
+  Day -21  Console change during INC-4471 by shared on-call login
+  Mon 09:10  Nightly drift plan posts one destroy for the rule
+  Mon 09:40  Drift confirmed with refresh-only plan (exit code 2); CloudTrail matched
+  Mon 10:05  Bastion owners confirm SSM access works; approved narrower CIDR
+  Mon 10:30  Emergency change approved by platform lead and security
+  Mon 10:45  Code updated to office CIDR; targeted apply; full plan shows zero changes
+
+Root cause
+  Break-glass console change was not reverted or written into code. No reconciliation step
+  existed after incidents. Drift output had no owner.
+
+Resolution
+  Rule reverted to approved CIDR via Terraform. Shared on-call login disabled.
+
+Action items
+  [ ] Restrict console write to prod security groups to break-glass role; owner: platform lead; due 15 Dec
+  [ ] AWS Config rule for security group changes outside Terraform; owner: security engineer; due 20 Dec
+  [ ] Nightly drift job posts to a team channel with an on-call owner; owner: DevOps lead; due 6 Dec
+  [ ] Add "revert or codify within 24 hours" to the incident checklist; owner: SRE lead; due 6 Dec
+</pre>
+</details>
+</div>
+
+<div class="box" style="--c:#ea580c"><h5>Scenario B (senior level): the cloud bill rose 38 percent in one week</h5>
+<p><strong>Symptoms.</strong> Thursday, the finance team asks why the AWS bill for the data platform account rose from about the usual weekly level to 38 percent above it. No deploys were announced. The only visible change is a new nightly job that moves files between buckets. The job's logs show it runs for 4 hours each night and reports success.</p>
+<pre>
+Cost Explorer (training data), week over week, account 555566667777
+  Service                         Usage type                  Change
+  EC2 - Other                     NatGateway-Bytes            +412 %
+  S3                              Requests-Tier1              +18 %
+  Data Transfer                   USE1-DataTransfer-Regional  +3 x
+
+VPC flow logs (sample): nightly job runners in private subnet 10.20.8.0/24
+  -> S3 endpoint s3.us-east-1.amazonaws.com via NAT gateway nat-0c77 (no S3 gateway endpoint in this VPC)
+</pre>
+<p><strong>Constraints.</strong> The job cannot be stopped without a data owner's approval. The data must stay in the same region for compliance. The fix must not slow the nightly deadline.</p>
+<p><strong>Guiding questions.</strong> (1) Which dimension of the bill tells you where to look first, and how do you group it to find the cause in minutes? (2) Which cost is caused by the path the traffic takes, not by the amount of data? (3) What is the smallest change that cuts the cost without breaking compliance, and what guardrail stops the next surprise?</p>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: group by usage type, not by service.</strong> Cost Explorer shows the cause faster when grouped by usage type. The CLI equivalent is <code>aws ce get-cost-and-usage --time-period Start=2026-11-19,End=2026-11-26 --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=USAGE_TYPE</code>. NAT gateway data processing (per GB) is the jump, which points at the network path.</p>
+<p><strong>Step 2: find the path.</strong> VPC flow logs show the job reaches S3 through a NAT gateway. Every gigabyte is charged as NAT data processing, and the data transfer line shows cross-AZ or regional traffic on top of it.</p>
+<p><strong>Step 3: fix the path.</strong> Add an S3 gateway VPC endpoint to the route tables of the private subnets, so S3 traffic bypasses the NAT gateway. A gateway endpoint for S3 has no hourly charge (check current pricing before quoting it to finance). Keep the job in us-east-1, which keeps it compliant. Measure the next night's NAT bytes.</p>
+<p><strong>Step 4: confirm and cap.</strong> After one night, the NAT bytes should drop sharply. Add a budget with an anomaly alert on the account, and a tag policy that puts an owner on every job's resources.</p>
+<p><strong>Root cause.</strong> A new job was deployed into a VPC without an S3 gateway endpoint, so its traffic went through a paid NAT gateway. No review looked at network path cost, and the budget alerts were set on the total only.</p>
+<p><strong>Long-term prevention.</strong> (1) A VPC module that creates the S3 and DynamoDB gateway endpoints by default. (2) A cost review step in the design checklist for data jobs: path, region, and expected bytes. (3) Anomaly detection on cost by usage type, not only on the total.</p>
+
+<p><strong>Sample change and cost report.</strong></p>
+<pre>
+Title: Route nightly S3 traffic through gateway endpoint in data platform VPC
+Summary: NAT data processing rose sharply after a new nightly job began reading from S3 via NAT.
+Impact: Weekly bill +38 % (training figure); compliance unaffected; no data moved outside us-east-1.
+Timeline: Thu 09:00 finance query -> 10:20 usage-type grouping shows NAT -> 11:00 flow logs confirm
+          path -> 12:30 endpoint added to private route tables -> next night NAT bytes down (measure)
+Root cause: Job deployed to a VPC with no S3 gateway endpoint. No path cost review; alerts only on total.
+Resolution: Gateway endpoint added to the two private route tables; job unchanged.
+Action items:
+  [ ] VPC module creates S3/DynamoDB gateway endpoints by default; owner: platform engineer; due 13 Dec
+  [ ] Anomaly alert on cost by usage type (NAT, data transfer); owner: FinOps lead; due 6 Dec
+  [ ] Data job design checklist includes path, region and expected bytes; owner: data platform lead; due 13 Dec
+</pre>
+</details>
+</div>
+
+<h4>4. Interview practice (real-time troubleshooting)</h4>
+<p class="meta">Three scenario questions at your level. Answer out loud first, then open each answer.</p>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q1.</strong> "Ten minutes after a deploy, the load balancer returns 502s for about 3 percent of requests. What do you do in the first five minutes?"</p>
+<details><summary>Show answer</summary><p><strong>Steps.</strong> (1) Decide whether to roll back before you investigate. If the error started with the deploy and the rollback is safe, roll back first and then find out why; the customer is the priority. (2) Check the target group health and the 502 source: a 502 from the ALB means the target closed the connection or returned an invalid response, while a 504 means the target did not respond in time. (3) Compare the new pods' readiness with the old ones; a probe that passes before the app is ready sends traffic early. (4) Check keep-alive: an app whose idle timeout is shorter than the load balancer's idle timeout closes connections the load balancer still uses. (5) Write what you saw in the incident channel every five minutes.</p>
+<p><strong>What the interviewer is checking.</strong> Do you put the customer first, do you separate 502 from 504, and do you know that readiness and keep-alive are common causes?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q2.</strong> "Database CPU is at 100 percent, and the app is slow. The team asks you to double the instance size. What do you do?"</p>
+<details><summary>Show answer</summary><p><strong>Steps.</strong> (1) Ask what changed in the last 24 hours: a deploy, a new query, a batch job, or a traffic change. (2) Look at the top queries by total time, not by single slow time, using the database's performance insights or slow query log. (3) Check connections: a connection pool that grew after a deploy can exhaust CPU through context switching. (4) If one query dominates, a missing index or a plan change is the likely fix, and a larger instance only hides it. (5) If the load is real growth, scale up now to stop the bleeding, and schedule the query work. Note that a resize causes a failover or restart on many engines, so schedule it or use a replica if you have one.</p>
+<p><strong>What the interviewer is checking.</strong> Do you diagnose before you spend money, do you know that a resize can cause downtime, and can you tell a growth problem from a query problem?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q3.</strong> "A Kubernetes worker goes NotReady at 19:30 during peak traffic. What do you check, and what do you tell the business?"</p>
+<details><summary>Show answer</summary><p><strong>Steps.</strong> (1) <code>kubectl get nodes -o wide</code> and <code>kubectl describe node</code>: read the conditions (MemoryPressure, DiskPressure, PIDPressure, Ready) and the last heartbeat. (2) Check whether other nodes in the same zone also went NotReady; a zone-wide problem is a cloud or network issue, not a node issue. (3) Check the pods on that node: did they move? A Deployment with a PodDisruptionBudget and enough replicas should be fine; a single-replica service is at risk now. (4) On the node (through SSM or SSH), check <code>systemctl status kubelet</code> and <code>journalctl -u kubelet --since "-30 min"</code>. (5) Business update: say which customer journey is affected, what is being done, and when the next update comes. Do not promise a time you cannot control.</p>
+<p><strong>What the interviewer is checking.</strong> Do you separate a single node from a zone event, do you protect the workload before you fix the node, and do you communicate in customer terms?</p></details></div>
+
+<h4>5. Industry pulse</h4>
+<p class="meta">Two incidents found by research. Each has the event date, and the publication date where it is known. Labels follow the hub's scale.</p>
+
+<div class="box" style="--c:#7c3aed"><h5>Incident 1: Nebius us-central1, managed Kubernetes control planes unreachable after a storm event, 19 Aug 2026</h5>
+<p><strong>What happened.</strong> A storm-related event at the data center building disabled the building management system and the chilled-water cooling plant. About 140 managed Kubernetes clusters were estimated to be unreachable at 16:15 to 16:23 UTC on 19 August. Engineers manually started the affected control-plane instances after finding a disk hot-plug bug, and then applied a controlled stop and start at scale.</p>
+<p><strong>Root cause (as the post-mortem states it).</strong> The triggering event was the storm-related failure at the data-centre building. The disk hot-plug bug slowed recovery. The publication date of the post-mortem was not confirmed in my check.</p>
+<p><strong>Impact.</strong> Control planes unreachable for the affected clusters. Workloads on the worker nodes may keep running while the API is down, but you cannot deploy, scale or repair during that time.</p>
+<p><strong>Prevention.</strong> Test control-plane recovery from a cold start, not only from a clean restart. Keep a runbook for manual control-plane recovery, and rehearse it. Keep a second path to the cluster for emergency access.</p>
+<p><strong>Lesson for you.</strong> Ask your managed Kubernetes provider the question "what happens to the control plane if one building loses power and cooling?" and write down the answer you get.</p>
+<p><span class="tag ok">Confirmed</span> from the provider's own post-mortem: <a href="https://nebius.com/blog/posts/incident-post-mortem-analysis-us-central1-service-disruption-on-august-19">Nebius post-mortem, us-central1, 19 Aug 2026</a>.</p></div>
+
+<div class="box" style="--c:#7c3aed"><h5>Incident 2: Azure West US, IP routes removed from more devices than intended during maintenance, 23 Jul 2026</h5>
+<p><strong>What happened (as reported).</strong> A secondary blog reports that a routine maintenance step removed IP routes from more devices than intended, because a bug in the software that converts maintenance requests widened the scope. It also says the preliminary post-incident report named that bug.</p>
+<p><strong>Why it is labelled unverified.</strong> I could not find the July 23 review on the Azure status history page; only two September reviews were visible in the default view. Do not quote the cause as Microsoft's words until you read the review yourself.</p>
+<p><strong>Lesson for you (valid whatever the final cause is).</strong> Maintenance automation needs a blast-radius limit: a maximum number of devices or routes per step, and a stop when the count is higher than expected. Your own change tooling should refuse a plan that touches far more resources than the change describes.</p>
+<p><span class="tag bad">Unverified</span> <a href="https://blog.incidenthub.cloud/azure-west-us-outage-jul-23-2026">Secondary blog on the Azure West US event, 23 Jul 2026</a>. Check the Azure status history for the official review before you use it.</p></div>
+
+<div class="box" style="--c:#7c3aed"><h5>What companies expect from DevOps engineers now</h5>
+<ul>
+<li><span class="tag info">Direction</span> Own the failure modes you ship: an SLO, a runbook, and a drift or health check for each service you run, not just the deploy.</li>
+<li><span class="tag ok">Confirmed</span> Treat cost as part of the design. The FinOps Foundation's 2026 State of FinOps survey (1,192 respondents) reports that 98 percent of respondents actively manage AI costs, up from 63 percent in 2025; source: <a href="https://www.linuxfoundation.org/press/state-of-finops-survey-ai-value-and-skills-top-priorities-as-finops-matures-across-technology-value-98-manage-ai-90-saas-64-licensing-48-data-center-1">Linux Foundation press release on the State of FinOps 2026 survey</a>.</li>
+<li><span class="tag info">Direction</span> Automate with guardrails rather than gatekeeping: policy as code, deny-by-default roles, and changes that are recorded and reversible.</li>
+</ul></div>
+<h4>6. AIOps: guardrails for AI that acts (human approval, blast radius, audit)</h4>
+<p><strong>How AI helps.</strong> During an incident, a model can read many log lines and alert events quickly and suggest a short list of likely causes, each tied to the evidence. It saves you time on the reading, not on the thinking. Use it to rank hypotheses and to draft the command you would run, never to run it.</p>
+<pre>
+Prompt (read-only, paste the redacted output only):
+"Here are 40 Alertmanager events and the last two deploy records for checkout (below).
+List the three most likely causes, ranked by evidence. For each, give the one read-only
+command that would confirm or reject it. Do not propose any change. Mark anything that
+would change production as NEEDS HUMAN APPROVAL. Say which claims you cannot support."
+</pre>
+<p><strong>Guardrails.</strong> (1) <em>Human approval:</em> the model reads; a named engineer approves any write, and the approval is recorded in the ticket. (2) <em>Blast radius:</em> any suggested change names the number of resources it touches, and anything above a small limit is refused by the tool, not by good intentions. (3) <em>Audit:</em> log the prompt, the redacted input, the output and who acted on it. (4) <em>Redaction:</em> strip tokens, IPs and customer data before the model sees them. <strong>Risks to name in review:</strong> invented commands, confident wrong causes, and a feedback loop where automation keeps retrying a change the model wrongly thinks works.</p>
+
+<h4>7. Lab checklist (tick in your own notes)</h4>
+<div class="box" style="--c:#0f766e"><ul style="list-style:none;padding-left:0">
+<li>[ ] Class 1 lab: create a role, use it, generate the last-accessed report, reduce the policy, run simulate-principal-policy for a denied action</li>
+<li>[ ] Class 1 assignment: least-privilege deploy role with before and after policy, simulation output, and one guardrail; accept only if no iam:PassRole on *</li>
+<li>[ ] Class 2 lab: write the SLI as a ratio; compute the 99.9 percent budget (43.2 minutes); test the PromQL with injected 5xx responses</li>
+<li>[ ] Class 2 assignment: one-page SLO document for one journey, including the two burn-rate alerts and the signed error-budget policy</li>
+<li>[ ] Scenario A: run the refresh-only plan and the CloudTrail lookup on a sandbox security group; write the change record in the format shown</li>
+<li>[ ] Scenario B: group a Cost Explorer export by usage type; find one NAT path in a test VPC and add an S3 gateway endpoint</li>
+<li>[ ] Interview: answer Q1 to Q3 out loud, time yourself, then compare with the model answers</li>
+<li>[ ] AIOps: run the redacted prompt on a test log; write the one approval rule you would enforce</li>
+<li>[ ] Recap: run one read-only command for GCP, Ansible and Prometheus in your own sandbox</li>
+<li>[ ] AI pro: write the guardrail check for one sample prompt (PII redaction) and log its result</li>
+</ul></div>
+
+<h4>8. Career: owning reliability</h4>
+<p>At 2y3m, you probably own a service's deploys and its alerts. Senior work is owning whether the service is <em>reliable</em>, and that means you decide what "reliable enough" means before an incident forces the question. A senior engineer does three things that a middle engineer often skips.</p>
+<p>First, they write the reliability target down. An SLO with an error budget turns "the site feels slow" into a number that product, support and engineering agree to. It also gives you a clear reason to say no to a risky release when the budget is spent, and the reason is written in advance, so it is not personal.</p>
+<p>Second, they own the tail of the work: the runbook, the alert that wakes the right person, the dashboard that answers the first question in the incident, and the follow-up actions after the incident with owners and dates. A post-incident action item with no owner is a wish, and seniors track these to closure.</p>
+<p>Third, they make reliability cheap for other teams. That means a golden path: a template pipeline with health checks, sensible defaults, and alerts already wired. Your reliability is multiplied when other teams inherit it.</p>
+<p>The trap at your level is heroics. Staying up all night to fix a problem looks like ownership, but it is a sign the system has no owner for its failure modes. Make the next night quieter, and write down how.</p>
+<div class="box" style="--c:#b45309"><p><strong>Say it like this (to your manager or CTO):</strong> "Checkout is at 60 percent of its monthly error budget with nine days left. I'm proposing we freeze the risky release until the retry fix ships this sprint, and I'll bring the burn-rate chart to Thursday's review so product sees the trade-off in numbers."</p></div>
+<p><strong>One skill-gap action for today.</strong> Write the one-page SLO document from today's assignment for a service you actually run, and send it to its product owner for a yes or no before Friday.</p>
+
+<h4>9. Daily recap of all your tools</h4>
+<p class="meta">Two layers. The table covers all 19 items in the list (18 tools plus AI in DevOps). The three deep blocks follow the rotation (GCP, Ansible, Prometheus and Grafana), and each tool gets a deeper pass every six days.</p>
+
+<h5>(a) Quick-recap table</h5>
+<div class="tw"><table><thead><tr><th>Tool</th><th>Remember today</th><th>One command or config</th><th>Official doc</th></tr></thead><tbody>
+<tr><td>Linux and shell</td><td>Pressure stall information shows real waiting; load average alone hides it.</td><td><code>cat /proc/pressure/cpu</code></td><td><a href="https://docs.kernel.org/accounting/psi.html">kernel PSI docs</a></td></tr>
+<tr><td>Git / GitHub</td><td>The reflog records where HEAD was, so most lost commits can be recovered.</td><td><code>git reflog -n 10</code></td><td><a href="https://git-scm.com/docs/git-reflog">git-reflog</a></td></tr>
+<tr><td>Jenkins</td><td>Keep Groovy light; do heavy work on agents, not the controller.</td><td><code>agent { label 'linux' }</code></td><td><a href="https://www.jenkins.io/doc/book/pipeline/">Jenkins pipeline book</a></td></tr>
+<tr><td>CI/CD (Actions, GitLab CI)</td><td>A concurrency group stops an older deploy from finishing after a newer one.</td><td><code>concurrency: group: deploy-${{ github.ref }}</code></td><td><a href="https://docs.github.com/en/actions/using-jobs/using-concurrency">GitHub concurrency</a></td></tr>
+<tr><td>Docker</td><td>Pin base images by digest, not by tag, for reproducible builds.</td><td><code>FROM alpine@sha256:&lt;digest&gt;</code></td><td><a href="https://docs.docker.com/build/building/best-practices/">Docker build best practices</a></td></tr>
+<tr><td>Kubernetes</td><td>Requests drive scheduling; limits drive throttling and OOM kills.</td><td><code>kubectl top pod -n payments</code></td><td><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Manage resources</a></td></tr>
+<tr><td>Terraform</td><td>A refresh-only plan shows drift without changing anything.</td><td><code>terraform plan -refresh-only -detailed-exitcode</code></td><td><a href="https://developer.hashicorp.com/terraform/cli/commands/state/rm">state rm and removed blocks</a></td></tr>
+<tr><td>AWS</td><td>SCPs cap permissions for member accounts; they never grant them.</td><td><code>aws organizations list-policies --filter SERVICE_CONTROL_POLICY</code></td><td><a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">AWS SCP guide</a></td></tr>
+<tr><td>Azure</td><td>Policy with deny blocks the change; audit only reports it afterwards.</td><td><code>az policy state summarize</code></td><td><a href="https://learn.microsoft.com/azure/governance/policy/overview">Azure Policy overview</a></td></tr>
+<tr><td>GCP</td><td>An unenforced org policy inherits from the lowest ancestor where one is enforced.</td><td><code>gcloud resource-manager org-policies describe constraints/compute.managed.blockPreviewFeatures --project=PROJECT_ID</code></td><td><a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/org-policy-constraints">GCP org policy constraints</a></td></tr>
+<tr><td>Ansible</td><td>Vault protects data at rest only; no_log hides task output, not registered variables.</td><td><code>ansible-vault encrypt_string 'value' --name 'db_password'</code></td><td><a href="https://docs.ansible.com/ansible/latest/vault_guide/vault.html">Ansible Vault guide</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>An unbounded label value creates a new time series for every value.</td><td><code>topk(10, count by (__name__)({__name__=~".+"}))</code></td><td><a href="https://prometheus.io/docs/practices/naming/">Prometheus naming</a></td></tr>
+<tr><td>ELK / OpenSearch</td><td>Rollover through an alias with is_write_index keeps indices a manageable size.</td><td><code>GET _plugins/_ism/policies</code></td><td><a href="https://opensearch.org/docs/latest/">OpenSearch docs</a></td></tr>
+<tr><td>Python for DevOps</td><td>Set timeouts on every network call; many libraries wait forever by default.</td><td><code>requests.get(url, timeout=(3, 10))</code></td><td><a href="https://requests.readthedocs.io/en/latest/user/advanced/#timeouts">requests timeouts</a></td></tr>
+<tr><td>GitOps (Argo CD, Helm)</td><td>Synced means the cluster matches Git; it does not mean the app is healthy.</td><td><code>argocd app get checkout</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD docs</a></td></tr>
+<tr><td>DevSecOps</td><td>Pin third-party Actions by full commit SHA, not by a moving tag.</td><td><code>uses: actions/checkout@&lt;full-sha&gt;</code></td><td><a href="https://slsa.dev/spec/">SLSA specification</a></td></tr>
+<tr><td>SRE (SLI/SLO)</td><td>Page on burn rate over two windows, not on a single error spike.</td><td><code>(error ratio 1h) / (1 - 0.999) &gt; 14.4</code></td><td><a href="https://sre.google/workbook/alerting-on-slos/">SRE Workbook: alerting on SLOs</a></td></tr>
+<tr><td>FinOps / Platform engineering</td><td>Tag every resource with owner and cost centre at creation time.</td><td><code>aws resourcegroupstaggingapi get-resources --tag-filters Key=owner</code></td><td><a href="https://www.finops.org/framework/">FinOps Framework</a></td></tr>
+<tr><td>AI in DevOps</td><td>AI output is a suggestion until a named human approves and the action is logged.</td><td><code>kubectl diff -f deploy.yaml</code> (human check before apply)</td><td><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF</a></td></tr>
+</tbody></table></div>
+
+<h5>(b) Deeper blocks (rotation: GCP, Ansible, Prometheus and Grafana)</h5>
+
+<h5>GCP: Organization Policy as guardrails</h5>
+<p><strong>What it is.</strong> Organization Policy constraints are rules set on the resource hierarchy (organization, folder, project) that block or allow specific configurations, such as public IP access or which services may be used. <strong>Why it matters.</strong> A guardrail set once at the top covers every new project, which is the only way it scales across dozens of teams. <strong>How it works.</strong> A policy you do not enforce at a level inherits from the lowest ancestor that does enforce one.</p>
+<pre>
+org (enforced: constraints/compute.managed.blockPreviewFeatures)
+ +- folder: payments        (no policy set)  -> inherits from org
+    +- project: checkout-prod (no policy set) -> inherits from org
+gcloud resource-manager org-policies describe constraints/compute.managed.blockPreviewFeatures --project=checkout-prod
+</pre>
+<p><strong>One AI prompt example.</strong> "Given this gcloud output for three projects, tell me which ones inherit the constraint and which override it, and write the command to check the effective policy for each."</p>
+
+<h5>Ansible: secrets with Vault and no_log</h5>
+<p><strong>What it is.</strong> Ansible Vault encrypts variables and files, and <code>no_log</code> hides a task's output. <strong>Why it matters.</strong> A secret in a playbook can leak through task output in your CI logs, which are often readable by more people than the production secret should be. <strong>How it works.</strong> Vault protects the file on disk; once decrypted, the play must not print the value. Use <code>no_log: true</code> on tasks that touch secrets, and do not register a secret into a variable that a debug task later prints.</p>
+<pre>
+- name: set database password
+  ansible.builtin.template: { src: db.conf.j2, dest: /etc/app/db.conf, mode: "0600" }
+  no_log: true
+  vars: { db_password: "{{ vault_db_password }}" }
+</pre>
+<p><strong>One AI prompt example.</strong> "Review this playbook for any task that could print a value from a Vault variable, including registered outputs and debug tasks. List each risk with the line number."</p>
+
+<h5>Prometheus and Grafana: cardinality control</h5>
+<p><strong>What it is.</strong> Prometheus stores each unique combination of metric name and label values as a separate time series, and Grafana shows them. <strong>Why it matters.</strong> One label with user IDs or request IDs can grow the series count until Prometheus runs out of memory, and the dashboards go blank at the worst time. <strong>How it works.</strong> The official naming guidance says not to use labels to store high-cardinality dimensions, and to use base units such as seconds and bytes with a unit suffix. Find the offenders, drop the label at scrape or aggregate it away, and turn the query you keep into a recording rule.</p>
+<pre>
+# Which metric names have the most series?
+topk(10, count by (__name__)({__name__=~".+"}))
+# Which label has the most values for one metric?
+count(count by (user_id)(checkout_requests_total))
+</pre>
+<p><strong>One AI prompt example.</strong> "Here are the top 10 series counts and the label names for checkout_requests_total. Name the labels that look unbounded, and propose a relabel rule that drops them without losing the alert on error rate."</p>
+
+<h5>(c) Recap questions (answers in the details)</h5>
+<div class="box" style="--c:#0f766e"><ol>
+<li>Why is no_log not enough to keep a Vault secret out of a playbook's output?<details><summary>Show answer</summary><p>no_log hides the output of the task it is set on. The secret can still appear if it was registered into a variable that a later debug task prints, or in an error message from another module. Vault only protects the file at rest. Fix it by not registering secrets, by using no_log on every task that handles them, and by reviewing debug tasks.</p></details></li>
+<li>A Prometheus metric has a pod_name label and 40,000 series. What do you change?<details><summary>Show answer</summary><p>Check which label drives the count with the count-by query above. Pod names change on every deploy and are not a stable dimension for most dashboards; drop the label or aggregate with sum without it, and keep pod-level detail in logs or traces. Add a recording rule for the query you keep, and check the series count again.</p></details></li>
+<li>A GCP folder has no org policy, and the organization enforces one. Which policy applies to a project under that folder?<details><summary>Show answer</summary><p>The organization's enforced policy applies. An unenforced policy inherits from its lowest ancestor where a policy is enforced, which here is the organization. Check the effective policy on the project with the describe command before you assume it.</p></details></li>
+</ol></div>
+<h4>10. AI pro: guardrails, PII redaction and audit logging</h4>
+<p><strong>Concept.</strong> A guardrail is a check that runs before the model sees input and after it produces output. The aim is to detect and remove sensitive data, block disallowed content, and record what happened, without making the product unusable. Think of it as a pipeline stage, not a prompt sentence: a prompt that says "do not reveal PII" is a request to the model, not a control.</p>
+<pre>
+user input -> [input guardrail: PII mask / block, injection checks] -> model call
+           -> [output guardrail: PII scan, policy]                  -> user
+                 |                         |
+           audit log (hashes + labels,     redacted trace (for
+           never raw PII)                  debugging, short retention)
+</pre>
+<p><strong>Design pattern.</strong> Run the guardrail as a separate, versioned service or managed guardrail, called from one gateway. Every model call goes through that gateway, so no team can bypass it. The gateway tags each call with tenant, purpose and model version, and writes the audit record. The managed AWS option is documented as sensitive information filters that detect PII in prompts or responses and offer block or mask actions. OWASP's 2025 list ranks sensitive information disclosure as LLM02, and its mitigations include data sanitisation, strict access control and tokenisation or redaction.</p>
+<p><strong>Trade-offs.</strong> Mask keeps the answer useful but can leave a partial value in the text. Block is safer but breaks the user journey, so it suits high-risk flows only. Regex detectors are cheap and predictable but miss variants; ML detectors catch more and add latency and their own false positives. The AWS filter's custom regex patterns do not support lookaround matches, so design your patterns without them.</p>
+<p><strong>Failure modes.</strong> (1) The guardrail is down: decide in advance whether a flow fails closed (safe, unavailable) or open (available, risky); write that choice in the design. (2) PII split across two chunks or two messages escapes a per-message check. (3) The audit log stores the raw prompt, so the log becomes the leak. (4) Over-redaction removes the entity the answer needs, and the model invents a value. (5) A prompt-injection instruction asks the model to print the system prompt or the redaction rules.</p>
+<pre>
+# Sketch only: check parameter names against the boto3 bedrock-runtime docs before use.
+import boto3, hashlib, json, time
+
+rt = boto3.client("bedrock-runtime", region_name="ap-south-1")
+
+def guard(text, source):                      # source: "INPUT" or "OUTPUT"
+    r = rt.apply_guardrail(guardrailIdentifier="gr-EXAMPLE", guardrailVersion="3",
+                           source=source, content=[{"text": {"text": text}}])
+    return r["action"], r                     # "GUARDRAIL_INTERVENED" or "NONE"
+
+def audit(tenant, purpose, text, action):    # store a hash, never the raw text
+    rec = {"ts": time.time(), "tenant": tenant, "purpose": purpose,
+           "input_sha256": hashlib.sha256(text.encode()).hexdigest(), "action": action}
+    print(json.dumps(rec))                    # ship to your log pipeline, short retention
+</pre>
+<p><strong>Evaluation, security and cost.</strong> Build a test set of synthetic PII in the formats your users send (use invented values, never real customer data), and measure recall and false positives for each guardrail version before you release it. Put the guardrail configuration in version control and review changes like code. For cost, the guardrail call is an extra billable step per request; measure its share of cost and latency in the same dashboard as the model call. If your users are in India, the Digital Personal Data Protection Act 2023 applies to personal data you process, so involve your privacy lead before the log schema and retention period are final.</p>
+<p><strong>Sources.</strong> <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html">Amazon Bedrock: sensitive information filters</a> (verified page, actions Block and Mask); <a href="https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/">OWASP LLM02:2025 Sensitive Information Disclosure</a> (verified page).</p>
+
+<h4>11. Weekend learning and assessment (Sunday 29 Nov)</h4>
+
+<h5>Weekly revision summary (23 to 28 Nov)</h5>
+<p><strong>23 Nov (Terraform and AWS):</strong> remote state and locking; a refresh-only plan finds drift; a route table decides whether traffic is public.<br>
+<strong>24 Nov (Azure and GCP):</strong> landing zones and RBAC at the narrowest scope; GCP Workload Identity replaces long-lived keys; a regional cluster needs nodes across zones.<br>
+<strong>25 Nov (Ansible and Prometheus/Grafana):</strong> idempotent tasks; histogram_quantile for p99; recording rules; alerts name a user-visible symptom.<br>
+<strong>26 Nov (ELK/OpenSearch and Python):</strong> rollover through an alias; shard size drives cost; boto3 needs explicit timeouts; subprocess needs check=True and a timeout.<br>
+<strong>27 Nov:</strong> not published (the run failed; the log is in the run folder). Its two classes, GitOps and DevSecOps, were taught on 28 Nov, so no class content is missing.<br>
+<strong>28 Nov (GitOps, DevSecOps, scenarios and AI pro):</strong> Argo CD sync and health are different questions; pin Actions by SHA; a leaked key needs revocation before cleanup.</p>
+
+<h5>Important interview questions (8), with detailed answers</h5>
+<div class="box" style="--c:#0f766e"><p><strong>Q1.</strong> "Users still reach the old server after you changed a DNS record an hour ago. Why, and what do you check?"</p>
+<details><summary>Show answer</summary><p>The old answer is still in caches. Check the TTL of the old record and when you changed it: the record may have been cached for the full old TTL by resolvers you do not control. Check from several resolvers (for example <code>dig @8.8.8.8 app.example.com</code> and your internal resolver), and compare the answer with the authoritative server (<code>dig +short NS example.com</code> then query one). Check whether the client pins an IP or keeps a long-lived connection. Plan future changes by lowering the TTL a day before the cut-over.</p>
+<p><strong>What the interviewer is checking.</strong> Do you know that DNS changes take as long as the TTL says, and that you cannot control caches you do not own?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q2.</strong> "A Helm release shows pending-upgrade and the next deploy fails. What do you do?"</p>
+<details><summary>Show answer</summary><p>Find out whether a Helm operation is still running in CI or on someone's laptop; if it is, wait or cancel it properly. Check the history with <code>helm history payments -n prod</code>. If the last revision is the failed one and the previous one is good, roll back with <code>helm rollback payments PREVIOUS_REVISION -n prod</code>. Only if the rollback cannot run, inspect the release secret, and never delete it without a backup of its content and a second engineer's approval.</p>
+<p><strong>What the interviewer is checking.</strong> Do you check for a running operation first, do you prefer rollback to manual surgery on release state, and do you know that deleting release secrets is a last resort?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q3.</strong> "A pod restarts with exit code 137. How do you confirm the cause and fix it?"</p>
+<details><summary>Show answer</summary><p>Exit code 137 means the process was killed with SIGKILL, most often by the OOM killer. Confirm it with <code>kubectl describe pod POD -n NS</code>, where the last state shows <code>Reason: OOMKilled</code>. Check the memory limit against real usage with <code>kubectl top pod</code> and your metrics history. Fix by raising the limit only after you know the working set, and fix the leak or the cache size if usage grows without bound. Remember that a JVM or Node process can need a flag to respect the container limit.</p>
+<p><strong>What the interviewer is checking.</strong> Do you read the reason instead of guessing, and do you size the limit from data?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q4.</strong> "Your nightly backup is green, but the last restore test took nine hours. What do you change?"</p>
+<details><summary>Show answer</summary><p>A green backup proves the job ran, not that the data can come back. Measure the restore: the time to restore is your real RTO input. Then change the design: use snapshots or a standby replica for the common case, make the restore scriptable, keep a runbook with the steps timed, and rehearse it on a schedule with a checked result. Report the measured RTO and RPO to the business, not the backup schedule.</p>
+<p><strong>What the interviewer is checking.</strong> Do you know the difference between backup success and recovery success, and do you turn a test into a measured number?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q5.</strong> "A systemd service restarts every ten seconds. Walk me through it."</p>
+<details><summary>Show answer</summary><p>Read the unit's state and the reason for the last exit: <code>systemctl status app</code>, then <code>journalctl -u app --since "-15 min"</code>. Check the restart policy and whether <code>StartLimitBurst</code> has stopped the loop. Usual causes are a missing file or environment variable, a port already in use, or a dependency that is not ready. Fix the cause, and only then consider adding a restart delay with <code>RestartSec</code>, which hides the symptom if used alone.</p>
+<p><strong>What the interviewer is checking.</strong> Do you read the journal before changing restart settings?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q6.</strong> "A TLS certificate expires in three days and automatic renewal fails. What do you do today?"</p>
+<details><summary>Show answer</summary><p>Find out which certificate and where it is served, and confirm the expiry with <code>openssl s_client -connect host:443 -servername host</code> piped to <code>openssl x509 -noout -enddate</code>. Read why the renewal fails: a DNS or HTTP challenge that does not reach the right place, or a rate limit. Issue a manual certificate or a short-term replacement now, install it, and verify it from outside. Then fix the renewal path and add an alert at 14 days, not at 3.</p>
+<p><strong>What the interviewer is checking.</strong> Do you verify the expiry yourself, do you protect the service first, and do you set the alert earlier than the failure?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q7.</strong> "What is the difference between a security group and a network ACL, and when does each one bite you?"</p>
+<details><summary>Show answer</summary><p>A security group is stateful and attaches to a resource: if you allow inbound, the return traffic is allowed automatically. A network ACL is stateless and applies at the subnet boundary, so you must allow return traffic on the ephemeral ports explicitly. A security group bites when a rule is missing for the source. A network ACL bites when an outbound rule is missing, so connections open but never get a reply. Debug from the resource outward and check the route table too.</p>
+<p><strong>What the interviewer is checking.</strong> Do you know the statefulness difference, and do you check routes as well as rules?</p></details></div>
+
+<div class="box" style="--c:#0f766e"><p><strong>Q8.</strong> "A release has run a database migration and now needs rolling back. How do you make that safe?"</p>
+<details><summary>Show answer</summary><p>Use expand and contract. Ship migrations that add things first and remove them in a later release, so the old code still works on the new schema. Then a code rollback is always safe. Where a destructive change cannot be avoided, take a backup or snapshot before the migration, and rehearse the rollback on a copy. Say in the release note which steps are reversible and which are not.</p>
+<p><strong>What the interviewer is checking.</strong> Do you design migrations so that rollback is possible, and do you know the data side of a rollback is a separate decision?</p></details></div>
+
+<h5>Two troubleshooting exercises (full solutions)</h5>
+<div class="box" style="--c:#ea580c"><p><strong>T1.</strong> Sunday 20:15 IST. The payments release pipeline fails with "another operation (install/upgrade/rollback) is in progress" and the release shows pending-upgrade. Your task: restore the release to a healthy revision with no data loss and no second release running.</p>
+<details><summary>Show solution</summary><p><strong>Steps.</strong> (1) Check for a running pipeline job in CI and ask the on-call owner in the channel whether anyone is running Helm by hand. (2) <code>helm status payments -n prod</code> and <code>helm history payments -n prod</code>: the last revision is the failed upgrade, and the previous one is the last deployed. (3) Check the pods: <code>kubectl get deploy,pods -n prod -l app.kubernetes.io/instance=payments</code>, to see whether the failed revision partly rolled out. (4) Roll back: <code>helm rollback payments PREVIOUS_REVISION -n prod --wait --timeout 5m</code>. (5) Verify: <code>helm status</code> shows deployed, the pods are Ready, and the smoke test passes. (6) Only if the rollback itself is blocked, back up the release secrets (<code>kubectl get secret -n prod -l owner=helm,name=payments -o yaml &gt; backup.yaml</code>, stored securely), then remove the stuck pending record with the owner's approval.</p>
+<p><strong>Root cause (typical).</strong> A pipeline timed out during an upgrade and left the release in pending state, and the next run started before the lock was cleared. <strong>Prevention.</strong> A concurrency group per release in CI, <code>--atomic</code> on upgrades so Helm rolls back automatically on failure, and a timeout that is longer than the rollout's worst case.</p></details></div>
+
+<div class="box" style="--c:#ea580c"><p><strong>T2.</strong> Sunday 07:40 IST. A certificate for the public API has not renewed, and the cert-manager resource shows Ready False for 2 days. Expiry is in 4 days. Your task: restore a valid certificate and find the renewal failure.</p>
+<details><summary>Show solution</summary><p><strong>Steps.</strong> (1) <code>kubectl describe certificate api-tls -n prod</code>: read the condition message and the issuer. (2) <code>kubectl get certificaterequest,order,challenge -n prod</code>: the challenge shows which check failed. (3) For an HTTP-01 challenge, confirm the ingress route for <code>/.well-known/acme-challenge/</code> reaches the solver; for DNS-01, check the DNS record and the solver's credentials, which are a Kubernetes secret, so read only its existence and never print its value. (4) Verify the current expiry from outside: <code>echo | openssl s_client -connect api.example.com:443 -servername api.example.com 2&gt;/dev/null | openssl x509 -noout -enddate</code>. (5) Fix the route or record, delete the failed challenge so it retries, and watch until Ready is True. (6) If it cannot be fixed in the day, issue a manual certificate and install it as a secret the ingress uses.</p>
+<p><strong>Root cause (typical).</strong> A route change moved the challenge path off the solver, and no alert watched the Ready condition. <strong>Prevention.</strong> Alert on certificate expiry at 14 days and on Ready False for more than an hour, and add a route test for the challenge path to the ingress change checklist.</p></details></div>
+
+<h5>Practical assignment (mini-project): a restore drill you can time</h5>
+<div class="box" style="--c:#0f766e"><p><strong>Goal.</strong> Prove that a database backup restores, measure how long it takes, and write the RTO and RPO you can honestly claim.</p>
+<p><strong>Steps.</strong> (1) Start a test PostgreSQL container and load a table with a few hundred thousand rows. (2) Write <code>backup.sh</code> with <code>set -euo pipefail</code>: take a dump with <code>pg_dump -Fc</code> into a dated file, and print its size and checksum. (3) Write <code>restore.sh</code>: create a new empty database, restore the dump with <code>pg_restore --no-owner</code>, and run three row-count checks. (4) Time the restore with <code>time</code> and record the start and end times. (5) Note the age of the newest backup at the moment of failure: that is your RPO. (6) Write a one-page drill report with the same headings as the sample incident report in Scenario A.</p>
+<p><strong>Acceptance checks.</strong> [ ] Both scripts exit non-zero on a bad input, and you have tested one bad input. [ ] The restored row counts match the source. [ ] The drill report states a measured RTO and RPO, not an estimate. [ ] Running the backup twice does not overwrite the first file. [ ] A second engineer can run the restore from your runbook without asking you a question.</p></div>
+
+<h5>Three advanced questions (with answers)</h5>
+<div class="box" style="--c:#7c3aed"><p><strong>A1.</strong> "You own a 60-service platform. How do you decide which services need a 99.95 percent SLO and which need 99.9?"</p>
+<details><summary>Show answer</summary><p>Start from the user journey and its business cost, not from engineering preference. Tier services by how many customer journeys depend on them and how much revenue or trust a failure costs. Put the most critical journeys on the stricter target, and check that the stricter target is worth its cost: each extra nine needs redundancy, on-call and slower change. Review the tiers each quarter with the product owners, and write the tier and the reason in the service catalogue.</p></details></div>
+
+<div class="box" style="--c:#7c3aed"><p><strong>A2.</strong> "A nightly batch job needs an SLO, but it has no users. What do you measure?"</p>
+<details><summary>Show answer</summary><p>Use freshness and correctness, which are what its consumers care about. Examples: the percentage of nights the output is complete by a deadline, and the age of the newest good output when a dashboard reads it. Make the SLI a ratio of good runs to all scheduled runs, and alert on the burn rate of the deadline miss. Include a correctness check, such as a row-count reconciliation, so a fast but empty run is not counted as good.</p></details></div>
+
+<div class="box" style="--c:#7c3aed"><p><strong>A3.</strong> "Your AI assistant writes Terraform plans for review. What stops it from applying a change to production by itself?"</p>
+<details><summary>Show answer</summary><p>Several independent controls, none of them the prompt. The assistant's credentials have read and plan permission only; apply needs a separate pipeline role that requires a human approval gate in the environment. The plan is posted to the pull request, and the approver reviews it. A policy check fails the plan if it touches more resources than the change describes (blast radius). Every suggestion and approval goes to the audit log. A change to these controls needs review by the platform lead.</p></details></div>
+
+<h5>Self-assessment (10 questions, close your notes)</h5>
+<div class="box" style="--c:#0f766e"><ol>
+<li>What does a refresh-only Terraform plan change, and what exit code means "changes present" with -detailed-exitcode?</li>
+<li>Why does an SCP never grant a permission, and what does "implicit deny" mean?</li>
+<li>What is the error budget, in minutes, for a 99.9 percent SLO over 30 days?</li>
+<li>What is the burn rate formula, and what does a burn rate of 14.4 mean for the 1-hour window?</li>
+<li>Why is a label with user IDs a problem in Prometheus?</li>
+<li>Name two things Vault does not protect in an Ansible run.</li>
+<li>What does "Synced" mean in Argo CD, and what does "Healthy" add?</li>
+<li>Why pin a base image by digest rather than by tag?</li>
+<li>What does a 502 from an ALB usually mean, compared with a 504?</li>
+<li>What is the difference between a backup succeeding and a restore being proven?</li>
+</ol>
+<details><summary>Show answer key</summary><ol>
+<li>It changes only the state (it updates the recorded resource values), nothing in the cloud is changed. Exit code 2 means changes are present.</li>
+<li>An SCP only limits the maximum permissions for member accounts; the principal still needs an allow in an identity or resource policy. Implicit deny means that when no policy allows an action, it is denied.</li>
+<li>0.1 percent of 43,200 minutes equals 43.2 minutes.</li>
+<li>Observed error ratio divided by (1 minus SLO). A burn rate of 14.4 uses 2 percent of the 30-day budget in one hour.</li>
+<li>Each unique label value creates a new time series, so unbounded values grow series count and memory without limit.</li>
+<li>Vault protects data at rest only: task output (unless no_log is set) and values printed by debug tasks or registered variables.</li>
+<li>Synced means the live state matches Git. Healthy means the resources report that they are working.</li>
+<li>A tag can be moved to a different image; a digest identifies one exact image, so the deploy is reproducible.</li>
+<li>A 502 means the load balancer got an invalid response or a closed connection from the target. A 504 means the target did not answer in time.</li>
+<li>A backup success shows the job ran; a proven restore shows the data came back, with a measured time and checked data.</li>
+</ol></details></div>
+
+<h5>Scoring guide</h5>
+<div class="box" style="--c:#0f766e"><p><strong>9 to 10:</strong> you can teach these topics; move on to the Week 3 Kubernetes classes and try a design question each day. <strong>6 to 8:</strong> solid, but review the missed topics and redo that day's lab. <strong>0 to 5:</strong> go back to the Week 2 classes; redo the labs in order and do the restore drill before you move on.</p></div>
+</article>
+
 <article class="entry" id="career-2026-11-28"><h3>Study plan: 28 Nov 2026 (Week 2, Day 3)</h3>
 <p class="meta">Saturday. Classes: GitOps with Argo CD and Helm; DevSecOps (scanning, SBOM, secrets, policy as code). Scenarios: pipeline outage and runner starvation (today's tools); a long-lived key leaked in Git (senior level). Interview: Azure. Career: communicating with architects and CTOs. AIOps: AI-driven cloud cost optimization. Recap tools today (deep): Terraform, AWS, Azure. AI pro: prompt injection and data exfiltration defences. Weekend learning and assessment included at the end.</p>
 
