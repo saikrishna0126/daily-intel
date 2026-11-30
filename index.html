@@ -2074,20 +2074,356 @@ print(msg.content[0].text)</code></pre>
 <h2 style="background:#b45309">Career and industry growth (DevOps to Senior, SRE, Architect)</h2>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
-<div class="box" style="--c:#b45309"><h4>8-week roadmap (you are here: Week 2, Day 4)</h4>
-<div class="tw"><table><thead><tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr></thead><tbody>
-<tr><td>W1 (19-25 Nov)</td><td>Linux production troubleshooting, networking, shell scripting | Git/GitHub workflows</td><td>A triage runbook and a safe production shell script; a protected-branch repo with PR rules</td></tr>
-<tr style="background:#fef3c7"><td><strong>W2 (26 Nov-2 Dec) ◀ you are here (Day 4, Sun 29 Nov)</strong></td><td>Jenkins + CI/CD design (GitHub Actions/GitLab CI) | Docker in production and image security</td><td>A pipeline with test, scan, build and deploy stages; a hardened multi-stage image</td></tr>
-<tr><td>W3 (3-9 Dec)</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC, upgrades</td><td>A cluster with probes, limits, HPA, PDB and RBAC; a troubleshooting cheat sheet</td></tr>
-<tr><td>W4</td><td>Terraform and IaC at scale | AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3)</td><td>A Terraform module stack with remote state that builds a 3-tier AWS setup</td></tr>
-<tr><td>W5</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) | GCP basics + Ansible</td><td>A multi-cloud comparison note; an Ansible role run against test hosts</td></tr>
-<tr><td>W6</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch | Python automation + GitOps (Argo CD, Helm)</td><td>Dashboards and alerts for a sample app; a GitOps repo deployed by Argo CD</td></tr>
-<tr><td>W7</td><td>DevSecOps and cloud security | SRE: SLI/SLO, incident response, DR, FinOps</td><td>A secured pipeline; SLOs with error-budget policy; a DR test report</td></tr>
-<tr><td>W8</td><td>Platform engineering, HA system design, AIOps | Interview + leadership readiness, 90-day senior plan</td><td>An HA design document; mock interview notes; your 90-day senior plan</td></tr>
-</tbody></table></div>
-<p class="meta">Progress: the class track is ahead of the calendar week, by design. Classes 19 and 20 (cloud security, SRE) are already on today's list, because GitOps and DevSecOps were taught on 28 Nov. The week themes are a guide, not a gate. Use the 8 weeks to build the outputs in the table, not just to read.</p></div>
+<div class="box" style="--c:#b45309">
+<h4>8-week roadmap (you are here: Week 2, Day 5)</h4>
+<div class="tw"><table>
+<tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
+<tr><td>Week 1 (19 to 25 Nov)</td><td>Linux production troubleshooting, networking and shell scripting · Git and GitHub workflows</td><td>A written CPU, memory and disk triage with commands; a shell script that is idempotent and safe to rerun; a branching and review policy for one repo</td></tr>
+<tr style="background:#fde68a;font-weight:700"><td>Week 2 (26 Nov to 2 Dec) · you are here (Day 5)</td><td>Jenkins and CI/CD design (GitHub Actions, GitLab CI) · Docker in production and image security</td><td>A pipeline with stages, approvals and least-privilege tokens; a hardened image with a short rollback note</td></tr>
+<tr><td>Week 3 (3 to 9 Dec)</td><td>Kubernetes core and production operations · Kubernetes troubleshooting, networking, RBAC and upgrades</td><td>A troubleshooting flow for CrashLoopBackOff and NotReady; a Deployment with HPA and PDB tested under load</td></tr>
+<tr><td>Week 4 (10 to 16 Dec)</td><td>Terraform and IaC at scale · AWS core (VPC, IAM, EC2 and Auto Scaling, ELB, RDS, S3)</td><td>A reviewed Terraform module with remote state and locking; a multi-AZ VPC design with an explained IAM model</td></tr>
+<tr><td>Week 5 (17 to 23 Dec)</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) · GCP basics and Ansible</td><td>A landing-zone sketch comparing AWS and Azure guardrails; an Ansible role run idempotently with check mode</td></tr>
+<tr><td>Week 6 (24 to 30 Dec)</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch · Python automation and GitOps (Argo CD, Helm)</td><td>A dashboard with an SLO burn-rate alert; a Python tool with dry-run; an Argo CD app synced from Git</td></tr>
+<tr><td>Week 7 (31 Dec to 6 Jan)</td><td>DevSecOps and cloud security · SRE (SLI/SLO), incident response, DR, FinOps</td><td>A pipeline with SBOM and secret scanning; an RCA in the standard format; a cost memo with unit cost</td></tr>
+<tr><td>Week 8 (7 to 13 Jan)</td><td>Platform engineering, HA system design, AIOps · interview and leadership readiness, 90-day senior plan</td><td>A golden-path spec; an HA design defended in a review; a 90-day plan with measurable goals</td></tr>
+</table></div>
+<p class="meta">Pacing note: the class counter is ahead of this calendar (FinOps and Platform are taught on 30 Nov). Use the table for pacing and the counter for content. Week dates are from the roadmap (Week 1 starts 19 Nov 2026).</p>
+</div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-11-30">
+<p class="meta"><strong>Study plan, Mon 30 Nov 2026 (IST).</strong> Teacher's note: today's classes follow the class counter in the curriculum, which is ahead of the calendar roadmap. Use the roadmap for pacing and the counter for content. Labels: <span class="tag ok">Confirmed</span> <span class="tag warn">Reported</span> <span class="tag bad">Unverified</span> <span class="tag info">Direction</span></p>
+
+<h4>1. You are here (roadmap)</h4>
+<div class="box" style="--c:#b45309">
+<p><strong>Today:</strong> Week 2, Day 5 of the 8-week intensive (Week 1 started 19 Nov 2026; Week 2 is 26 Nov to 2 Dec).</p>
+<p><strong>Week 2 themes on the roadmap:</strong> Jenkins and CI/CD design; Docker in production and image security.</p>
+<p><strong>What was covered in the class counter:</strong> 20 of 24 core skill classes finished (Linux, networking, shell, Git, Jenkins, CI/CD, Docker, Kubernetes, Terraform, AWS, Azure, GCP, Ansible, Prometheus/Grafana, ELK, Python, GitOps, DevSecOps, cloud security, SRE). Today adds <strong>FinOps</strong> and <strong>Platform engineering</strong>, so the counter moves to 22 of 24.</p>
+<p><strong>What comes next:</strong> OpenTelemetry tracing and secrets management (Vault, Infisical, cloud secret stores). The roadmap's Week 2 Jenkins and Docker work is already done in earlier classes, so use this week for depth labs on those tools rather than new classes.</p>
+<p><strong>Progress line:</strong> skill classes 22/24 (92%) · scenarios: 20 of 20 in cycle 1, cycle 2 starts today · interview topic 11 of 16 · career topic 11 of 18.</p>
+</div>
+
+<h4>2. Two classes of the day</h4>
+
+<h5>Class A: FinOps and cost optimization (for a platform engineer, not a finance analyst)</h5>
+<p><strong>Objective.</strong> By the end you can explain your cloud bill by team and service, set a commitment strategy (Savings Plans, Reserved Instances, committed-use discounts), and show a cost change in a form a manager can act on.</p>
+<p><strong>Theory, from fundamentals.</strong> FinOps is a practice, not a tool. The FinOps Foundation frames it as three phases that repeat: <em>Inform</em> (allocate and visualize spend), <em>Optimize</em> (rightsize, commit, delete), and <em>Operate</em> (budgets, anomaly alerts, owners). The unit of work is not "the bill" but a unit cost: cost per request, per tenant, or per build. Commitments are a trade: you accept a 1 or 3 year floor for a lower rate, so you buy only the steady baseline and leave the variable part on-demand.</p>
+<p>The data format matters. The <strong>FOCUS</strong> specification (FinOps Open Cost and Usage Specification) gives one column set across clouds. FOCUS 1.4 was ratified on 4 June 2026, and the FOCUS site lists v1.5 as in development, so do not quote v1.5 contents yet. <span class="tag ok">Confirmed</span> (<a href="https://focus.finops.org/focus-specification/">FOCUS specification</a>).</p>
+<pre>
+ Cloud bills (AWS CUR, Azure export, GCP BigQuery export)
+          |
+   normalise to FOCUS columns  (cost, usage, tags, commitment fields)
+          |
+   allocation: tag -&gt; team/service, shared cost split by rule
+          |
+   unit cost dashboard (cost per request, per tenant)  +  anomaly alerts
+          |
+   owner action: rightsize / commit / delete / explain
+</pre>
+<p><strong>Advanced points a senior must know.</strong> (1) Untagged spend is the real problem: enforce tags with policy at creation, and report the untagged percentage as a KPI. (2) Commitment coverage and utilization are two different numbers. Coverage asks "how much of my usage is discounted?"; utilization asks "how much of what I bought did I use?" A 95% coverage with 60% utilization is waste. (3) Shared costs (Kubernetes nodes, NAT gateways, data transfer) need a split rule you write down, or every team argues about the allocation.</p>
+<p><strong>What is new in 2026 (verify before you quote).</strong> AWS added target-coverage analysis to the Savings Plans Purchase Analyzer on 8 June 2026, and Cost Explorer added Amazon Q-powered explanations and natural-language queries at no extra charge in commercial regions. <span class="tag ok">Confirmed</span> (<a href="https://aws.amazon.com/about-aws/whats-new/2026/06/aws-savings-plans-coverage/">AWS What's New, 8 Jun 2026</a>; <a href="https://aws.amazon.com/about-aws/whats-new/2026/06/aws-cost-explorer-intelligent-cost-explanations">AWS What's New, Cost Explorer explanations</a>). Microsoft's FinOps news reports Azure Carbon Optimization is generally available; this came from a secondary summary, so <span class="tag warn">Reported</span> (<a href="https://techcommunity.microsoft.com/t5/finops-blog/bg-p/FinOpsBlog">Microsoft FinOps blog index</a>).</p>
+<p><strong>How real companies run it.</strong> A small central FinOps group owns the tooling and the monthly review; each product team owns its own unit cost and forecast. Commitments are bought by the central group against a published baseline, reviewed quarterly. Anomaly alerts go to the owning team's channel, not to finance.</p>
+<p><strong>Lab (60 min, use a sandbox account).</strong></p>
+<pre>
+# 1) Daily cost by service for the current month (AWS CLI, read-only)
+aws ce get-cost-and-usage \
+  --time-period Start=2026-11-01,End=2026-11-30 \
+  --granularity DAILY --metrics UnblendedCost \
+  --group-by Type=DIMENSION,Key=SERVICE
+
+# 2) Untagged share: rerun with a tag group-by, compare the empty bucket
+aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-11-30 \
+  --granularity MONTHLY --metrics UnblendedCost \
+  --group-by Type=TAG,Key=team
+</pre>
+<p><strong>Success looks like:</strong> you name the top three services, state how much spend has no team tag, and write one sentence on whether a Savings Plan would pay off (use the Purchase Analyzer, not a guess).</p>
+<p><strong>Assignment.</strong> Write a one-page cost memo for one service: monthly cost, unit cost, untagged share, coverage vs utilization, one action with an owner and a date.</p>
+
+<h5>Class B: Platform engineering and Internal Developer Platforms (IDP)</h5>
+<p><strong>Objective.</strong> You can design a "golden path" for a product team (a template that builds, deploys, observes and secures a service), decide what the platform owns and what teams own, and measure adoption.</p>
+<p><strong>Theory.</strong> A platform is a product with internal customers. Its job is to lower cognitive load: a team should create a new service, get a pipeline, a runtime, dashboards, alerts, secrets and a cost tag without filing tickets. The contract has three parts: <em>paved road</em> (the default, supported way), <em>escape hatch</em> (a documented way out for the 10% who need it, with ownership moving to the team), and <em>guardrails</em> (policy that cannot be bypassed, such as no public buckets).</p>
+<pre>
+ Developer portal (catalog, templates, docs)  &lt;-- Backstage / self-service UI
+        |  scaffolder: new service = repo + pipeline + Helm chart + SLO + tags
+        v
+ Platform APIs: Git, CI runners, GitOps (Argo CD), cloud accounts, secrets
+        |
+ Runtime: Kubernetes namespace per team, quotas, network policy, PDB defaults
+        |
+ Observability + cost + security defaults (wired at creation, not added later)
+</pre>
+<p><strong>Tooling status (verify before you quote).</strong> Backstage v1.50.0 was reported as stable on 14 April 2026, with breaking changes to identity token claims and removed deprecated APIs; this came from a community newsletter, so <span class="tag warn">Reported</span> (<a href="https://roadie.io/backstage-weekly/130-v1-50-0-backstagecon-context-engineering/">Backstage Weekly 130</a>). The project's CNCF status is <span class="tag ok">Confirmed</span> (<a href="https://cncf.io/projects/backstage">CNCF project page</a>). Read the official release notes on the Backstage GitHub before you upgrade.</p>
+<p><strong>Senior-level pitfalls.</strong> (1) Building a portal nobody uses: measure golden-path adoption (percent of new services created by template) and time-to-first-deploy. (2) Making the platform the bottleneck: if the platform team must approve every change, you rebuilt the ticket queue. (3) No exit: a template that cannot be changed forces teams to fork it. Version your templates and publish a deprecation policy, like any API.</p>
+<p><strong>How real companies run it.</strong> A platform team of 4 to 8 people treats the paved road as a product: a backlog from user interviews, a changelog, and an on-call rota. Template upgrades are pushed as pull requests to each service, not forced in production.</p>
+<p><strong>Lab (60 min).</strong> Pick one repetitive task you do by hand (for example, creating a namespace with quota, a network policy and a service account). Write it as a template in a repository, run it twice with different names, and diff the output.</p>
+<pre>
+# Namespace golden path, rendered from one template (plain YAML, no portal needed)
+NAME=payments-sbx TEAM=payments
+cat &lt;&lt;EOF &gt; ns.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: $NAME
+  labels: {team: $TEAM, cost-center: "cc-1042"}
+EOF
+kubectl apply --dry-run=server -f ns.yaml
+</pre>
+<p><strong>Success looks like:</strong> the second service needs only the variables changed, the server-side dry run passes, and you can list the three things the platform guarantees and the two things the team still owns.</p>
+<p><strong>Assignment.</strong> Write a one-page golden-path spec: scope, owned vs team-owned items, escape hatch, adoption metric, and the upgrade policy for templates.</p>
+
+<h4>3. Scenario practice (two scenarios, solve before you open the solution)</h4>
+
+<h5>Scenario 1 (today's tools): the bill jumped 38% in one week</h5>
+<p><strong>Symptoms.</strong> Finance flags the weekly AWS bill: 28 Nov to 30 Nov spend is up 38% on the prior week. Nobody deployed anything to production; the release train was quiet.</p>
+<p><strong>Dashboard snapshot (Cost Explorer, daily, UnblendedCost, USD):</strong></p>
+<pre>
+Day        Total    EC2-Other   NAT Gateway   Data Transfer   Savings Plan coverage
+22 Nov     4,100    610         240           180             71%
+25 Nov     4,150    615         245           190             71%
+28 Nov     5,020    640         520           690             64%
+29 Nov     5,610    655         780           1,010           58%
+</pre>
+<p><strong>Constraints.</strong> Read-only access for you today (no change to production until the cause is known). The payments team owns account 2 and is on leave until Tuesday. A Compute Savings Plan covers 70% of your steady baseline.</p>
+<p><strong>Guiding questions.</strong> (1) Which two cost lines explain almost all of the rise, and what do they have in common? (2) Why did Savings Plan coverage fall while total spend rose? (3) What is the smallest safe action today, and what do you tell finance about the forecast?</p>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: find the lines.</strong> Between 22 Nov and 29 Nov, total daily spend rose by about 1,510 USD. NAT Gateway and data transfer rose together by about 1,370 USD of that; EC2 moved by only about 45 USD. Data-processing charges and cross-AZ or egress traffic are the usual culprits, not compute.</p>
+<pre>
+aws ce get-cost-and-usage --time-period Start=2026-11-22,End=2026-11-30 \
+  --granularity DAILY --metrics UsageQuantity UnblendedCost \
+  --filter '{"Dimensions":{"Key":"USAGE_TYPE","Values":["NatGateway-Bytes","DataTransfer-Regional-Bytes","DataTransfer-Out-Bytes"]}}' \
+  --group-by Type=DIMENSION,Key=USAGE_TYPE
+</pre>
+<p><strong>Step 2: find the source.</strong> VPC Flow Logs in the account show which source IPs send the bytes through the NAT. In Logs Insights, group by destination and source subnet for the last 48 hours.</p>
+<pre>
+fields srcaddr, dstaddr, bytes
+| filter action = "ACCEPT"
+| stats sum(bytes) as total by srcaddr, dstaddr
+| sort total desc | limit 20
+</pre>
+<p><strong>Step 3: root cause.</strong> A batch job in a private subnet started pulling a 40 GB dataset from a public S3 endpoint through the NAT Gateway instead of through an S3 gateway endpoint. The route table had been edited during a network clean-up on 27 Nov, which removed the gateway endpoint association for that subnet.</p>
+<p><strong>Step 4: fix.</strong> Re-associate the S3 gateway endpoint on that route table (a change reviewed in a pull request, applied by Terraform, not by hand). Verify that NAT bytes fall within one hour. Tag the endpoint so drift is detected.</p>
+<p><strong>Step 5: long-term prevention.</strong> A Terraform check (or AWS Config rule) that every private subnet has the S3 endpoint route. A budget alert on NAT data processing per account with a 20% anomaly threshold. A cost review in the network change template.</p>
+
+<p><strong>Sample RCA (the document a senior writes)</strong></p>
+<table>
+<tr><th>Field</th><th>Entry</th></tr>
+<tr><td>Title</td><td>Unexpected NAT and data-transfer cost increase, account 2, 27 to 30 Nov 2026</td></tr>
+<tr><td>Summary</td><td>A route-table change removed the S3 gateway endpoint from one private subnet. Batch traffic went through the NAT Gateway, adding about 1,370 USD/day at peak over the 22 Nov baseline. Fixed on 30 Nov.</td></tr>
+<tr><td>Impact</td><td>Estimated extra spend: roughly 2,500 to 3,000 USD over 28 to 30 Nov (estimate from the daily table, not the invoice). No customer impact.</td></tr>
+<tr><td>Timeline (IST)</td><td>27 Nov 14:10 network clean-up change applied · 28 Nov 09:00 NAT bytes start rising · 29 Nov 17:30 anomaly noticed in weekly review · 30 Nov 11:20 source found · 30 Nov 12:05 endpoint re-associated · 30 Nov 13:10 NAT bytes back to baseline</td></tr>
+<tr><td>Root cause</td><td>The change removed the S3 gateway endpoint association for one route table. No check covered it.</td></tr>
+<tr><td>Resolution</td><td>Endpoint re-associated through a reviewed Terraform change.</td></tr>
+<tr><td>Action items</td><td>(1) Terraform policy check for S3 endpoint on private subnets: owner Platform team, due 11 Dec. (2) NAT data-processing anomaly alert per account: owner FinOps lead, due 7 Dec. (3) Add a cost-impact line to the network change template: owner Network lead, due 14 Dec.</td></tr>
+</table>
+</details>
+
+<h5>Scenario 2 (senior level, platform): one shared chart change took down 40 services</h5>
+<p><strong>Symptoms.</strong> At 09:40 IST, 40 services in 9 namespaces start to restart. Pods show <code>OOMKilled</code> with exit code 137. Latency at the API gateway goes from 180 ms p95 to 4.8 s. The platform's Argo CD shows all 40 apps "Synced" and "Healthy" in the last deploy.</p>
+<p><strong>Dashboards.</strong> Container memory working set on the affected deployments sits at 96% of limit within 3 minutes of rollout. Node memory is normal. The HPA is at maximum replicas on 12 services. Error budget burn for the gateway SLO is 9x the normal rate.</p>
+<p><strong>Constraints.</strong> The chart is owned by the platform team and used by 40 teams through a shared base template. Two teams are in a release freeze. Rolling back the chart in Git is allowed; touching team repositories is not. The release is under an error budget policy: if the budget is exhausted, feature work stops.</p>
+<p><strong>Guiding questions.</strong> (1) Why did Argo CD show "Healthy" while the services were failing? (2) Which single control would have stopped this before 40 services saw it? (3) What do you change in the platform's release process, and what do you say to the 40 teams?</p>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: contain.</strong> Revert the chart version in the platform's Git repository (the GitOps source of truth), so Argo CD converges back. Do not patch live objects: the next sync would undo it, and the diff would be lost.</p>
+<pre>
+git -C platform-charts revert --no-edit &lt;sha-of-change&gt;
+git -C platform-charts push origin main
+argocd app list -l platform=shared-chart -o wide     # watch Sync to Revision
+kubectl get deploy -A -l platform=shared-chart -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,REPLICAS:.status.readyReplicas
+</pre>
+<p><strong>Step 2: find what changed.</strong> The change lowered the default memory limit in the base template from 512Mi to 256Mi while a common sidecar kept its own request. Diff the rendered output, not the template:</p>
+<pre>
+helm template svc ./chart -f values-prod.yaml | yq '.spec.template.spec.containers[].resources' &gt; new.txt
+git -C platform-charts worktree add /tmp/prev &lt;previous-sha&gt;
+helm template svc /tmp/prev/chart -f values-prod.yaml | yq '.spec.template.spec.containers[].resources' &gt; old.txt
+diff old.txt new.txt
+</pre>
+<p><strong>Step 3: why "Healthy"?</strong> Argo CD health checks look at the Deployment's rollout status, which reports healthy once new pods are ready. Pods that crash after readiness (memory growth over minutes) are not caught by the default health check. The app is "Healthy" until it is not.</p>
+<p><strong>Step 4: root cause.</strong> No test rendered the chart with the production memory profile, and the sidecar's memory was higher than the new base limit, so pods were OOM-killed after warming up. The review checked the template diff, not the rendered output.</p>
+<p><strong>Step 5: long-term prevention.</strong> (a) Render-and-diff in CI for every chart change, with the output attached to the pull request. (b) A policy (Kyverno or OPA Gatekeeper) that rejects limits below a floor for the sidecar class. (c) A canary: roll the chart to one namespace, wait for a 15 minute soak, check the SLO, then continue. (d) Make the SLO burn rate an automatic pause in Argo CD sync waves.</p>
+
+<p><strong>Sample incident report</strong></p>
+<table>
+<tr><th>Field</th><th>Entry</th></tr>
+<tr><td>Title</td><td>Shared chart change caused OOMKill loop in 40 services, 30 Nov 2026</td></tr>
+<tr><td>Summary</td><td>A default memory-limit reduction in the shared base chart, released to all teams at once, was OOM-killed under production load. Reverted through GitOps at 10:22 IST. Services recovered by 10:40 IST.</td></tr>
+<tr><td>Impact</td><td>About 60 minutes of degraded API latency for the gateway; some 5xx for 22 minutes. The gateway SLO budget spent: 14% of the monthly budget.</td></tr>
+<tr><td>Timeline (IST)</td><td>09:31 chart change merged (auto-sync on) · 09:40 first OOM restarts · 09:52 page to platform on-call · 10:05 root cause identified · 10:22 revert merged, Argo CD synced · 10:40 all services at baseline</td></tr>
+<tr><td>Root cause</td><td>Base template memory limit reduced without a rendered-output check; the sidecar exceeded the new limit under production load. The change reached all 40 services in one sync.</td></tr>
+<tr><td>Resolution</td><td>GitOps revert. No live object patched.</td></tr>
+<tr><td>Action items</td><td>(1) CI render-and-diff for charts: owner Platform lead, due 8 Dec. (2) Canary sync wave with SLO gate: owner SRE lead, due 22 Dec. (3) Admission policy for minimum limits on sidecars: owner Security engineering, due 15 Dec. (4) Communicate the template-change policy to all 40 teams with a one-page summary: owner Platform PM, due 4 Dec.</td></tr>
+</table>
+</details>
+
+<h4>4. Interview practice (SRE and production support)</h4>
+
+<p><strong>Q1.</strong> It is 03:10. The pager says your service's error budget is burning at 14x. What do you do in the first 15 minutes?</p>
+<details><summary>Show answer</summary>
+<p><strong>Answer.</strong> (1) Acknowledge and open an incident channel, even if it turns out small. (2) Confirm the signal: check the SLO dashboard and the raw error rate; burn-rate alerts can fire on a bad metric. (3) Find the blast radius: which regions, versions and customer segments. (4) Look for a recent change first (deploy, config, feature flag, dependency update). (5) Mitigate before you diagnose: roll back, shed load, or fail over, whichever the runbook allows. (6) Post a status update every 15 to 20 minutes, and name the incident lead. (7) Write down the timeline as you go, because the RCA depends on it.</p>
+<p><em>What the interviewer is checking:</em> you mitigate first, you use the SLO to decide urgency, and you communicate and log, not only type commands.</p>
+</details>
+
+<p><strong>Q2.</strong> A third-party payment API is slow and your service is timing out. The vendor status page says "investigating". What do you do?</p>
+<details><summary>Show answer</summary>
+<p><strong>Answer.</strong> (1) Confirm the dependency is the cause: compare latency of the dependency span in traces with the total, and check whether retries amplify the problem. (2) Protect your own system: set or tighten client timeouts, cap retries with jitter, and open the circuit breaker so you fail fast rather than queue. (3) Degrade gracefully: queue payments for retry if the business allows, show a clear message if not. (4) Tell the business owner what is degraded and what the workaround is. (5) Keep a timeline of the vendor's status, because the vendor's root cause may come later and your SLA claim needs your own evidence. (6) After recovery, review whether your timeouts and retry budget were right.</p>
+<p><em>What the interviewer is checking:</em> you know retries can cause a retry storm, you protect your own system first, and you do not wait for the vendor to be the one who fixes you.</p>
+</details>
+
+<p><strong>Q3.</strong> You join a team where the on-call pager fires about 40 times a week, and most alerts are self-resolving. What is your first 30 days?</p>
+<details><summary>Show answer</summary>
+<p><strong>Answer.</strong> Week 1: measure it. Export the last 90 days of pages, classify each as actionable, self-resolved, or noise, and count the time spent. Do not change alerts yet. Week 2: agree with the team on a rule: every alert must have a runbook link and a clear action, or it is removed. Week 3: fix the top five noisy alerts (raise thresholds only with evidence, add `for:` durations to alerts so transient spikes do not page, and move non-urgent alerts to a ticket queue). Week 4: switch the paging alerts to SLO burn-rate alerts (fast and slow windows) so pages mean user impact. Report the before and after numbers to the manager: pages per week, time to acknowledge, and how many pages were actionable.</p>
+<p><em>What the interviewer is checking:</em> you measure before changing, you respect the team's on-call health, and you know burn-rate alerting from the Google SRE Workbook.</p>
+</details>
+
+<h4>5. Industry pulse</h4>
+<p><strong>Incident 1: Microsoft 365 email and collaboration outage, 12 to 14 Nov 2026.</strong> <span class="tag warn">Reported</span></p>
+<ul>
+<li><strong>What happened:</strong> Outlook, Teams and related services were degraded for about two days. Microsoft's preliminary post-incident report was published on 15 Nov 2026; the final report was due 20 Nov and was not found in indexed sources.</li>
+<li><strong>Root cause (Microsoft's preliminary account, as reported):</strong> a defect introduced in a July 2026 change to network gateway servers. Under load and reduced capacity, lock contention inside a process exhausted CPU and memory. Load testing focused on hardware with fewer cores, where the contention was less visible; the problem worsened on machines with more cores. Traffic shifts during network maintenance exposed the latent bug.</li>
+<li><strong>Impact:</strong> Teams failover began at 01:07 UTC on 12 Nov; the change was reverted at 07:20 UTC on 13 Nov; service was confirmed healthy at 16:10 UTC on 13 Nov.</li>
+<li><strong>Prevention:</strong> test on production-like hardware, and keep a rollback plan for changes that may be months old (here rollback was not possible, so engineers shipped a patch for the patch).</li>
+<li><strong>Lesson for you:</strong> your failover path can spread a fault. Test failover under load, and keep an out-of-band channel for incident comms.</li>
+<li><strong>Source:</strong> <a href="https://www.theregister.com/2026/11/16/microsoft-blames-monster-email-outage-on-software-defect-introduced-in-july-fix/5310026">The Register, 16 Nov 2026, summarising Microsoft's preliminary report</a>. Read Microsoft's own post-incident report on the Microsoft 365 Service Health page before you quote it.</li>
+</ul>
+
+<p><strong>Incident 2: GitHub Actions degradation, 29 Jul 2026.</strong> <span class="tag ok">Confirmed</span></p>
+<ul>
+<li><strong>What happened:</strong> between 14:51 and 15:28 UTC, REST API calls timed out, runner registration failed and workflow starts were delayed for traffic served by one infrastructure site. About 2% of workflows were delayed.</li>
+<li><strong>Root cause (GitHub's status page):</strong> an under-provisioned internal Actions service in one site ran out of memory under increased load and became unresponsive.</li>
+<li><strong>Mitigation:</strong> scaled out the runner-administration service in that site and raised its replica count. Planned follow-ups: horizontal autoscaling and memory-saturation alerting.</li>
+<li><strong>Lesson for you:</strong> your CI platform is a production system with its own capacity limits. Alert on saturation of the control plane, and have a runner or pipeline fallback for critical deploys.</li>
+<li><strong>Source:</strong> <a href="https://www.githubstatus.com/incidents/75g5xmzptjqb">GitHub Status incident, 29 Jul 2026</a>.</li>
+</ul>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> Ownership of the whole path: code, pipeline, runtime and cost of a service, not only the scripts.</li>
+<li><span class="tag info">Direction</span> Evidence-based reliability: SLOs, error budgets and post-incident actions that get closed, not just written.</li>
+<li><span class="tag info">Direction</span> Cost and security as default properties of a platform: tags, quotas, policy checks, least-privilege identities, in the pipeline.</li>
+</ul>
+
+<h4>6. AIOps (second cycle, starting at topic 1: AI-powered log analysis)</h4>
+<p><strong>How AI helps.</strong> The best use today is triage: turning a 20,000-line log window into a ranked list of error signatures with timestamps, so you can start the investigation in minutes. Keep it to reading and summarising; humans decide the action.</p>
+<p><strong>Prompt example (run only on redacted logs):</strong></p>
+<pre>
+You are an SRE triage assistant. Input: log lines from the last 30 minutes of
+service "payments" (already redacted). Output: (1) top 5 error signatures with
+counts and first/last timestamp; (2) which signature started first; (3) three
+hypotheses ranked by evidence, each with the single log line that supports it;
+(4) what data is missing. Do not propose commands that change state.
+</pre>
+<p><strong>Risks and guardrails.</strong> (1) Secrets and personal data in logs: redact before sending, and check your provider's data-retention terms. (2) Confident wrong answers: every claim must cite a line. (3) Prompt injection through log content: logs can contain attacker-controlled text, so treat them as data, not instructions. (4) Blast radius: read-only access, no automated remediation without human approval and an audit trail.</p>
+
+<h4>7. Lab checklist (tick in your own notes)</h4>
+<ul style="list-style:none;padding-left:0">
+<li>[ ] Class A lab: run the two daily-cost queries in a sandbox account; name the top three services</li>
+<li>[ ] Class A lab: state the untagged-spend share and one sentence on Savings Plan coverage vs utilization</li>
+<li>[ ] Class A assignment: one-page cost memo for one service (cost, unit cost, untagged share, action, owner, date)</li>
+<li>[ ] Class B lab: render the namespace template twice with different names; run the server-side dry run</li>
+<li>[ ] Class B assignment: one-page golden-path spec (owned vs team-owned, escape hatch, adoption metric, template upgrade policy)</li>
+<li>[ ] Scenario 1: reproduce the NAT vs S3-endpoint finding in a test VPC with Flow Logs</li>
+<li>[ ] Scenario 2: write the CI render-and-diff step for one chart and attach the diff to a pull request</li>
+<li>[ ] Interview Q1 to Q3: answer each aloud in under 3 minutes, then compare with the model answer</li>
+<li>[ ] Industry: read the Microsoft post-incident report and the GitHub status page; note one action each for your team</li>
+<li>[ ] AIOps: run the triage prompt on one redacted log file you already own</li>
+</ul>
+
+<h4>8. Career: owning security (topic 11 of 18)</h4>
+<p>Teacher's lesson. At two years and three months, you are probably trusted with the pipeline and the runtime, and security is still something the security team "handles". That gap is where senior engineers lose credibility, and where they win it back. Owning security does not mean becoming a security engineer. It means you can answer three questions for every system you run: who can change it, what happens if a credential leaks, and how would we know?</p>
+<p>Start with the boring controls, because they prevent most incidents. Short-lived credentials through OIDC for CI instead of stored keys. Least-privilege roles with an expiry for break-glass. Branch protection and required reviews on infrastructure repositories. Secrets in a manager, never in a repository or a chart value. Each control is small; the senior move is to make it the default in the template, so that a new team gets it without asking.</p>
+<p>Then own the response. When a dependency is in an actively exploited advisory, the question is not "did we patch?" but "which of our services run it, how fast can we change them, and who signs off the exception?" Keep an inventory that answers that in minutes. Write the exception process before you need it: an owner, a reason, an expiry date and a compensating control.</p>
+<p>The senior trap is to treat security as a gate. Gates slow teams and get bypassed. Treat it as a paved road: the secure option is the easiest option, with a documented way to go off-road that leaves a record. When you write a security finding for a developer, give the fix, the time it takes, and the one-line reason it matters. A finding nobody can act on is not owned.</p>
+<p><strong>Say it like this (to your manager or CTO):</strong> "Our deploy pipelines now use short-lived credentials for every repository, and a template enforces it, so new services start secure. The remaining gap is an inventory of which services run the affected library; I will have it in two days and a dated patch plan by Friday."</p>
+<p><strong>Skill-gap action for today:</strong> pick one service you run and list, in one page, who can deploy it, where its secrets live, and how you would find out if one leaked. Share the page with its developer lead.</p>
+
+<h4>9. Daily recap of all your tools</h4>
+<p><strong>(a) Quick-recap table (18 tools plus AI, rotation counter 10)</strong></p>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc</th></tr>
+<tr><td>Linux and shell</td><td>PSI shows waiting for CPU, memory and IO before load average does.</td><td><code>cat /proc/pressure/memory</code></td><td><a href="https://docs.kernel.org/accounting/psi.html">kernel PSI docs</a></td></tr>
+<tr><td>Git and GitHub</td><td>Force-push with a lease refuses to overwrite commits you have not fetched.</td><td><code>git push --force-with-lease</code></td><td><a href="https://git-scm.com/docs/git-push">git-push</a></td></tr>
+<tr><td>Jenkins</td><td>Declarative pipelines should time out, or a hung agent blocks the queue.</td><td><code>options { timeout(time: 30, unit: 'MINUTES') }</code></td><td><a href="https://www.jenkins.io/doc/book/pipeline/syntax/">Pipeline syntax</a></td></tr>
+<tr><td>CI/CD (GitHub Actions, GitLab CI)</td><td>From 2 Dec 2026, public repos block pull_request_target by default.</td><td><code>permissions: {contents: read}</code></td><td><a href="https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target">GitHub docs</a></td></tr>
+<tr><td>Docker</td><td>Run as non-root with a read-only filesystem and dropped capabilities.</td><td><code>docker run --read-only --cap-drop ALL --user 10001 img</code></td><td><a href="https://docs.docker.com/reference/cli/docker/container/run/">docker run reference</a></td></tr>
+<tr><td>Kubernetes</td><td>Gateway API v1.6 (30 Jun 2026) promotes TCPRoute and UDPRoute to standard.</td><td><code>kubectl get gatewayclass</code></td><td><a href="https://kubernetes.io/blog/2026/08/03/gateway-api-v1-6-release/">Gateway API v1.6 post</a></td></tr>
+<tr><td>Terraform</td><td>Apply the exact plan file you reviewed, not a fresh plan.</td><td><code>terraform plan -out=tfplan &amp;&amp; terraform apply tfplan</code></td><td><a href="https://developer.hashicorp.com/terraform/cli/commands/plan">terraform plan</a></td></tr>
+<tr><td>AWS</td><td>Cost Explorer explanations and natural-language queries are free in commercial regions.</td><td><code>aws ce get-cost-and-usage --granularity DAILY --metrics UnblendedCost ...</code></td><td><a href="https://docs.aws.amazon.com/cost-management/latest/APIReference/API_GetCostAndUsage.html">GetCostAndUsage API</a></td></tr>
+<tr><td>Azure</td><td>Budgets alert you; they do not stop spend. Pair them with action groups.</td><td><code>az consumption budget list --query "[].name"</code></td><td><a href="https://learn.microsoft.com/en-us/cli/azure/consumption/budget">az consumption budget</a></td></tr>
+<tr><td>GCP</td><td>Only Cloud Billing export to BigQuery gives line-item cost data.</td><td><code>bq ls billing_export</code></td><td><a href="https://cloud.google.com/billing/docs/how-to/export-data-bigquery">Billing export</a></td></tr>
+<tr><td>Ansible</td><td>Dry-run with check and diff before any production play.</td><td><code>ansible-playbook site.yml --check --diff</code></td><td><a href="https://docs.ansible.com/">Ansible docs</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>Grafana 13 launched at GrafanaCON on 21 Apr 2026 (reported).</td><td><code>promtool check rules alerts.yml</code></td><td><a href="https://prometheus.io/docs/">Prometheus docs</a></td></tr>
+<tr><td>ELK / OpenSearch</td><td>OpenSearch 3.6 is the first long-term-support line, announced April 2026 (reported).</td><td><code>GET _cluster/health?pretty</code></td><td><a href="https://docs.opensearch.org/">OpenSearch docs</a></td></tr>
+<tr><td>Python for DevOps</td><td>Python 3.15.0 shipped 9 Oct 2026; test your automation before base images move.</td><td><code>python3 -m venv .venv &amp;&amp; . .venv/bin/activate</code></td><td><a href="https://docs.python.org/3.15/whatsnew/3.15.html">Python 3.15 what's new</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Helm 3 final feature release was 9 Sep 2026; security fixes until 10 Feb 2027.</td><td><code>helm version --short</code></td><td><a href="https://helm.sh/blog/helm-v3-end-of-life">Helm 3 end of life</a></td></tr>
+<tr><td>DevSecOps</td><td>Hash-pin dependencies in CI; malicious PyPI releases are being tracked.</td><td><code>pip install --require-hashes -r requirements.txt</code></td><td><a href="https://pip.pypa.io/en/stable/topics/secure-installs/">pip secure installs</a></td></tr>
+<tr><td>SRE (SLI/SLO)</td><td>A 99.9% monthly SLO allows about 43 minutes of full downtime.</td><td><code>error budget = 1 - SLO, over the window</code></td><td><a href="https://sre.google/workbook/alerting-on-slos/">SRE Workbook: alerting on SLOs</a></td></tr>
+<tr><td>FinOps and Platform</td><td>FOCUS 1.4 was ratified 4 Jun 2026; 1.5 is still in development.</td><td><code>focus.finops.org spec, columns per cloud</code></td><td><a href="https://focus.finops.org/focus-specification/">FOCUS specification</a></td></tr>
+<tr><td>AI in DevOps (extra row)</td><td>Treat LLM output and log content as untrusted input, never as instructions.</td><td>Prompt rule: "Output queries only; never propose state changes."</td><td><a href="https://genai.owasp.org/">OWASP GenAI</a></td></tr>
+</table></div>
+
+<p><strong>(b) Deeper blocks (rotation: tools 12, 13, 14 of the 18-tool list: ELK/OpenSearch, Python, GitOps)</strong></p>
+
+<h5>ELK / OpenSearch: log pipelines</h5>
+<p><strong>What it is.</strong> A search and analytics engine (OpenSearch, a fork of Elasticsearch 7.10 maintained by the OpenSearch Software Foundation) plus a pipeline that ships, parses and visualizes logs. <strong>Why it matters.</strong> Logs are your only evidence after an incident; a pipeline that drops or delays them is a second outage. <strong>How it works.</strong></p>
+<pre>
+app / node  --&gt;  agent (Fluent Bit)  --&gt;  buffer (Kafka / disk)  --&gt;  OpenSearch
+                                                                  |
+                                              Dashboards  &lt;-- queries, alerts
+</pre>
+<p>Keep the index design simple: time-based indices with an ISM (index state management) policy that rolls over and deletes. <span class="tag ok">Confirmed</span> <a href="https://opensearch.org/blog/unveiling-opensearch-3-0/">OpenSearch 3.0 post</a>. <strong>AI prompt:</strong> "Given this ISM policy and index size per day, estimate the retention cost and propose the rollover size."</p>
+
+<h5>Python for DevOps: small, safe automation</h5>
+<p><strong>What it is.</strong> Python scripts and libraries (boto3 for AWS, requests for HTTP, subprocess for CLIs) that do the glue work. <strong>Why it matters.</strong> Most toil is a 50-line script that nobody tests; senior engineers make those scripts idempotent, logged and safe to run twice. <strong>How it works.</strong></p>
+<pre>
+cli args -&gt; dry-run flag -&gt; read state (boto3 / API) -&gt; compute diff -&gt;
+   if not dry-run: apply (retry with backoff) -&gt; log JSON -&gt; exit code
+</pre>
+<p>Pin dependencies, run in a virtual environment, and never print secrets. <span class="tag warn">Reported</span> boto3 1.43.1 was in use in a May 2026 dependency update; check the boto3 changelog before you pin. <strong>AI prompt:</strong> "Make this script idempotent and add a --dry-run flag; list every call that changes state."</p>
+
+<h5>GitOps: Argo CD and Helm</h5>
+<p><strong>What it is.</strong> Git is the source of truth; Argo CD continuously makes the cluster match it, and Helm renders the charts. <strong>Why it matters.</strong> Drift is detected and reverted, and every change has a commit. <strong>How it works.</strong></p>
+<pre>
+git (chart + values) --&gt; Argo CD (compare desired vs live) --&gt; sync --&gt; cluster
+        ^                                   |
+        +---------- drift reported ---------+
+</pre>
+<p>Helm 4.0.0 shipped on 12 Nov 2025 and defaults to server-side apply for new installs; check the CLI flag renames in your scripts. <span class="tag ok">Confirmed</span> (<a href="https://helm.sh/blog/helm-4-released">Helm 4 release post</a>). <strong>AI prompt:</strong> "Here is my Argo CD app and the diff of rendered manifests. Explain what will change in the cluster and what could go wrong."</p>
+
+<p><strong>(c) Recap questions</strong></p>
+<details><summary>Show answers</summary>
+<p><strong>Q1.</strong> Why is PSI more useful than load average during an incident? <br/><strong>A.</strong> PSI reports time tasks spend stalled on CPU, memory or IO, so you see pressure before the box fails. Load average mixes busy and waiting tasks.</p>
+<p><strong>Q2.</strong> What is the risk of an automated sync in Argo CD without a canary? <br/><strong>A.</strong> A bad change reaches every application at once. Use sync waves or a staged rollout with an SLO gate.</p>
+<p><strong>Q3.</strong> Name one reason a Savings Plan coverage of 95% can still be waste. <br/><strong>A.</strong> Utilization may be low: you bought more commitment than you use, so the discount pays for idle capacity.</p>
+</details>
+
+<h4>10. AI pro: fine-tuning vs RAG vs prompting (professional level)</h4>
+<p><strong>Concepts.</strong> Three levers change what a model does. <em>Prompting</em> changes instructions and examples at request time. <em>Retrieval-augmented generation (RAG)</em> adds facts fetched at request time from your own corpus. <em>Fine-tuning</em> changes the model's weights with examples, to change behaviour or format. The mistake most teams make is using fine-tuning to add knowledge that changes weekly. Knowledge belongs in retrieval; behaviour belongs in weights or prompts.</p>
+<p><strong>Architecture and decision pattern.</strong></p>
+<pre>
+Is the failure "missing facts"?  -&gt; RAG (with citations, freshness, access control)
+Is the failure "wrong format or tone" at scale? -&gt; examples in prompt first,
+                                                  fine-tune only if the gap persists
+Both?  -&gt; RAG for facts, prompt for behaviour, fine-tune last
+</pre>
+<p><strong>Trade-offs.</strong> RAG adds latency, a retrieval failure mode, and an index to keep fresh. Fine-tuning adds a training pipeline, an evaluation gate, and a model version you must retire. Prompting is cheapest to change and easiest to roll back, but long prompts raise cost and can fight each other.</p>
+<p><strong>Failure modes.</strong> RAG: the right document is not retrieved, or a stale document is retrieved and cited with confidence. Fine-tuning: the model forgets general skills or memorizes private data. Prompting: an instruction conflicts with another under a new input. Measure each: retrieval recall, citation accuracy, and regressions on a golden set.</p>
+<p><strong>Short config sketch (decision gate in a pipeline).</strong></p>
+<pre>
+# eval_gate.yaml
+candidate: rag-v3          # or prompt-v7, or ft-2026-11
+golden_set: evals/support.jsonl
+must_pass:
+  answer_accuracy: ">= 0.90"
+  citation_precision: ">= 0.95"   # every cited chunk supports the claim
+  regression_vs_baseline: "<= 0.01"
+  p95_latency_ms: "<= 2500"
+  cost_per_answer_usd: "<= 0.02"
+</pre>
+<p><strong>Evaluation, security and cost notes.</strong> Build the golden set before you pick the lever; otherwise you will argue from anecdotes. Access control for RAG must follow the user's permissions at retrieval time, not at indexing time. Treat retrieved text as untrusted: it can carry prompt injection, so keep tool permissions narrow. Compare cost per correct answer, not cost per call.</p>
+<p><strong>Primary sources.</strong> Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks" (2020), the original RAG paper: <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a> <span class="tag ok">Confirmed</span> (paper, not re-fetched this run). OWASP Top 10 for LLM Applications: <a href="https://genai.owasp.org/">genai.owasp.org</a> <span class="tag info">Direction</span>.</p>
+</article>
+
 <article class="entry" id="career-2026-11-29"><h3>Study plan: 29 Nov 2026 (Week 2, Day 4)</h3>
 <p class="meta">Sunday. Classes: cloud security (IAM least privilege, KMS, network); SRE (SLI, SLO, error budgets). Scenarios: Terraform drift and state (today's tools); a cost spike (senior level). Interview: real-time troubleshooting. Career: owning reliability. AIOps: guardrails for AI that acts (human approval, blast radius, audit). Recap tools today (deep): GCP, Ansible, Prometheus and Grafana. AI pro: guardrails, PII redaction and audit logging. Weekend learning and assessment included at the end.</p>
 
