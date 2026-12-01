@@ -2216,22 +2216,322 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 2, Day 5)</h4>
-<div class="tw"><table>
-<tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
-<tr><td>Week 1 (19 to 25 Nov)</td><td>Linux production troubleshooting, networking and shell scripting · Git and GitHub workflows</td><td>A written CPU, memory and disk triage with commands; a shell script that is idempotent and safe to rerun; a branching and review policy for one repo</td></tr>
-<tr style="background:#fde68a;font-weight:700"><td>Week 2 (26 Nov to 2 Dec) · you are here (Day 5)</td><td>Jenkins and CI/CD design (GitHub Actions, GitLab CI) · Docker in production and image security</td><td>A pipeline with stages, approvals and least-privilege tokens; a hardened image with a short rollback note</td></tr>
-<tr><td>Week 3 (3 to 9 Dec)</td><td>Kubernetes core and production operations · Kubernetes troubleshooting, networking, RBAC and upgrades</td><td>A troubleshooting flow for CrashLoopBackOff and NotReady; a Deployment with HPA and PDB tested under load</td></tr>
-<tr><td>Week 4 (10 to 16 Dec)</td><td>Terraform and IaC at scale · AWS core (VPC, IAM, EC2 and Auto Scaling, ELB, RDS, S3)</td><td>A reviewed Terraform module with remote state and locking; a multi-AZ VPC design with an explained IAM model</td></tr>
-<tr><td>Week 5 (17 to 23 Dec)</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) · GCP basics and Ansible</td><td>A landing-zone sketch comparing AWS and Azure guardrails; an Ansible role run idempotently with check mode</td></tr>
-<tr><td>Week 6 (24 to 30 Dec)</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch · Python automation and GitOps (Argo CD, Helm)</td><td>A dashboard with an SLO burn-rate alert; a Python tool with dry-run; an Argo CD app synced from Git</td></tr>
-<tr><td>Week 7 (31 Dec to 6 Jan)</td><td>DevSecOps and cloud security · SRE (SLI/SLO), incident response, DR, FinOps</td><td>A pipeline with SBOM and secret scanning; an RCA in the standard format; a cost memo with unit cost</td></tr>
-<tr><td>Week 8 (7 to 13 Jan)</td><td>Platform engineering, HA system design, AIOps · interview and leadership readiness, 90-day senior plan</td><td>A golden-path spec; an HA design defended in a review; a 90-day plan with measurable goals</td></tr>
-</table></div>
-<p class="meta">Pacing note: the class counter is ahead of this calendar (FinOps and Platform are taught on 30 Nov). Use the table for pacing and the counter for content. Week dates are from the roadmap (Week 1 starts 19 Nov 2026).</p>
+<h4>8-week roadmap (you are here: Week 2, Day 6)</h4>
+<table>
+<thead><tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr></thead>
+<tbody>
+<tr><td>Week 1 (19–25 Nov)</td><td>Linux production troubleshooting, networking, shell scripting | Git/GitHub workflows</td><td>Triage a host from CPU, memory and disk to network, with a runbook</td></tr>
+<tr style="background:#fef3c7;font-weight:bold"><td>Week 2 (26 Nov–2 Dec) ← you are here</td><td>Jenkins and CI/CD design (GitHub Actions, GitLab CI) | Docker in production and image security</td><td>A pipeline with gates and a hardened, scanned image</td></tr>
+<tr><td>Week 3 (3–9 Dec)</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC, upgrades</td><td>Diagnose a NotReady node and a broken rollout</td></tr>
+<tr><td>Week 4 (10–16 Dec)</td><td>Terraform and IaC at scale | AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3)</td><td>Modular Terraform with remote state and a review flow</td></tr>
+<tr><td>Week 5 (17–23 Dec)</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) | GCP basics and Ansible</td><td>Landing-zone sketch and a tested Ansible role</td></tr>
+<tr><td>Week 6 (24–30 Dec)</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch | Python automation and GitOps (Argo CD, Helm)</td><td>Dashboards, alerts and an app deployed by GitOps</td></tr>
+<tr><td>Week 7 (31 Dec–6 Jan)</td><td>DevSecOps and cloud security | SRE: SLI/SLO, incident response, DR, FinOps</td><td>An SLO with an error budget and a tested DR plan</td></tr>
+<tr><td>Week 8 (7–13 Jan)</td><td>Platform engineering, HA system design, AIOps | Interview and leadership readiness, 90-day senior plan</td><td>A 90-day plan and a design review you can defend</td></tr>
+</tbody>
+</table>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-01">
+<h3>Study plan, Tue 1 Dec 2026 (IST)</h3>
+
+<h4>1. You are here (roadmap)</h4>
+<p><strong>Week 2, Day 6</strong> of the 8-week roadmap (Week 2 = 26 Nov to 2 Dec; study day 13 of 56 counting from 19 Nov).</p>
+<p><strong>This week's themes:</strong> Jenkins and CI/CD design (GitHub Actions, GitLab CI) | Docker in production and image security.</p>
+<p><strong>Covered so far this week:</strong> this week's own tools were taught on 21 Nov (Jenkins, CI/CD) and 22 Nov (Docker). The class track finished FinOps and Platform engineering on Mon 30 Nov.</p>
+<p><strong>Honest note:</strong> the class counter is ahead of the calendar. Today's two classes (Observability and Secrets management) belong to Weeks 6 and 7 of the roadmap. Treat them as an early preview, and use the lab checklist to re-check Jenkins and Docker if either still feels shaky.</p>
+<p><strong>What comes next:</strong> Week 2 closes on Tue 2 Dec with a pipeline and image-hardening review; Week 3 (3 to 9 Dec) is Kubernetes in production.</p>
+<p><strong>Progress line:</strong> 13 of 56 study days done (23% of the 8 weeks); 24 of 24 class topics in the current track cycle started.</p>
+
+<h4>2. Two classes of the day</h4>
+
+<h5>Class A: Observability with OpenTelemetry and distributed tracing</h5>
+<p><strong>Objective.</strong> By the end you can instrument a service, route its telemetry through a Collector, and use one trace to find the slow hop in a request that crosses four services.</p>
+<p><strong>Theory, fundamentals to advanced.</strong> OpenTelemetry (OTel) is a vendor-neutral standard for three signals: <em>traces</em> (the path of one request, made of spans), <em>metrics</em> (aggregated numbers) and <em>logs</em> (events). Services send data over OTLP, on gRPC port 4317 or HTTP port 4318. A trace survives service hops only through <em>context propagation</em>: the W3C <code>traceparent</code> header carries the trace ID and parent span ID. If one service drops the header, you get two broken traces instead of one. That is the most common reason a tracing rollout looks "half working".</p>
+<p>Sampling is the senior-level decision. <em>Head sampling</em> decides at the first span, cheap but blind to errors. <em>Tail sampling</em>, done in the Collector, keeps the traces that matter (errors, slow requests) after the whole trace is seen, at the cost of memory and a routing tier that sends all spans of one trace to the same Collector instance.</p>
+<pre>
+ App (SDK)  --OTLP-->  [ Agent Collector ]  --OTLP-->  [ Gateway Collector ]  --> Tempo / Jaeger / vendor
+ (per node,                 receivers                       tail_sampling
+  DaemonSet)                processors: memory_limiter,     batch, exporters
+                            batch
+ Metrics: app /metrics  --> Prometheus or OTLP metrics pipeline
+</pre>
+<p><strong>How real companies run it.</strong> A DaemonSet agent on every node (cheap, local buffering) forwards to a small gateway fleet that does tail sampling and redaction. Every pipeline has <code>memory_limiter</code> first, so a traffic spike drops data rather than crashing the Collector. Teams set a cardinality budget on span attributes the same way they do for metric labels: user IDs and request bodies do not go into attributes.</p>
+<pre>
+# otel-collector config (lab version)
+receivers:
+  otlp:
+    protocols:
+      grpc: { endpoint: 0.0.0.0:4317 }
+      http: { endpoint: 0.0.0.0:4318 }
+processors:
+  memory_limiter: { check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 20 }
+  batch: {}
+exporters:
+  debug: { verbosity: detailed }
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+</pre>
+<p><strong>Lab (45 min).</strong> (1) Run the config above with the contrib image: <code>docker run --rm -p 4317:4317 -p 4318:4318 -v "$PWD/config.yaml:/etc/otelcol-contrib/config.yaml" otel/opentelemetry-collector-contrib</code>. (2) Send one test span with the OTel CLI or a 10-line Python script using the OTLP exporter. (3) Make a second service call the first with the <code>traceparent</code> header and check both spans share one trace ID in the debug output. <strong>Success:</strong> one trace ID, two spans, correct parent link. <strong>Then break it:</strong> remove the header propagation and show the two orphan traces.</p>
+<p><strong>Assignment.</strong> Write a one-page note: which 3 span attributes you would allow in production and which 3 you would forbid, with the reason for each.</p>
+<p><strong>Sources:</strong> <a href="https://opentelemetry.io/docs/collector/">OpenTelemetry Collector docs</a>; <a href="https://www.w3.org/TR/trace-context/">W3C Trace Context</a>; <a href="https://opentelemetry.io/docs/specs/otlp/">OTLP specification</a>. <span class="tag ok">Confirmed</span></p>
+
+<h5>Class B: Secrets management with Vault, Infisical and cloud secret stores</h5>
+<p><strong>Objective.</strong> You can choose where secrets live, how workloads get them without a static password, and how you rotate one without an outage.</p>
+<p><strong>Theory, fundamentals to advanced.</strong> Three patterns matter. (1) <em>Static secrets in a store</em>: a value you write and read, versioned (Vault KV v2 keeps versions). (2) <em>Dynamic secrets</em>: Vault creates a database user per request with a lease, and revokes it at expiry. This removes the long-lived credential entirely. (3) <em>Workload identity</em>: the pod or VM proves who it is (Kubernetes service account, cloud identity) and gets a short-lived token, so no secret is stored at all. The senior question is never "where is the password", but "why does this workload need a password".</p>
+<p>Kubernetes Secrets are base64 encoded, not encrypted, unless you configure encryption at rest with an EncryptionConfiguration. Environment variables leak into crash dumps and <code>kubectl describe</code> output of some tools; mounted files with rotation are safer.</p>
+<pre>
+ Workload --(k8s service account JWT)--> Vault auth/kubernetes --> short-lived token (TTL 1h)
+    |                                              |
+    |  read secret/app/db (KV v2)  <---------------+
+    |  or  database/creds/app  --> dynamic user, lease 1h, auto-revoked
+    v
+ External Secrets Operator: Vault / AWS SM / Azure Key Vault / GCP SM --> k8s Secret (refresh 1h)
+</pre>
+<p><strong>How real companies run it.</strong> A central store (Vault, or a cloud secret manager) is the source of truth. The External Secrets Operator syncs values into Kubernetes on a refresh interval. Rotation is a two-version dance: publish the new secret, let consumers pick it up, then revoke the old one. Infisical is an open-source option with a similar model; its public material describes it as a wider identity-security platform, so check the feature you need against its own docs.</p>
+<pre>
+# Vault lab commands (dev server only, never with real secrets)
+vault kv put secret/app/db username=app          # value via stdin or file, never on the command line
+vault kv get -format=json secret/app/db | jq .data.data
+vault kv metadata get secret/app/db              # shows versions
+vault token lookup                               # what TTL am I using
+</pre>
+<p><strong>Lab (45 min).</strong> Start <code>vault server -dev</code>, enable KV, write a secret, read it, then create a policy that allows read on <code>secret/app/*</code> only. Prove the deny: a token with that policy must get 403 on <code>secret/other</code>. <strong>Success:</strong> the allowed read works and the denied read returns permission denied. Then delete one KV version and show the metadata still lists it.</p>
+<p><strong>Assignment.</strong> A service uses a static database password from an environment variable. Write the migration plan in five steps: target pattern, rotation schedule, rollout order, rollback, and how you prove the old password is revoked.</p>
+<p><strong>Sources:</strong> <a href="https://developer.hashicorp.com/vault/docs">HashiCorp Vault docs</a>; <a href="https://developer.hashicorp.com/vault/docs/secrets/kv">Vault KV v2</a>; <a href="https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/">Kubernetes encryption at rest</a>; <a href="https://external-secrets.io/">External Secrets Operator</a>; <a href="https://infisical.com/docs">Infisical docs</a>. <span class="tag ok">Confirmed</span></p>
+
+<h4>3. Scenario practice</h4>
+
+<h5>Scenario 1 (today's tools): failed rollout after a secret rotation</h5>
+<p><strong>Symptoms.</strong> At 14:05 IST a release of the <code>payments-api</code> Deployment goes out. Within 6 minutes 7 of 9 pods are in CrashLoopBackOff. Error budget burn alert fired at 14:09.</p>
+<pre>
+$ kubectl logs payments-api-7c9d-abcde --previous
+time=14:06:11 level=error msg="vault login failed" status=403 err="permission denied"
+time=14:06:11 level=fatal msg="cannot load db credentials"
+
+Dashboard: 5xx rate 0.1% -> 38%; p95 latency 180 ms -> timeout (2 s)
+OTel trace sample: payments-api span "vault.auth" status=ERROR, attribute http.status_code=403
+Constraints: no config change in the release; rotation of the Vault role ran at 14:00 IST by a scheduled job; you cannot restart Vault.
+</pre>
+<p><strong>Guiding questions.</strong> (1) What single fact separates "the code is wrong" from "the credential is wrong"? (2) Which telemetry proves the rotation was the trigger? (3) What is the fastest safe rollback, and what must you not do?</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre>
+kubectl rollout status deploy/payments-api --timeout=2m
+kubectl get deploy payments-api -o jsonpath='{.spec.template.spec.serviceAccountName}'
+vault read auth/kubernetes/role/payments-api          # bound service account and namespace
+vault audit list                                       # audit device must be on; check the 14:00 role change
+vault kv metadata get secret/payments/db               # did a new version appear at 14:00?
+</pre>
+<p>Findings: the role <code>payments-api</code> was re-created by the rotation job with a bound service account name that dropped the <code>-v2</code> suffix used in the Deployment. Login fails with 403 because the JWT's subject no longer matches the role binding. The old pods still had a token from before 14:00 until its TTL ran out, which is why the failure rolled in gradually.</p>
+<p><strong>Root cause.</strong> The rotation job changed a Vault auth role binding, not only the secret value. Nobody tested the role binding in staging.</p>
+<p><strong>Resolution.</strong> Re-apply the previous role binding from Terraform state (the Vault role was managed in IaC, so the revert is a single apply of the previous commit). Then <code>kubectl rollout restart deploy/payments-api</code> was not needed because the new pods succeed once the role is fixed. Do not disable Vault auth or hand-edit the secret.</p>
+<p><strong>Prevention.</strong> Rotation jobs change values only. Role or policy changes go through the IaC pipeline. Add a canary login check to the rotation job. Alert on <code>vault login failed</code> rate per service.</p>
+
+<p><strong>Sample RCA (what a good document looks like)</strong></p>
+<pre>
+INCIDENT REPORT: payments-api failed rollout, 1 Dec 2026 (IST)
+Summary: Vault role binding changed by a scheduled rotation job; 7 of 9 pods failed to authenticate for 25 minutes.
+Impact: 5xx rose to 38% for 25 min (14:05 to 14:30). About 1,900 failed payment requests, all retried successfully after recovery (count from gateway logs, to be confirmed by Payments team).
+Timeline (IST): 14:00 rotation job runs | 14:05 release starts | 14:06 first 403 | 14:09 alert fires | 14:18 role diff found | 14:24 IaC revert applied | 14:30 error rate normal.
+Root cause: The rotation job re-created the Vault role with a bound service account name missing the "-v2" suffix. The job is not covered by the IaC review flow.
+Resolution: Reverted the role via IaC to the previous commit. Verified login from one pod, then full rollout.
+Action items: (1) Rotation job may only write KV values; role changes move to IaC. Owner: Platform team lead, due 15 Dec. (2) Canary login check in rotation job. Owner: Security engineering, due 22 Dec. (3) Alert on vault login failure rate per service. Owner: SRE on-call lead, due 8 Dec. (4) Staging test for role bindings. Owner: Payments team lead, due 15 Dec.
+</pre>
+</details>
+
+<h5>Scenario 2 (senior): a cloud region becomes unavailable</h5>
+<p><strong>Symptoms.</strong> 10:20 IST. Region A's status page shows "degraded: compute and control plane". Your API runs in region A (3 AZs) with a warm standby in region B. Health checks in A fail for 40% of instances. New instances cannot launch in A. Region B is healthy. DNS TTL is 300 s. The database primary is in A; the replica in B is 11 s behind.</p>
+<pre>
+ASG desired=12 current=7 healthy=7; launch errors: "InsufficientInstanceCapacity" (region A)
+Route 53 health check for region A endpoint: 3 of 6 probes failing
+Constraints: no data loss tolerated for payments; RTO target 30 min; CISO requires that no data leave the approved regions.
+</pre>
+<p><strong>Guiding questions.</strong> (1) Which decision must be made in the first 10 minutes, and who makes it? (2) What does "static stability" mean here, and what does it protect? (3) What is your failover trade-off between RPO and the 30 minute RTO?</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong> Confirm the scope on your side, not from the status page: the 7 healthy instances are still serving, so shed nothing yet. Check the database: replica lag 11 s means promoting B now loses at most about 11 s of committed writes; confirm with <code>pg_stat_replication</code> or the managed-service equivalent. Check whether anything in B depends on A (the image registry, the secrets store, the CI runners) before you fail over.</p>
+<p><strong>Decision.</strong> Keep the 7 healthy instances in A serving (static stability: do not depend on launching new capacity during the outage). Start the failover to B for stateless tiers by lowering the DNS weight, and promote the B database only after the incident commander agrees the 11 s RPO is acceptable for payments. Freeze deploys.</p>
+<p><strong>Root cause.</strong> Not a bug. A single-region dependency on control-plane capacity and on the database primary. The standby was never load-tested at full traffic.</p>
+<p><strong>Resolution.</strong> Stateless tier: weighted DNS shift to B over 10 min. Database: controlled promotion of B with the old primary fenced. Confirm the connection strings point to the new primary. Post the status page update every 30 min.</p>
+<p><strong>Prevention.</strong> Quarterly full-region failover drills. Pre-scaled standby (not cold). Document the data-residency rule as a decision record, so the failover target is pre-approved.</p>
+
+<p><strong>Sample RCA</strong></p>
+<pre>
+INCIDENT REPORT: Region A degradation, 1 Dec 2026 (IST)
+Summary: A regional compute and control-plane degradation stopped scale-out in region A. Traffic was shifted to standby region B with a controlled database promotion.
+Impact: 40 min of reduced capacity (72% of normal) in A; no failed payments after the shift; RPO measured at 9 s of replication lag at promotion (to be confirmed from the replication log).
+Timeline (IST): 10:20 degradation seen | 10:27 IC declared, deploy freeze | 10:34 decision to shift stateless traffic | 10:45 DNS weight 50/50 | 10:55 DB promotion approved and executed | 11:02 writes confirmed on B | 11:00 all traffic on B | 11:20 A recovered, failback planned.
+Root cause: Single-region dependency on live capacity and on the DB primary. Standby not pre-scaled.
+Resolution: Weighted DNS shift, controlled DB promotion with fencing of the old primary.
+Action items: (1) Pre-scale standby to 60% of peak. Owner: Platform lead, due 31 Dec. (2) Full-region failover drill. Owner: SRE lead, due 31 Jan. (3) Record data-residency decision for failover targets. Owner: Architecture lead, due 15 Dec. (4) Runbook for DB fencing. Owner: DBA team, due 15 Dec.
+</pre>
+</details>
+
+<h4>4. Interview practice</h4>
+<p><strong>Topic: Advanced scenario-based.</strong></p>
+<p><strong>Q1.</strong> After a deploy, your tracing backend shows 40% fewer traces, but error rates on dashboards look normal. What do you do?</p>
+<details><summary>Show answer</summary>
+<p>Step 1: check whether the drop is real or a pipeline problem. Compare span counts per service before and after the deploy, and check Collector metrics such as dropped spans and <code>memory_limiter</code> refusals. Step 2: if the Collector refused data, the cause is capacity or a bad processor change; roll back the Collector config first. Step 3: if the drop is only in traces for one service, check context propagation (a library upgrade that dropped <code>traceparent</code>). Step 4: decide whether tail sampling changed. Step 5: write the finding down with the query used. <em>What the interviewer is checking:</em> whether you verify the telemetry pipeline before trusting dashboards, and whether you can separate "the system dropped" from "the system is quiet".</p>
+</details>
+<p><strong>Q2.</strong> A scheduled secret rotation breaks three services at 02:00. Their on-call pages you. Walk me through it.</p>
+<details><summary>Show answer</summary>
+<p>Step 1: stop the rotation job from continuing (pause the schedule, do not kill mid-write). Step 2: check which version each service reads, and whether the old version is still valid. Step 3: if the old version is still valid, point the services back to it (a version pin or a consumer config change), then confirm logins succeed. Step 4: if the old version is revoked, you need the new value in each service; check whether the new value was delivered. Step 5: open an incident only if customer impact is confirmed, and log the timeline. Step 6: after recovery, make rotation two-phase so the old version stays valid until consumers confirm. <em>What the interviewer is checking:</em> you stop the damage first, you know rotation is a two-phase change, and you do not rotate secrets by hand at 2am under pressure.</p>
+</details>
+<p><strong>Q3.</strong> A Terraform change to a Vault policy locked out a whole team from production secrets. How do you recover and prevent a repeat?</p>
+<details><summary>Show answer</summary>
+<p>Step 1: use a break-glass path that is already documented and tested (a root or recovery token held offline, used under two-person control). Step 2: revert the policy through the IaC pipeline to the previous commit; do not hand-edit in the UI, because the next apply would undo it. Step 3: verify with a read by a team member and a check of the audit log. Step 4: prevention: <code>terraform plan</code> output reviewed for policy changes, a policy test in CI (a sample token must still be able to read its own paths), and a rule that break-glass use is always reviewed. <em>What the interviewer is checking:</em> that you know IaC drift makes UI fixes dangerous, and you can name the break-glass control.</p>
+</details>
+
+<h4>5. Industry pulse</h4>
+<p><strong>Incident 1: Cloudflare, BYOIP route withdrawal (event 20 Feb 2026, published 21 Feb 2026).</strong> <span class="tag ok">Confirmed</span></p>
+<ul>
+<li><strong>What happened.</strong> Impact from about 17:56 to 23:03 UTC per the post's timeline (the post's own "6 hours 7 minutes" total does not match the timeline; quote the timeline). About 1,100 BYOIP prefixes were withdrawn from BGP to one peer. About 25% of 4,306 BYOIP prefixes were unintentionally withdrawn; roughly 300 needed manual restoration.</li>
+<li><strong>Root cause.</strong> A cleanup sub-task called the API with an empty <code>pending_delete</code> parameter. The API treated the empty value as "all BYOIP prefixes", and they were queued for deletion.</li>
+<li><strong>Prevention they listed.</strong> Standardise the API schema so flags are not read as strings; separate operational state from configured state; a circuit breaker that stops snapshot deployment when prefixes withdraw quickly.</li>
+<li><strong>Lesson.</strong> An empty value must never mean "everything" in a destructive call. Put blast-radius caps and rate breakers on bulk deletes.</li>
+<li><strong>Source:</strong> <a href="https://blog.cloudflare.com/cloudflare-outage-february-20-2026/">Cloudflare post-mortem</a>.</li>
+</ul>
+<p><strong>Incident 2: GitHub, configuration change and Git HTTPS outage (events 9 Feb 2026, published in the availability report 11 Mar 2026).</strong> <span class="tag ok">Confirmed</span></p>
+<ul>
+<li><strong>What happened.</strong> Two incidents, 16:12 to 17:39 UTC and 18:53 to 20:09 UTC. github.com errors, failed HTTPS git push and pull, failed Actions runs and Copilot errors. SSH-based Git was not affected.</li>
+<li><strong>Root cause.</strong> A configuration change to a user-settings caching mechanism caused a large number of cache rewrites at once. This exhausted connections in the Git HTTPS proxy.</li>
+<li><strong>Prevention they listed.</strong> Reduce write amplification and self-throttle during bulk updates; faster rollback with stronger validation and rollout checks; make the proxy recover without a manual restart.</li>
+<li><strong>Lesson.</strong> A config change can be safe for one request and fatal at scale. Check the rate of side effects, not only correctness.</li>
+<li><strong>Source:</strong> <a href="https://github.blog/news-insights/company-news/github-availability-report-february-2026/">GitHub availability report, February 2026</a>.</li>
+</ul>
+<p><strong>Also recent (not fully verified):</strong> Microsoft 365, 12 to 13 Nov 2026. Microsoft's preliminary report (dated 15 Nov) attributes it to a latent defect in a July gateway update, made worse by a Teams failover that moved load onto the same gateway fleet. <span class="tag warn">Reported</span> Secondary sources only; check incident MO1550821 in the Microsoft 365 admin centre before quoting figures. Lesson: failover can create the overload it was built to survive.</p>
+<p><strong>What companies expect from DevOps engineers now (Direction).</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> Safe change at scale: progressive rollout, blast-radius limits and a tested rollback on every change path, not just deploys.</li>
+<li><span class="tag info">Direction</span> Cost and AI cost visibility. The FinOps Foundation's State of FinOps 2026 reports 98% of organisations say they actively manage AI costs, up from 63% in 2025 (figure from a secondary summary; <a href="https://data.finops.org/">check the primary report</a>). <span class="tag warn">Reported</span></li>
+<li><span class="tag info">Direction</span> Platform hygiene: Kubernetes v1.36 (22 Apr 2026) permanently disabled the <code>gitRepo</code> volume driver and deprecated Service <code>externalIPs</code> (removal planned for v1.43); Ingress NGINX was retired in March 2026. <span class="tag ok">Confirmed</span> <a href="https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/">Kubernetes v1.36 release post</a></li>
+</ul>
+
+<h4>6. AIOps</h4>
+<p><strong>Topic 2 of the second cycle: Intelligent alert correlation.</strong> The goal is fewer pages, not fewer alerts: group the 40 alerts of one incident into one incident with a likely cause.</p>
+<ul>
+<li><strong>How AI helps.</strong> It reads labels and timing across many alerts and proposes a grouping by shared cluster, namespace, service and time window, and points to the dependency that connects them.</li>
+<li><strong>One prompt.</strong> "Here are 37 alerts from the last 4 minutes, as JSON with name, labels, starts_at. Group them into candidate incidents by shared labels and timing. For each group, name the most likely upstream alert and list the 3 queries that would confirm or reject it. Do not propose any change to production. Quote alert IDs for every claim."</li>
+<li><strong>Risks and guardrails.</strong> It invents correlations on coincidence; check each group against a real dependency map. Never auto-silence alerts from its grouping. Keep a human approval step, and log every suggestion with the alerts it used (audit).</li>
+</ul>
+
+<h4>7. Lab checklist</h4>
+<ul style="list-style:none;padding-left:0">
+<li>[ ] Class A lab: run the OTel Collector with the debug exporter and send one test span.</li>
+<li>[ ] Class A lab: prove one trace ID across two services with the traceparent header; then break propagation and show two orphan traces.</li>
+<li>[ ] Class A assignment: one-page note on three allowed and three forbidden span attributes, with reasons.</li>
+<li>[ ] Class B lab: start a dev Vault server, write and read a KV secret, and prove a policy denies a path it should not reach.</li>
+<li>[ ] Class B assignment: five-step migration plan from a static password to dynamic or workload-identity access.</li>
+<li>[ ] Scenario 1: write your own RCA for the payments 403 incident before opening the solution.</li>
+<li>[ ] Scenario 2: draft your first 10-minute decision list for the region incident.</li>
+<li>[ ] Interview Q1 to Q3: answer aloud in under 2 minutes each.</li>
+<li>[ ] Industry: read the Cloudflare post-mortem timeline and write down the one control you would add.</li>
+<li>[ ] AIOps: run the alert-correlation prompt on 10 real alerts from your own environment (no secrets in the prompt).</li>
+<li>[ ] Week 2 check: re-run one Jenkins pipeline and one Docker build with a scan step, and note any gap.</li>
+</ul>
+
+<h4>8. Career: owning automation</h4>
+<p>At two years in, you probably automate the things you were asked to automate. A senior owns the automation itself: who runs it, how it fails, and how a human gets back control. The test is simple. If the script that deploys your service fails at 3 a.m. on a holiday, can the on-call engineer who has never seen it understand the failure in five minutes and roll back safely? If not, the automation is only half done.</p>
+<p>Owning automation means four habits. First, every script or pipeline has an owner, a README with the rollback steps, and a dry-run mode. Second, automation has the same review rules as code: a pull request, a test, and a reviewer who did not write it. Third, automation that changes production has a blast-radius limit, such as a maximum number of resources it may delete or a rate limit per run. The Cloudflare incident above is what happens without one. Fourth, you retire automation that no longer matches reality. A stale pipeline that still runs is a hidden risk.</p>
+<p>When you are asked to take on a new automation, ask three questions before you start: what is the failure mode, who is paged when it fails, and how do we know it stopped doing its job? Writing those answers down is part of the work, not overhead. It is also how you show a manager that a piece of automation is safe to rely on.</p>
+<p><strong>Say it like this:</strong> "I own the deployment automation end to end. Every change has a dry run, a rollback in the runbook, and a blast-radius limit, and I can explain any failure in five minutes."</p>
+<p><strong>Skill-gap action for today:</strong> pick one manual runbook your team still runs by hand. Turn one step of it into a tested script with a dry-run flag, and add it to the runbook with the rollback step.</p>
+
+<h4>9. Daily recap of all your tools</h4>
+<h5>(a) Quick-recap table</h5>
+<table>
+<thead><tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc</th></tr></thead>
+<tbody>
+<tr><td>Linux and shell</td><td>Read the last boot's errors first: journald keeps them per boot.</td><td><code>journalctl -b -p err --no-pager</code></td><td><a href="https://man7.org/linux/man-pages/man1/journalctl.1.html">journalctl man page</a></td></tr>
+<tr><td>Git/GitHub</td><td>Revert with a new commit on shared branches; do not rewrite history.</td><td><code>git revert &lt;sha&gt;</code></td><td><a href="https://git-scm.com/docs">Git docs</a></td></tr>
+<tr><td>Jenkins and CI/CD</td><td>Give each workflow the least GITHUB_TOKEN permissions it needs.</td><td><code>permissions: { contents: read }</code></td><td><a href="https://docs.github.com/en/actions/security-guides/automatic-token-authentication">GitHub token permissions</a></td></tr>
+<tr><td>Docker</td><td>Pin base images by digest in production builds, not only by tag.</td><td><code>docker build --pull -t app:1.4.2 .</code></td><td><a href="https://docs.docker.com/reference/cli/docker/buildx/build/">docker buildx build</a></td></tr>
+<tr><td>Kubernetes</td><td>Kubernetes 1.36 permanently disabled the gitRepo volume driver.</td><td><code>kubectl get events -A --sort-by=.lastTimestamp</code></td><td><a href="https://kubernetes.io/docs/reference/kubectl/">kubectl reference</a></td></tr>
+<tr><td>Terraform</td><td>Apply the exact saved plan file you reviewed, nothing else.</td><td><code>terraform plan -out=tfplan &amp;&amp; terraform apply tfplan</code></td><td><a href="https://developer.hashicorp.com/terraform/cli/commands/plan">terraform plan</a></td></tr>
+<tr><td>AWS</td><td>Confirm which account and role you are in before any change.</td><td><code>aws sts get-caller-identity</code></td><td><a href="https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html">get-caller-identity</a></td></tr>
+<tr><td>Azure</td><td>Check the active subscription before running anything destructive.</td><td><code>az account show --query name -o tsv</code></td><td><a href="https://learn.microsoft.com/cli/azure/account">az account</a></td></tr>
+<tr><td>GCP</td><td>Prefer Workload Identity Federation over downloaded service-account keys.</td><td><code>gcloud config list</code></td><td><a href="https://cloud.google.com/iam/docs/workload-identity-federation">Workload Identity Federation</a></td></tr>
+<tr><td>Ansible</td><td>Run a dry run with diff before every production playbook.</td><td><code>ansible-playbook --check --diff site.yml</code></td><td><a href="https://docs.ansible.com/ansible/latest/cli/ansible-playbook.html">ansible-playbook</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>Each unique label set is a new series; watch cardinality, not only rate.</td><td><code>topk(10, count by (__name__)({__name__=~".+"}))</code></td><td><a href="https://prometheus.io/docs/">Prometheus docs</a></td></tr>
+<tr><td>ELK/OpenSearch</td><td>OpenSearch 3.6 is the first designated long-term-support release. <span class="tag warn">Reported</span></td><td><code>curl -s localhost:9200/_cat/indices?v</code></td><td><a href="https://opensearch.org/docs/latest/">OpenSearch docs</a></td></tr>
+<tr><td>Python for DevOps</td><td>Create a virtualenv per project; never install into system Python.</td><td><code>python3 -m venv .venv &amp;&amp; . .venv/bin/activate</code></td><td><a href="https://docs.python.org/3/library/venv.html">venv docs</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Argo CD shows drift before it syncs; read the diff first.</td><td><code>argocd app diff &lt;app&gt;</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD docs</a></td></tr>
+<tr><td>DevSecOps</td><td>Fix what is in CISA's Known Exploited list before anything else.</td><td><code>trivy image --severity HIGH,CRITICAL app:1.4.2</code></td><td><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV catalog</a></td></tr>
+<tr><td>SRE (SLI/SLO)</td><td>A 99.9% monthly SLO leaves about 43 minutes of error budget.</td><td>Error budget = 1 − SLO, times minutes in the window</td><td><a href="https://sre.google/workbook/alerting-on-slos/">Google SRE Workbook</a></td></tr>
+<tr><td>FinOps/Platform engineering</td><td>Tag every resource with an owner before you can allocate its cost.</td><td><code>aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 --granularity MONTHLY --metrics UnblendedCost</code></td><td><a href="https://data.finops.org/">FinOps data library</a></td></tr>
+<tr><td>AI in DevOps</td><td>Cached input tokens cost 0.1x base input; log cache-read tokens. <span class="tag ok">Confirmed</span></td><td><code>"cache_control": {"type": "ephemeral"}</code></td><td><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching</a></td></tr>
+</tbody>
+</table>
+
+<h5>(b) Deeper blocks (rotation: SRE, FinOps/Platform, AI in DevOps)</h5>
+<h5>SRE: SLI, SLO and error budgets</h5>
+<p><strong>What it is.</strong> An SLI is a measured ratio (good events over valid events). An SLO is the target for that ratio over a window. The error budget is the allowed failure.</p>
+<p><strong>Why it matters.</strong> It turns "is this reliable enough" into a number that product and engineering agree on in advance, so reliability work is ordered by data.</p>
+<p><strong>How it works.</strong></p>
+<pre>
+SLI   = good requests / valid requests   (5 min window, from the load balancer)
+SLO   = 99.9% over 30 days
+Budget = 0.1% of requests   -> burn rate 2x = budget gone in 15 days
+</pre>
+<p><strong>One AI prompt.</strong> "Here are our SLI definitions and last 30 days of counts. Compute the remaining error budget and the burn rate, and state which assumption you made about valid requests."</p>
+
+<h5>FinOps/Platform: the platform as a product</h5>
+<p><strong>What it is.</strong> FinOps manages the value of cloud spend with shared data between finance and engineering. Platform engineering gives teams a paved road: templates, pipelines and guardrails they can self-serve.</p>
+<p><strong>Why it matters.</strong> The FinOps Foundation's 2026 report says its mission now focuses on the people who manage the value of technology, not only cloud cost. <span class="tag warn">Reported</span></p>
+<p><strong>How it works.</strong></p>
+<pre>
+Team template (Terraform module + pipeline + tags)
+      |  self-service request
+      v
+Account/project  -->  cost allocation by owner tag  -->  monthly review with budget owner
+</pre>
+<p><strong>One AI prompt.</strong> "Here is a month of cost by account and tag. List the three largest untagged cost sources, and suggest one owner group for each, marking any guess as a guess."</p>
+
+<h5>AI in DevOps: treat model output as a proposal</h5>
+<p><strong>What it is.</strong> Using a language model to draft a Terraform change, explain a log, or triage an alert, with a human approving the action.</p>
+<p><strong>Why it matters.</strong> It speeds up reading large logs, but the cost and risk of each call add up. Prompt caching cuts repeat-input cost; the Anthropic docs list the cache-read multiplier as 0.1x base input (0.05x for some newer models). <span class="tag ok">Confirmed</span></p>
+<p><strong>How it works.</strong></p>
+<pre>
+alert/log --> redact secrets --> LLM (cached system prompt + runbook) --> proposal
+proposal --> diff / plan --> human approves --> pipeline applies
+</pre>
+<p><strong>One AI prompt.</strong> "Here is a failing Terraform plan. Explain each change in plain words, flag any destroy or replace, and list what you cannot tell from the plan alone. Do not write an apply command."</p>
+
+<h5>Recap questions</h5>
+<ol>
+<li>Why is an empty parameter in a bulk delete dangerous? (Cloudflare example.)
+<details><summary>Show answer</summary><p>An empty value can be read as "all". Put a cap and a breaker on bulk deletes, and validate that a filter is non-empty before it runs.</p></details></li>
+<li>Why should a Vault rotation job change only secret values?
+<details><summary>Show answer</summary><p>A role or policy change can lock out consumers in one step. Those changes go through IaC review, while rotation changes the value and keeps the old version valid until consumers switch.</p></details></li>
+<li>Your error budget burn rate is 2x for an hour. Is this an alert?
+<details><summary>Show answer</summary><p>Usually yes, when the burn rate is sustained over a short and a long window. A single spike is noise. Use multi-window burn-rate alerts, as the Google SRE Workbook describes.</p></details></li>
+</ol>
+
+<h4>10. AI pro: observability for LLM applications</h4>
+<p><strong>Concept.</strong> An LLM call is a black box unless you trace it. Each call should produce a span with the model name, input and output token counts, cache-read tokens, latency, finish reason, and a quality score when one is available. OpenTelemetry's GenAI semantic conventions define the attribute names, such as <code>gen_ai.request.model</code>, <code>gen_ai.usage.input_tokens</code> and <code>gen_ai.usage.output_tokens</code>. The conventions are still in the Development stage, so pin the version you emit and expect renames. <span class="tag warn">Reported</span> <a href="https://opentelemetry.io/blog/2026/genai-observability/">OpenTelemetry GenAI observability</a></p>
+<p><strong>Architecture.</strong> Wrap the model client in one function that starts a span, records attributes, and ends the span on success or error. Export through the same Collector you use for services, so cost and latency sit next to the request that caused them.</p>
+<pre>
+def call_model(client, model, messages, tracer):
+    with tracer.start_as_current_span("chat " + model) as span:
+        span.set_attribute("gen_ai.request.model", model)
+        resp = client.messages.create(model=model, max_tokens=512, messages=messages)
+        span.set_attribute("gen_ai.usage.input_tokens", resp.usage.input_tokens)
+        span.set_attribute("gen_ai.usage.output_tokens", resp.usage.output_tokens)
+        span.set_attribute("gen_ai.usage.cache_read_input_tokens",
+                           getattr(resp.usage, "cache_read_input_tokens", 0))
+        return resp
+</pre>
+<p><strong>Trade-offs.</strong> Recording full prompts and completions helps debugging and creates a privacy risk. Keep content capture off by default and turn it on for a sampled set, with redaction. Caching lowers cost: the Anthropic prompt-caching page states cache writes cost 1.25x base input for the 5-minute cache and 2x for the 1-hour cache, and cache reads cost 0.1x. Each request can use up to 4 cache breakpoints, and prompts below the minimum length are not cached. <span class="tag ok">Confirmed</span> <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic prompt caching</a></p>
+<p><strong>Failure modes.</strong> A silent cache miss makes cost jump with no error; alert on the cache-read ratio. A model version change shifts quality without a deploy; keep a golden set and run it on every model change. A retry storm doubles token spend; cap retries per request and watch the token rate.</p>
+<p><strong>Evaluation, security and cost notes.</strong> Score a sample of outputs with a rubric and a human check. Treat prompts that contain customer data as personal data, under your data-residency rules. Track cost per successful task, not per call.</p>
+<p><strong>Sources:</strong> <a href="https://opentelemetry.io/blog/2026/genai-observability/">OpenTelemetry GenAI observability (blog)</a>; <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic prompt caching</a>.</p>
+</article>
+
 <article class="entry" id="career-2026-11-30">
 <p class="meta"><strong>Study plan, Mon 30 Nov 2026 (IST).</strong> Teacher's note: today's classes follow the class counter in the curriculum, which is ahead of the calendar roadmap. Use the roadmap for pacing and the counter for content. Labels: <span class="tag ok">Confirmed</span> <span class="tag warn">Reported</span> <span class="tag bad">Unverified</span> <span class="tag info">Direction</span></p>
 
