@@ -2344,7 +2344,7 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 2, Day 6)</h4>
+<h4>8-week roadmap (you are here: Week 2, Day 7)</h4>
 <table>
 <thead><tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr></thead>
 <tbody>
@@ -2361,6 +2361,342 @@ print(msg.content[0].text)</code></pre>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-02">
+<h3>Study plan, Wed 2 Dec 2026 (IST)</h3>
+
+<h4>1. You are here (roadmap)</h4>
+<p><strong>Week 2, Day 7</strong> of the 8-week roadmap (study day 14 of 56, counting Day 1 as 19 Nov). Tomorrow, 3 Dec, starts Week 3.</p>
+<p><strong>This week's themes:</strong> Jenkins and CI/CD design (GitHub Actions, GitLab CI) | Docker in production and image security.</p>
+<p><strong>Covered so far this week:</strong> Jenkins and CI/CD were taught on 21 Nov, Docker on 22 Nov. The class track has since moved on through the later tools, so this week's own tools are now a revision target, not a new lesson.</p>
+<p><strong>Honest note:</strong> today's two classes are a second pass on Linux (the class track has wrapped back to topic 1 and 2). They are roadmap Week 1 material, taught at a deeper level, so treat them as a refresher for the production triage you already know. Use the lab checklist to re-check your Jenkins and Docker work from this week.</p>
+<p><strong>What changed since 1 Dec:</strong> the Kubernetes 1.36 and Terraform 1.15 facts below were re-checked against the primary release posts. The two outage stories in section 5 are new since the last entry.</p>
+<p><strong>What comes next:</strong> Week 2 closes today with a pipeline and image-hardening review. Week 3 (3 to 9 Dec) is Kubernetes core and production operations, starting with a NotReady-node drill.</p>
+<p><strong>Progress line:</strong> 14 of 56 study days done (25% of the 8 weeks).</p>
+
+<h4>2. Two classes of the day</h4>
+
+<h5>Class A: systemd at production depth (sandboxing, restart limits, journal caps)</h5>
+<p><strong>Objective.</strong> By the end you can take a service that crash-loops at 100% CPU, cap its resources, stop the restart storm, and keep its logs from filling the disk.</p>
+<p><strong>Theory, fundamentals to advanced.</strong> systemd is PID 1 and the supervisor of every service. A unit file declares how a process runs, and the kernel enforces the declaration. Resource limits map to cgroup v2 controllers: <code>CPUQuota=</code> becomes the CPU max, <code>MemoryMax=</code> the memory limit, and <code>TasksMax=</code> the process count. Sandboxing options such as <code>NoNewPrivileges=</code>, <code>ProtectSystem=</code>, <code>PrivateTmp=</code> and <code>CapabilityBoundingSet=</code> shrink what a compromised or buggy process can touch. Restart behaviour has three knobs: <code>Restart=</code> and <code>RestartSec=</code> decide when to restart, and the start-rate limit (<code>StartLimitBurst=</code> within <code>StartLimitIntervalSec=</code>) decides when to give up. The rate limit belongs in the <code>[Unit]</code> section. Put it under <code>[Service]</code> and modern systemd ignores it, so the crash loop never stops. That is a common and quiet mistake.</p>
+<pre>
+ systemd (PID 1)
+   |-- reportd.service    cgroup: /system.slice/reportd.service
+   |     [Unit]    StartLimitBurst=5 within StartLimitIntervalSec=300 -> unit goes to failed
+   |     [Service] Restart=on-failure, RestartSec=15
+   |               CPUQuota=600%  MemoryMax=4G  TasksMax=256   (kernel enforces)
+   |               NoNewPrivileges=yes  ProtectSystem=strict  PrivateTmp=yes
+   |-- systemd-journald   storage: /var/log/journal   SystemMaxUse=2G (journald.conf)
+</pre>
+<p><strong>How real companies run it.</strong> Unit files and overrides ship through configuration management (Ansible or similar) into a drop-in directory, <code>/etc/systemd/system/&lt;unit&gt;.d/</code>, so the base unit stays untouched and the override is reviewable. Mature teams score their units with <code>systemd-analyze security</code> and track the score as a hygiene metric. The score is a guide, not a grade: a score of 0 means little exposure, 10 means most protections are off. Journald has its own cap in <code>journald.conf</code>. A crash loop that logs one line per restart can fill a small root disk within a day, so the cap is part of the design, not an afterthought.</p>
+<pre>
+systemd-analyze security reportd.service     # exposure score: 0 well sandboxed, 10 exposed
+systemctl edit reportd.service               # creates the drop-in override file
+systemctl show reportd -p CPUQuotaPerSecUSec -p MemoryMax -p TasksMax
+journalctl --disk-usage
+sudo journalctl --vacuum-size=1G             # trim now; set SystemMaxUse for the long term
+</pre>
+<pre>
+# /etc/systemd/system/reportd.service.d/override.conf
+[Unit]
+StartLimitIntervalSec=300
+StartLimitBurst=5
+[Service]
+Restart=on-failure
+RestartSec=15
+CPUQuota=600%
+MemoryMax=4G
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/reportd     # needed, or the app cannot write its state
+PrivateTmp=yes
+</pre>
+<p><strong>Lab (45 min).</strong> On a throwaway VM, create a tiny service that exits with code 1 every second (a shell loop is enough). Watch <code>systemctl status</code> show a restart loop. Add the drop-in above, reload with <code>systemctl daemon-reload</code>, and restart. <strong>Success:</strong> after five starts inside 300 seconds the unit stops in the failed state with "start request repeated too quickly", and <code>systemd-analyze security</code> gives a lower score than before. <strong>Then break it:</strong> move <code>StartLimitBurst</code> under <code>[Service]</code> and show that the loop no longer stops.</p>
+<p><strong>Assignment.</strong> Take one service you run (or a sample one). Write the drop-in you would ship, with one sentence for every directive explaining the risk it removes. Then list two protections you would not apply and say why.</p>
+<p><strong>Sources:</strong> <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html">systemd.exec(5)</a>; <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html">systemd.unit(5)</a>; <a href="https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html">journald.conf(5)</a>; <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html">systemd-analyze(1)</a>. <span class="tag ok">Confirmed</span></p>
+
+<h5>Class B: Linux networking at senior depth (conntrack exhaustion and NAT)</h5>
+<p><strong>Objective.</strong> You can tell "the network is slow" apart from "the kernel is dropping new flows", find the table that is full, and size it on purpose.</p>
+<p><strong>Theory, fundamentals to advanced.</strong> Every stateful firewall or NAT rule on Linux (iptables, nftables, the rules kube-proxy writes) depends on the connection-tracking table, <code>nf_conntrack</code>. Each flow, including UDP DNS queries and short HTTP calls, gets an entry. The table has a hard ceiling, <code>net.netfilter.nf_conntrack_max</code>. When it is full, the kernel drops packets that would start new flows and logs "nf_conntrack: table full, dropping packet". Existing connections keep working, which is why the failure looks intermittent: some requests time out while the same service is fine a second later. Entries live for a timeout set per protocol and state. The TCP established timeout defaults to five days, so long-lived idle connections pin entries for a long time. Short-lived flows at high rate are the usual cause of exhaustion.</p>
+<pre>
+ pod --> node (NAT / kube-proxy rules) --> nf_conntrack table
+                                             count / max
+                                               |
+                       count < max: new flow accepted
+                       count = max: new flow dropped  -> client sees timeout, retries, storm
+</pre>
+<p><strong>How real companies run it.</strong> Node exporter publishes <code>node_nf_conntrack_entries</code> and <code>node_nf_conntrack_entries_limit</code>. Teams alert on the ratio, not the raw count, and they size nodes that run NAT or many outbound clients with that ratio in mind. A common fix is connection reuse (keep-alive, connection pools) so fewer flows are created, followed by a measured increase in the table size. Raising the ceiling without checking kernel memory is the classic mistake.</p>
+<pre>
+cat /proc/sys/net/netfilter/nf_conntrack_count        # current entries
+sysctl net.netfilter.nf_conntrack_max                  # ceiling
+sudo conntrack -S                                      # per-CPU stats: look at insert_failed and drop
+dmesg -T | grep -i conntrack                           # "table full, dropping packet" lines
+sudo sysctl -w net.netfilter.nf_conntrack_max=524288   # size to memory, then persist in /etc/sysctl.d/
+</pre>
+<p><strong>Lab (45 min).</strong> On a lab VM only: set <code>nf_conntrack_max</code> to 1024, start a simple UDP receiver on another lab host, and send about 3000 short UDP flows with a small script (new source port each time). Watch <code>nf_conntrack_count</code> hit the ceiling and <code>dmesg</code> show the drop message. <strong>Success:</strong> the drop message appears and <code>conntrack -S</code> shows <code>insert_failed</code> rising. Then restore the original value.</p>
+<p><strong>Assignment.</strong> Write a one-page runbook for "random timeouts on outbound calls". Include the three commands above, the decision between raising the ceiling, shortening timeouts and reusing connections, and a memory budget calculation for the new ceiling.</p>
+<p><strong>Sources:</strong> <a href="https://conntrack-tools.netfilter.org/manual.html">conntrack-tools manual (netfilter)</a>; <a href="https://www.kernel.org/doc/html/latest/networking/nf_conntrack-sysctl.html">Kernel docs: nf_conntrack sysctl</a>. <span class="tag ok">Confirmed</span></p>
+
+<h4>3. Scenario practice</h4>
+
+<h5>Scenario A (today's tools): a batch host runs at load 31 on 8 vCPU and the batch misses its window</h5>
+<p><strong>Symptoms.</strong> At 06:10 IST the alert "host CPU over 90% for 15 min" fires on <code>ops-batch-07</code> (Ubuntu 22.04, 8 vCPU, 32 GB RAM). The nightly report batch is due by 09:00 IST and is at 40% progress.</p>
+<pre>
+$ uptime
+ 06:14:02 up 41 days,  load average: 31.20, 29.85, 22.10
+$ top -b -n1 | head -12
+  PID USER  %CPU  COMMAND
+ 4412 batch 790.4  reportd
+$ systemctl status reportd --no-pager | head -5
+   Active: activating (auto-restart) since 06:13:21; 40s ago  (Result: exit-code)
+   Process: 4411 ExecStart=/opt/reportd/bin/reportd (code=exited, status=2)
+$ journalctl -u reportd --since "06:00" | tail -3
+reportd[4411]: panic: runtime error: index out of range [17] with length 17
+reportd[4411]: record 88412 in /data/in/feed-0412.csv
+systemd[1]: reportd.service: Scheduled restart job, restart counter is at 58.
+$ journalctl --disk-usage
+Archived and active journals take up 9.8G in the file system.
+</pre>
+<p><strong>Constraints.</strong> You may not change the application code today. The vendor patch is three days away. You may change systemd units and the input folder. The batch must finish by 09:00.</p>
+<p><strong>Guiding questions.</strong> (1) What single observation separates "a process is CPU-bound" from "a process is restarting in a loop", and which one is this? (2) Why is a load average of 31 on 8 vCPU a problem even when the rest of the host looks idle? (3) Which mitigation keeps the batch running without hiding the bad record?</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre>
+systemctl show reportd -p NRestarts -p StartLimitBurst -p Restart -p RestartUSec
+systemd-analyze security reportd.service
+pidstat -u 1 5                                    # confirms the CPU belongs to the restarting process
+ls -l /data/in/ | tail -5                         # which input file is being re-read
+sed -n '88410,88414p' /data/in/feed-0412.csv      # inspect the bad record, read-only
+journalctl --since "06:00" -u reportd | grep -c "Scheduled restart"
+</pre>
+<p>Findings: the process does not burn CPU while running normally. It starts, re-reads the whole feed from the top, hits record 88412 and panics. systemd then restarts it after zero seconds (the unit has no <code>RestartSec</code>) and there is no start-rate limit, so 58 restarts in 40 minutes each parse the file again. The CPU and journal growth are the restart storm, not the batch itself.</p>
+<p><strong>Root cause.</strong> The upstream supplier sent one malformed row. The unit's restart policy turned a deterministic crash into a tight loop, and the unit had no CPU ceiling, so the loop consumed all eight cores.</p>
+<p><strong>Resolution.</strong> (1) Stop the unit so the loop ends. (2) Move <code>feed-0412.csv</code> to a quarantine folder and copy the batch's remaining input from the last good checkpoint, which the vendor's feed tool writes. (3) Apply the drop-in from Class A with a 15-second restart delay, a rate limit under <code>[Unit]</code>, and <code>CPUQuota=600%</code>, so the next bad record cannot starve the host. (4) Ask the supplier to fix the row and to resend the file. Do not delete the bad row silently; the supplier and the audit trail both need it.</p>
+<p><strong>Prevention.</strong> The batch validates each record and writes rejects to a dead-letter file, instead of panicking. Every long-running unit gets a restart rate limit and a CPU quota. The alert includes the restart counter, so a loop pages on the symptom, not on the CPU graph alone.</p>
+
+<p><strong>Sample RCA (what a good document looks like)</strong></p>
+<pre>
+INCIDENT REPORT: reportd restart storm on ops-batch-07, 2 Dec 2026 (IST)
+Summary: A malformed record in the supplier feed caused reportd to panic on every start. systemd restarted it without delay or limit for 40 minutes, using all eight vCPUs. The nightly batch ran late but completed.
+Impact: Nightly report delayed by 52 minutes (due 09:00 IST, finished 09:52 IST). No customer-facing service affected. Journal grew 2.1 GB in 40 minutes.
+Timeline (IST): 05:58 supplier feed lands | 06:10 CPU alert fires | 06:14 restart counter at 58, root cause suspected | 06:19 unit stopped, bad file quarantined | 06:26 drop-in applied, unit restarted from checkpoint | 06:40 CPU normal | 09:52 batch complete.
+Root cause: reportd has no rejection path for malformed records, and the unit had no restart rate limit or CPU quota, so a deterministic crash became an unbounded restart loop.
+Resolution: Stopped the unit, quarantined the feed row, resumed from checkpoint, applied the systemd drop-in (StartLimitBurst 5 in 300 s, RestartSec 15, CPUQuota 600%).
+Action items: (1) Dead-letter handling for malformed rows in reportd. Owner: Batch platform lead, due 18 Dec. (2) Restart policy and CPU quota as a required template for all batch units. Owner: Platform engineering, due 15 Dec. (3) Alert on restart counter above 5 in 10 minutes. Owner: SRE on-call lead, due 9 Dec. (4) Supplier to correct and resend feed-0412. Owner: Data integration team, due 4 Dec.
+</pre>
+</details>
+
+<h5>Scenario B (senior level): a node pool OOM-kills pods while the dashboards show free memory</h5>
+<p><strong>Symptoms.</strong> Between 03:05 and 03:20 IST, the <code>batch-large</code> node pool (4 nodes, 16 GB each) kills pods with exit code 137. The node dashboards show about 6 GB free on each node. Payment reconciliation jobs are retried and two are now stuck in <code>Pending</code>.</p>
+<pre>
+$ kubectl get pods -n recon -o wide | grep -E "OOMKilled|Evicted|Pending" | head
+recon-worker-5f9-x2k   0/1  OOMKilled  3  (3m ago)  node: batch-large-2
+$ kubectl describe pod recon-worker-5f9-x2k -n recon | grep -A3 "Last State"
+    Last State: Terminated  Reason: OOMKilled  Exit Code: 137
+Dashboard, node batch-large-2:  MemAvailable 6.1 GB of 16 GB   (node-level, looks fine)
+Dashboard, pod recon-worker:    working set 3.9 GB, limit 4 GB
+Kubelet events: 0 eviction events in the last hour
+Change log: fluent-bit DaemonSet chart updated 02:40 IST (values diff: resources.limits removed)
+Constraints: you cannot restart nodes during the reconciliation window. The fix must not reduce recon throughput.
+</pre>
+<p><strong>Guiding questions.</strong> (1) Why can a node show 6 GB free while a container is being killed by the kernel? (2) Which cgroup actually hit its limit, and how do you prove it from the node? (3) What is the fix beyond "raise the limit", and how do you stop the same class of failure?</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre>
+kubectl get pod recon-worker-5f9-x2k -n recon -o jsonpath='{.status.qosClass}'
+ssh batch-large-2 'dmesg -T | grep -iE "oom|killed process" | tail -5'
+ssh batch-large-2 'cat /sys/fs/cgroup/kubepods.slice/*/memory.events 2>/dev/null | grep oom_kill | sort | uniq -c | tail'
+ssh batch-large-2 'systemd-cgls --no-pager | head -30'
+kubectl get ds -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,LIM:.spec.template.spec.containers[0].resources.limits
+kubectl top pod -A --containers | sort -k4 -h | tail -5
+</pre>
+<p>Findings: <code>dmesg</code> shows the kernel OOM killer acting inside a container cgroup, and <code>memory.events</code> shows <code>oom_kill</code> counters rising for the recon cgroup. The node's <code>MemAvailable</code> is high because most of the 6 GB is reclaimable page cache and the other workloads are small. The fluent-bit DaemonSet now has no memory limit, so its buffer grew during a log burst from the reconciliation jobs. The kernel then killed the largest eligible process in the memory-pressured cgroup, which was not always fluent-bit. Node-level free memory is a poor signal for cgroup pressure, which is why the dashboard looked fine.</p>
+<p><strong>Root cause.</strong> A chart change at 02:40 removed the memory limit from the log shipper. Under a log burst it used memory that the recon pods needed, and the pods' own limits were then hit inside their cgroups. The change passed review because the diff looked like a tidy-up.</p>
+<p><strong>Resolution.</strong> Restore a memory limit on fluent-bit and set a bounded buffer (its memory buffer limit and filesystem buffering) so that under pressure it applies back-pressure instead of growing. Roll the DaemonSet one node at a time. Do not change the recon limits during the window; they were correct. Confirm with <code>memory.events</code> that <code>oom_kill</code> stops rising.</p>
+<p><strong>Prevention.</strong> Admission policy (Kyverno or Gatekeeper) rejects any workload in a node pool without memory limits, with a default LimitRange for namespaces. Dashboards show cgroup working set per pod, not node free memory. A DaemonSet change to limits needs the same review as a change to a production Deployment.</p>
+
+<p><strong>Sample RCA (what a good document looks like)</strong></p>
+<pre>
+INCIDENT REPORT: recon workers OOM-killed on batch-large pool, 2 Dec 2026 (IST)
+Summary: A chart change removed the memory limit from the log-shipping DaemonSet. During a log burst it consumed memory and the reconciliation pods hit their cgroup memory limits, causing OOM kills for 15 minutes.
+Impact: 11 reconciliation jobs restarted, 2 delayed by about 20 minutes. No duplicate payments (jobs are idempotent; checked against ledger). Customer impact: none reported.
+Timeline (IST): 02:40 chart change deployed | 03:05 first OOMKilled | 03:12 alert on pod restarts | 03:21 root cause (missing fluent-bit limit) identified | 03:26 limit restored on one node, verified | 03:40 DaemonSet rolled out | 03:52 oom_kill counters flat.
+Root cause: The fluent-bit DaemonSet ran without a memory limit after a values change. Under log burst its memory grew and the recon cgroups hit their limits. The review did not treat the removal of a limit as a risk.
+Resolution: Restored limits and a bounded buffer on fluent-bit, rolled out node by node. No changes to recon workloads.
+Action items: (1) Admission policy requiring memory limits in batch-large and all node pools. Owner: Platform security, due 16 Dec. (2) Default LimitRange on recon namespace. Owner: Recon team lead, due 11 Dec. (3) Pod-level cgroup working set dashboard replacing node free memory on-call view. Owner: SRE, due 9 Dec. (4) Chart change review checklist includes "removes a limit or request?". Owner: Platform engineering lead, due 8 Dec.
+</pre>
+</details>
+
+<h4>4. Interview practice (system design and infrastructure architecture)</h4>
+
+<h5>Question 1: "Design the availability layout for an internal payment-status API that must survive the loss of one availability zone, with an RTO of 15 minutes. What do you build, and what do you not build?"</h5>
+<details><summary>Show answer</summary>
+<p><strong>Step by step.</strong> (1) Clarify the numbers first: the availability target, RPO (how much data loss is acceptable) and RTO (15 minutes). (2) Run the stateless API in at least three AZs behind a load balancer with health checks, so one AZ loss leaves two thirds of capacity. Keep the desired count and a PodDisruptionBudget so drains do not take the service below quorum. (3) Use a managed database with a synchronous standby in another AZ (for example RDS Multi-AZ), so failover is automatic and within minutes. (4) Put one NAT gateway in each AZ with a route table per AZ, so an AZ loss does not cut egress for the others. (5) Do not build a second region yet: it doubles the cost, adds data replication problems and is not needed for an AZ-level RTO. (6) Prove it: schedule an AZ-failure game day and measure the real failover time.</p>
+<p><strong>What the interviewer is checking.</strong> Do you ask about numbers before drawing? Do you know which components are AZ-scoped and which are regional? Can you say what you are not building and why? Can you describe how you would test the claim?</p>
+</details>
+
+<h5>Question 2: "A design review says the single NAT gateway in your VPC is a single point of failure. What do you do?"</h5>
+<details><summary>Show answer</summary>
+<p><strong>Step by step.</strong> (1) Confirm the blast radius: a NAT gateway is zonal. If the NAT is in AZ-a and AZ-a fails, all private subnets in AZ-b and AZ-c lose internet egress, so the claim is valid. (2) Check which private subnets route to it and what traffic uses it. (3) Put one NAT gateway in each AZ and point each AZ's private route table at its local NAT. (4) Quantify the cost: NAT gateways bill per hour and per GB processed, so three NATs cost more. (5) Reduce the traffic instead: VPC gateway endpoints for S3 and DynamoDB, and interface endpoints for services your workloads call, avoid NAT for those flows. (6) Record the decision and the monthly cost difference in an ADR.</p>
+<p><strong>What the interviewer is checking.</strong> Do you know that NAT is zonal? Do you think about cost as a design input? Do you know the route table is what actually makes an AZ independent?</p>
+</details>
+
+<h5>Question 3: "Traffic will grow five times in three months. What do you change first, and in what order?"</h5>
+<details><summary>Show answer</summary>
+<p><strong>Step by step.</strong> (1) Measure before changing anything: saturation of CPU, memory, connections and queue depth per tier, and the error and latency curves as load rises. (2) Load-test a production-like staging environment with a realistic traffic shape to find the first limit. (3) Fix the first constraint, which is often not the compute: database connection pools, a missing cache, a synchronous call chain, or a single-threaded consumer. (4) Set autoscaling on a signal that reflects load (request rate or queue depth), with a PodDisruptionBudget and sensible minimums, and test a scale-up under load. (5) Build the capacity model: target load, headroom (for example 30% at peak) and the time to add capacity. (6) Roll out in stages with a rollback plan and watch the SLO burn rate during each stage.</p>
+<p><strong>What the interviewer is checking.</strong> Do you measure before you optimise? Do you find the real bottleneck, not the one you like? Do you know that autoscaling on the wrong signal can make things worse?</p>
+</details>
+
+<h4>5. Industry pulse</h4>
+<p><strong>Incident 1: GitHub, network saturation after a misconfigured autoscaling policy, 17 Aug 2026.</strong> <span class="tag ok">Confirmed</span></p>
+<p><strong>What happened.</strong> Monday 17 Aug 2026, 13:28 to 21:15 UTC (7 h 47 min). Load balancers in Central US saturated after a traffic peak. GitHub's own status report says the root cause started with an Istio sidecar reaching its concurrency limit, because an autoscaling policy watched the host service and not the sidecar limits. Four HAProxy nodes then exhausted their flow limits, and retry logic made the load worse.</p>
+<p><strong>Impact (GitHub's account).</strong> Web and API error rates peaked near 20%, and archive and raw-content downloads near 50%. SAML/OIDC sign-in, SCIM, Team Sync and some GHEC data-residency Actions workflows were affected. A VS Code client retry bug pushed Copilot Token Service traffic from about 7 to 9 thousand to 70 to 100 thousand requests per second.</p>
+<p><strong>Prevention (GitHub's commitments).</strong> Correct the autoscaling policies so they use sidecar concurrency; audit Istio request, concurrency and scaling limits; review retry limits and backoff in gateways and clients; fix the client retry behaviour; improve load-balancer capacity monitoring and regional failover safeguards.</p>
+<p><strong>Lesson for you.</strong> Autoscaling on the wrong signal is a quiet outage generator, and retries without a budget turn a capacity dip into a storm. Check every autoscaler's signal against the bottleneck it protects, and give every retry a budget, jitter and a cap.</p>
+<p><strong>Sources:</strong> <a href="https://www.githubstatus.com/incidents/zkxwbgr0cnmx">GitHub Status incident report (official)</a>; <a href="https://www.itpro.com/software/development/github-outage-blamed-on-misconfigured-policy-as-firm-pledged-resilience-improvements">ITPro, published 20 Aug 2026 (press summary)</a>. The official status page is the primary source; the press piece is a summary.</p>
+
+<p><strong>Incident 2: Azure West US, connectivity loss after an automated maintenance action, 23 Jul 2026.</strong> <span class="tag warn">Reported (preliminary review)</span></p>
+<p><strong>What happened.</strong> Event date 23 Jul 2026, 14:44 to 19:41 UTC according to Microsoft's preliminary post-incident review, as reported by the press on 24 Jul 2026. Per the press paraphrase of that review, routes were removed in error while a device was isolated for maintenance, because automated systems added devices beyond the planned scope. Microsoft's own wording points to recent fiber maintenance activity.</p>
+<p><strong>Impact (as reported).</strong> Traffic entering and leaving the West US facilities was disrupted. Services inside the region were reported as unaffected. Microsoft advised mission-critical customers to consider a multi-region design.</p>
+<p><strong>Prevention.</strong> The press reports no concrete prevention actions beyond the multi-region advice, and the final review was not checked. Treat the cause as preliminary until the final review is read.</p>
+<p><strong>Lesson for you.</strong> Automation needs a hard blast-radius cap: the number of devices or routes one automated action may touch should be bounded and checked before the action runs. For your own platform, write down which systems are regional and what happens to your traffic when one region loses ingress or egress.</p>
+<p><strong>Sources:</strong> <a href="https://www.networkworld.com/article/4201168/microsoft-explains-why-its-west-us-azure-and-cloud-services-failed.html">Network World, July 2026 (reports Microsoft's preliminary review)</a>; <a href="https://health.atp.azure.com/en-us/status/history/">Azure status history (official PIR index)</a>. Check the final review there before quoting the cause.</p>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag ok">Confirmed</span> Cost ownership for AI workloads. The FinOps Foundation's State of FinOps 2026 survey reports that 98% of respondents actively manage AI costs, up from 63% in 2025 (<a href="https://www.linuxfoundation.org/press/state-of-finops-survey-ai-value-and-skills-top-priorities-as-finops-matures-across-technology-value-98-manage-ai-90-saas-64-licensing-48-data-center-1">Linux Foundation press release</a>).</li>
+<li><span class="tag ok">Confirmed</span> Pipeline supply-chain security by default. GitHub's June 2026 change makes <code>actions/checkout</code> v7 refuse common pwn-request patterns for <code>pull_request_target</code> (<a href="https://github.blog/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout">GitHub changelog</a>). Expect to own provenance and verification, not only the YAML.</li>
+<li><span class="tag ok">Confirmed</span> Gateway API skills. The Kubernetes Steering and Security Response Committees told Ingress NGINX users in January 2026 to plan their migration (<a href="https://www.kubernetes.io/blog/2026/01/29/ingress-nginx-statement/">Kubernetes blog</a>). Expect the migration to appear in your work soon.</li>
+</ul>
+
+<h4>6. AIOps (second cycle, topic 3: automated incident detection)</h4>
+<p><strong>How AI helps.</strong> Detection is where humans lose minutes: twenty alerts arrive, and someone must decide whether they are one incident or twenty. A language model can group alerts by service and time window, summarise what changed, and suggest which signal would confirm or reject each hypothesis. It does not replace the alert rules or the SLO burn-rate pages you already built.</p>
+<p><strong>One concrete prompt.</strong></p>
+<pre>
+You are an SRE triage assistant. Input: JSON array of alerts from the last 15 minutes,
+each with service, severity, first_seen (UTC), labels and a short annotation.
+Tasks: (1) group the alerts into candidate incidents by service dependency and time window;
+(2) for each group, list up to three hypotheses, each with the single metric or log query
+that would confirm or reject it; (3) state which parts of the input you could not use.
+Rules: use only the fields given; do not propose any change, restart or rollback;
+answer as JSON with keys groups, hypotheses, unknowns.
+</pre>
+<p><strong>Risks and guardrails.</strong> (1) False confidence: the model may name a plausible cause that the data does not support, so every hypothesis must come with the query that would test it. (2) Data exposure: alerts can contain customer identifiers, so redact before sending, and use an approved model endpoint. (3) Automation creep: keep the assistant read-only. Any remediation stays behind a human approval gate with a blast-radius limit. (4) Evaluate on past incidents, with the post-mortem as the answer key, before you trust the output on a live pager.</p>
+<p><strong>Label:</strong> <span class="tag info">Direction</span> (patterns and guardrails are practitioner guidance; the prompt is an example, not a product claim).</p>
+
+<h4>7. Lab checklist (tick in your own notes)</h4>
+<ul>
+<li>[ ] Class A lab: crash-looping service, restart limit under [Unit], drop-in, then the broken variant</li>
+<li>[ ] Class A: run systemd-analyze security before and after and record both scores</li>
+<li>[ ] Class B lab: small nf_conntrack_max on a lab VM, drive UDP flows, read the drop message, restore the value</li>
+<li>[ ] Class A assignment: one drop-in with a one-line reason per directive, plus two protections you did not apply</li>
+<li>[ ] Class B assignment: outbound-timeout runbook with a memory budget for the conntrack ceiling</li>
+<li>[ ] Scenario A: work through the investigation commands before opening the solution; write your own RCA first</li>
+<li>[ ] Scenario B: check memory.events and dmesg on a lab node before reading the solution</li>
+<li>[ ] Interview: answer the three system design questions aloud in under five minutes each</li>
+<li>[ ] Industry: read the GitHub status incident page and list the three controls you would check in your own platform</li>
+<li>[ ] AIOps: run the triage prompt on a set of ten past alerts and compare the output with what happened</li>
+<li>[ ] Career: pull last month's cost by tag and find the largest untagged line</li>
+<li>[ ] Recap: complete the three recap questions without notes</li>
+</ul>
+
+<h4>8. Career: owning cloud cost (topic 13 of 18)</h4>
+<p>At 2 years 3 months you are probably asked "why is the bill up?" more often than you are asked to design anything. That question is a career signal. The engineers who move to senior roles are the ones who can answer it in one minute, with numbers, and who make cost part of their design rather than a clean-up after the invoice arrives.</p>
+<p>Senior ownership of cost has three parts. First, visibility: every workload carries an owner tag, and every team can see its own cost each week. Without this, nobody owns a line item, and the first cost review becomes a blame exercise. Second, unit economics: express cost as cost per thousand requests, per tenant, or per report, so growth can be judged against value. A bill that grows with revenue is healthy; one that grows faster is a design question. Third, the usual drivers you should know by name: NAT gateway data processing, cross-AZ and cross-region transfer, idle load balancers, over-sized node pools, log ingestion volume, and commitments that are bought but unused.</p>
+<p>The lesson in one sentence: a senior engineer treats cost as a non-functional requirement, reviewed in the same meeting as latency and availability. Start with the largest untagged line in your own cloud account, and bring the owner a number, not a feeling.</p>
+<p><strong>Say it like this:</strong> "I'd like every workload in our account tagged with an owning team, and the top ten cost drivers reviewed monthly, each with a named owner and a target."</p>
+<p><strong>One skill-gap action for today:</strong> pull last month's cost report grouped by tag (in AWS: Cost Explorer, group by the team tag), find the untagged line that is largest, and write down who owns it.</p>
+
+<h4>9. Daily recap of all your tools</h4>
+<p>Nineteen rows: the 18 tools rotate through the table as listed, and AI in DevOps is the nineteenth row on every day.</p>
+<h5>(a) Quick-recap table</h5>
+<table>
+<thead><tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc</th></tr></thead>
+<tbody>
+<tr><td><span class="logo lg-gnubash" role="img" aria-label="linux icon"></span>Linux and shell</td><td>systemd-analyze security scores a unit's sandboxing from 0 (well sandboxed) to 10 (exposed).</td><td><code>systemd-analyze security reportd.service</code></td><td><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html">systemd-analyze</a></td></tr>
+<tr><td>Git/GitHub</td><td>A merge keeps history; a rebase rewrites it, so never rebase a shared branch.</td><td><code>git reflog -n 5</code></td><td><a href="https://git-scm.com/docs/git-reflog">git-reflog</a></td></tr>
+<tr><td><span class="logo lg-jenkins" role="img" aria-label="jenkins logo"></span>Jenkins</td><td>Pin an LTS line and test plugin upgrades in staging before the controller moves.</td><td><code>java -jar jenkins.war --version</code></td><td><a href="https://www.jenkins.io/changelog-stable/">Jenkins LTS changelog</a></td></tr>
+<tr><td><span class="logo lg-gitlab" role="img" aria-label="gitlab logo"></span>CI/CD (GitHub Actions/GitLab CI)</td><td>Put deploy approvals on the environment, not inside a script.</td><td><code>gh api repos/OWNER/REPO/environments</code></td><td><a href="https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment">GitHub environments</a></td></tr>
+<tr><td><span class="logo lg-docker" role="img" aria-label="docker logo"></span>Docker</td><td>Pin base images by digest, because a mutable tag can change under you.</td><td><code>docker buildx imagetools inspect alpine:3.20</code></td><td><a href="https://docs.docker.com/build/building/best-practices/">Docker build best practices</a></td></tr>
+<tr><td><span class="logo og-k8s-off ol-lg" role="img" aria-label="kubernetes logo"></span>Kubernetes</td><td>kubelets may run up to three minor versions behind the API server.</td><td><code>kubectl version</code></td><td><a href="https://kubernetes.io/releases/version-skew-policy/">Version skew policy</a></td></tr>
+<tr><td><span class="logo lg-terraform" role="img" aria-label="terraform logo"></span>Terraform</td><td>Apply the saved plan file, so the reviewed change is the applied change.</td><td><code>terraform plan -out=tfplan &amp;&amp; terraform apply tfplan</code></td><td><a href="https://developer.hashicorp.com/terraform/cli/commands/plan">terraform plan</a></td></tr>
+<tr><td><span class="ol og-aws" role="img" aria-label="aws icon"></span>AWS</td><td>A subnet is public only if its route table sends 0.0.0.0/0 to an internet gateway.</td><td><code>aws ec2 describe-route-tables --filters Name=association.subnet-id,Values=subnet-xxxx</code></td><td><a href="https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html">VPC route tables</a></td></tr>
+<tr><td><span class="ol og-azure" role="img" aria-label="azure icon"></span>Azure</td><td>Start Azure Policy with effect audit, and move to deny after you see the impact.</td><td><code>az policy assignment list --query "[].displayName" -o table</code></td><td><a href="https://learn.microsoft.com/azure/governance/policy/overview">Azure Policy overview</a></td></tr>
+<tr><td>GCP</td><td>Organization policies set limits at folder level and are inherited by projects below.</td><td><code>gcloud resource-manager org-policies list --project=PROJECT_ID</code></td><td><a href="https://cloud.google.com/resource-manager/docs/organization-policy/overview">Organization Policy overview</a></td></tr>
+<tr><td>Ansible</td><td>Run check mode with diff before a playbook touches production hosts.</td><td><code>ansible-playbook site.yml --check --diff</code></td><td><a href="https://docs.ansible.com/ansible/latest/user_guide/playbooks_checkmode.html">Ansible check mode</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>rate() over a window shorter than about four scrape intervals gives unreliable results.</td><td><code>promtool check rules rules.yml</code></td><td><a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#rate">PromQL rate()</a></td></tr>
+<tr><td>ELK/OpenSearch</td><td>Thousands of tiny shards exhaust heap; size shards in the tens of GB.</td><td><code>curl -s localhost:9200/_cat/shards?v</code></td><td><a href="https://opensearch.org/docs/latest/">OpenSearch docs</a></td></tr>
+<tr><td><span class="logo lg-python" role="img" aria-label="python logo"></span>Python for DevOps</td><td>Call subprocess with check=True and a timeout; never shell=True with input.</td><td><code>subprocess.run(["uname","-r"], check=True, timeout=5)</code></td><td><a href="https://docs.python.org/3/library/subprocess.html">Python subprocess</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Sync waves order dependent resources; use them, not manual sequencing.</td><td><code>argocd app diff myapp</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/">Argo CD sync waves</a></td></tr>
+<tr><td>DevSecOps</td><td>Verify build provenance before deploy, not after an incident.</td><td><code>gh attestation verify ./app.tgz --repo ORG/REPO</code></td><td><a href="https://docs.github.com/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds">Artifact attestations</a></td></tr>
+<tr><td>SRE (SLI/SLO)</td><td>Burn-rate alerts page on fast budget burn; pair a short and a long window.</td><td><code>sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))</code></td><td><a href="https://sre.google/workbook/alerting-on-slos/">Alerting on SLOs</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>Make cost visible per team with tags before you optimise anything.</td><td><code>aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 --granularity MONTHLY --metrics UnblendedCost --group-by Type=TAG,Key=team</code></td><td><a href="https://www.finops.org/">FinOps Foundation</a></td></tr>
+<tr><td>AI in DevOps</td><td>AI output is a draft; a human approves, and the pipeline re-verifies the change.</td><td>Pipeline gate: <code>environment: production</code> with required reviewers</td><td><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF</a></td></tr>
+</tbody>
+</table>
+
+<h5>(b) Deeper blocks (rotation: Linux and shell, Git/GitHub, Jenkins)</h5>
+
+<h5><span class="logo lg-gnubash" role="img" aria-label="linux icon"></span>Linux and shell: journald storage limits</h5>
+<p><strong>What it is.</strong> journald is the systemd logging service, which stores structured logs in a binary journal.</p>
+<p><strong>Why it matters.</strong> A restart loop writes one entry per attempt. With no cap, the journal can fill the root file system and stop other services from writing.</p>
+<p><strong>How it works.</strong> <code>journald.conf</code> sets <code>SystemMaxUse=</code> (the total size) and <code>SystemKeepFree=</code> (the free space to keep). When the cap is reached, the oldest archived files are removed first.</p>
+<pre>
+ service --stdout--> journald --> /var/log/journal (capped by SystemMaxUse)
+</pre>
+<p><strong>One AI prompt example.</strong> "Here is the output of journalctl --disk-usage and the contents of journald.conf. Tell me whether the cap protects the root disk on a 40 GB volume, and suggest one value with a reason."</p>
+
+<h5>Git/GitHub: signed commits and why they matter</h5>
+<p><strong>What it is.</strong> A commit can carry a cryptographic signature that proves who created it, and GitHub can require signed commits on protected branches.</p>
+<p><strong>Why it matters.</strong> Without signatures, anyone who can push under a name can claim that name in history, which weakens audit and supply-chain trust.</p>
+<p><strong>How it works.</strong> Your key signs the commit object. GitHub verifies the signature and shows "Verified". Branch protection can refuse unsigned commits.</p>
+<pre>
+ developer key --sign--> commit object --push--> GitHub verifies --> branch rule: require signed commits
+</pre>
+<p><strong>One AI prompt example.</strong> "List the steps to enable signed commits for a team of ten engineers, with a fallback when a key is lost, and name the branch-protection setting that enforces it."</p>
+
+<h5><span class="logo lg-jenkins" role="img" aria-label="jenkins logo"></span>Jenkins: keep the controller free of build work</h5>
+<p><strong>What it is.</strong> Jenkins runs a controller that schedules work and agents that execute it.</p>
+<p><strong>Why it matters.</strong> Builds on the controller compete with the UI and scheduling. A runaway build can make the whole CI system slow.</p>
+<p><strong>How it works.</strong> Set the controller's executors to zero and label agents for each kind of build, so every job runs on an agent.</p>
+<pre>
+ controller (executors: 0)  --schedules-->  agent "linux-docker"  (runs build)
+</pre>
+<p><strong>One AI prompt example.</strong> "Given this Jenkinsfile, identify every step that runs on the controller and move it to an agent with a label, without changing the build result."</p>
+
+<h5>Recap questions (answers in the details)</h5>
+<details><summary>Show answers</summary>
+<p><strong>1.</strong> A reportd restart loop has no StartLimitBurst set and the rate limit sits under [Service]. Why does the loop continue, and where should the setting go? <em>Answer:</em> Modern systemd reads start-rate limits from [Unit]. Under [Service] the setting is ignored, so the loop never reaches the burst limit. Move it to [Unit] and verify with systemctl status showing "start request repeated too quickly".</p>
+<p><strong>2.</strong> Outbound calls time out for a few seconds at a time, and the application shows no errors. Name the first two commands you run. <em>Answer:</em> cat /proc/sys/net/netfilter/nf_conntrack_count and sysctl net.netfilter.nf_conntrack_max, then dmesg for "table full". If the count sits at the ceiling, the table is the bottleneck.</p>
+<p><strong>3.</strong> Why should a Jenkins controller have zero executors? <em>Answer:</em> Builds on the controller compete with scheduling and the UI, so one heavy build can slow the whole CI system. Agents isolate that load, and labels route each job to the right environment.</p>
+</details>
+
+<h4>10. AI pro: serving open models with vLLM on Kubernetes</h4>
+<p><strong>Concepts.</strong> vLLM is an inference server for open-weight language models. Its central idea is PagedAttention: the attention key-value cache is stored in fixed-size blocks, so memory is allocated as requests need it, not as one large reserved slab per request. Continuous batching adds new requests into the running batch between decode steps. Together they let one GPU serve many concurrent requests. You still have to budget GPU memory: the weights take a fixed share, and the KV cache holds the rest. The number of concurrent long-context requests is limited by that cache, not by the request count.</p>
+<p><strong>Architecture.</strong></p>
+<pre>
+ client --> Gateway (auth, quota, rate limit) --> router --> vLLM Deployment (GPU nodes)
+                                                              |-- weights from PVC or object store
+                                                              |-- /metrics for queue depth and KV usage
+</pre>
+<p><strong>Trade-offs.</strong> Quantization (for example FP8 or 4-bit AWQ) cuts memory and raises throughput, but it can change output quality, so evaluate it on your own golden set before you switch. A larger maximum context length costs KV-cache memory on every request. Tensor parallelism across GPUs fits larger models but adds an interconnect dependency.</p>
+<p><strong>Failure modes.</strong> (1) GPU out-of-memory at startup if the memory fraction is set too high. (2) Long-context spikes that push out other requests. (3) Cold starts: a new pod downloads tens of gigabytes of weights before it is ready, so readiness probes and a warm pool matter. (4) Unpinned images: upgrading the engine can change defaults, so pin a release tag.</p>
+<pre>
+# Deployment excerpt (sketch, not a complete manifest)
+containers:
+- name: vllm
+  image: vllm/vllm-openai:&lt;pinned-release-tag&gt;
+  args: ["--model", "/models/my-model", "--max-model-len", "8192",
+         "--gpu-memory-utilization", "0.85"]
+  resources:
+    limits: { nvidia.com/gpu: 1 }
+  readinessProbe:
+    httpGet: { path: /health, port: 8000 }
+    initialDelaySeconds: 120
+</pre>
+<p><strong>Evaluation, security and cost.</strong> Keep a golden set of prompts and compare quality, latency and token cost after every quantization or engine change. Authenticate at the gateway and never expose the engine port publicly. Track tokens per second per GPU and GPU idle time: idle GPUs are the largest hidden cost of self-hosting, so autoscale on queue depth where you can.</p>
+<p><strong>Sources:</strong> <a href="https://docs.vllm.ai/en/stable/">vLLM documentation</a> (confirmed project docs); <a href="https://github.com/vllm-project/vllm/releases">vLLM releases on GitHub</a>. Check the release notes for the exact flags in the version you pin. <span class="tag ok">Confirmed</span> for the project and documentation links; <span class="tag info">Direction</span> for the deployment pattern.</p>
+</article>
+
 <article class="entry" id="career-2026-12-01">
 <h3>Study plan, Tue 1 Dec 2026 (IST)</h3>
 
