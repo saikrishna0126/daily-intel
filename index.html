@@ -120,10 +120,96 @@ footer{margin-top:3em;color:var(--mut);font-size:.85rem;text-align:center}
 
 <section id="log">
 <h2 class="s-log">Daily log: intelligence reports (newest first)</h2>
-<p class="logidx"><a href="#d-2026-12-02" class="rd">Wed 2 Dec 2026 →</a><a href="#d-2026-12-01" class="rd">Tue 1 Dec 2026 →</a><a href="#d-2026-11-30" class="rd">Mon 30 Nov 2026 →</a><a href="#d-2026-11-29" class="rd">Sun 29 Nov 2026 →</a><strong>Read the whole report:</strong> <a href="#d-2026-11-28" class="rd">Sat 28 Nov 2026 →</a><a href="#d-2026-11-26" class="rd">Thu 26 Nov 2026 →</a><a href="#d-2026-11-25" class="rd">Wed 25 Nov 2026 →</a><a href="#d-2026-11-24" class="rd">Tue 24 Nov 2026 →</a><a href="#d-2026-11-23" class="rd">Mon 23 Nov 2026 →</a><a href="#d-2026-11-22" class="rd">Sun 22 Nov 2026 →</a><a href="#d-2026-11-21" class="rd">Sat 21 Nov 2026 →</a><a href="#d-2026-11-20" class="rd">Fri 20 Nov 2026 →</a><a href="#d-2026-11-19" class="rd">Thu 19 Nov 2026 →</a><a href="#d-2026-11-18" class="rd">Wed 18 Nov 2026 →</a> <a href="#d-2026-11-17" class="rd">Tue 17 Nov 2026 →</a></p>
+<p class="logidx"><a href="#d-2026-12-03" class="rd">Thu 3 Dec 2026 →</a><a href="#d-2026-12-02" class="rd">Wed 2 Dec 2026 →</a><a href="#d-2026-12-01" class="rd">Tue 1 Dec 2026 →</a><a href="#d-2026-11-30" class="rd">Mon 30 Nov 2026 →</a><a href="#d-2026-11-29" class="rd">Sun 29 Nov 2026 →</a><strong>Read the whole report:</strong> <a href="#d-2026-11-28" class="rd">Sat 28 Nov 2026 →</a><a href="#d-2026-11-26" class="rd">Thu 26 Nov 2026 →</a><a href="#d-2026-11-25" class="rd">Wed 25 Nov 2026 →</a><a href="#d-2026-11-24" class="rd">Tue 24 Nov 2026 →</a><a href="#d-2026-11-23" class="rd">Mon 23 Nov 2026 →</a><a href="#d-2026-11-22" class="rd">Sun 22 Nov 2026 →</a><a href="#d-2026-11-21" class="rd">Sat 21 Nov 2026 →</a><a href="#d-2026-11-20" class="rd">Fri 20 Nov 2026 →</a><a href="#d-2026-11-19" class="rd">Thu 19 Nov 2026 →</a><a href="#d-2026-11-18" class="rd">Wed 18 Nov 2026 →</a> <a href="#d-2026-11-17" class="rd">Tue 17 Nov 2026 →</a></p>
 <!-- NEW-LOG-INDEX-ABOVE -->
 <!-- NEW-LOG-ENTRY-HERE -->
-<details open class="day" id="d-2026-12-02"><summary class="big">Wed 2 Dec 2026 <span class="hint">(click to open / close the full report)</span></summary><div class="entry">
+<details open class="day" id="d-2026-12-03"><summary class="big">Thu 3 Dec 2026 <span class="hint">(click to open / close the full report)</span></summary><div class="entry">
+
+<p class="meta"><strong>Date:</strong> Thursday, 3 Dec 2026 (IST). Latest market session with verified closes: Tue 1 Dec (no 2 Dec or 3 Dec close was found). Research: about 35 searches, plus a primary-page read of the GitHub changelog, the CISA KEV catalog, the Kubernetes releases page and python.org. Labels: <span class="tag ok">Confirmed</span><span class="tag warn">Reported</span><span class="tag bad">Unverified</span><span class="tag info">Direction</span></p>
+<div class="note"><strong>Corrections and limits:</strong> (1) Searches for 2 Dec market data returned 2025 numbers (Sensex 85,138.27 and Nifty 26,032.20 on 2 Dec 2025). They are a year old and are not used. (2) LiteLLM's fixed version differs by source (item 2). (3) OpenTofu 1.13.11 and its bastion key change, marked Confirmed in the 2 Dec entry, could not be found again today, so they are now Unverified. (4) No 2026 coverage of AWS re:Invent was found, only 2025 pages. (5) Kubernetes v1.38.0-rc.0 is scheduled for today but was not on the releases page when checked.</div>
+
+<h4>1. Top developments of the day</h4>
+<ol>
+<li><span class="tag ok">Confirmed</span> <strong>GitHub's <code>pull_request_target</code> block is now in force for public repositories (from 2 Dec, moved from 2 Nov).</strong> Private and internal repos are not affected, and neither is GitHub Enterprise Server. Why: public-repo workflows that use this trigger may stop running unless an Actions event policy allows it. <a href="https://blog.github.com/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/">GitHub changelog</a></li>
+<li><span class="tag warn">Reported</span> <strong>LiteLLM CVE-2026-40217 (on CISA KEV since 18 Nov): the fixed version is worded differently across sources.</strong> The tag is v1.83.10-stable, the advisory text says 1.83.11 or later, and the container image is listed as 1.84.0 or later. Why: an AI gateway holds many provider keys, so target 1.83.11 or later and rotate keys. <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-40217">NVD</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>CISA KEV's latest entries are dated 30 Nov; no 1 to 3 Dec entries were found.</strong> On 30 Nov: Rejetto HFS (CVE-2026-61500) and TYPO3 (CVE-2026-125160). Why: check these in your estate. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV catalog</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>Python 3.15.0 final is dated 9 Oct; 3.15.2 and 3.14.10 are dated 25 Oct</strong> (python.org release table). Why: check version pins in CI. <a href="https://www.python.org/downloads/">python.org downloads</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>Kubernetes v1.37.3 is the latest tag on GitHub (25 Nov). v1.38.0-rc.0 is scheduled for today</strong> and was not yet tagged when checked. Why: a release candidate is the time to test your upgrade and admission paths. <a href="https://github.com/kubernetes/kubernetes/releases">Kubernetes releases</a></li>
+<li><span class="tag warn">Reported</span> <strong>Microsoft 365 outage of 12 Nov: the preliminary report names three causes.</strong> A latent bug in the networking gateway (from a July fix), a traffic surge after a Teams failover, and reduced capacity. The final report was not found. Why: test failover and capacity limits. <a href="https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf">Preliminary report copy</a></li>
+<li><span class="tag warn">Reported</span> <strong>Shai-Hulud worm family: one analysis counts 172 npm and 2 PyPI packages within 48 hours of the 11 May 2026 TanStack wave.</strong> Totals differ by source. Why: pin dependencies and check lockfiles. <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-mini-shai-hulud-multi-ecosystem-supply-cha/">CSA research note</a></li>
+</ol>
+
+<h4>2. Programming languages and runtimes</h4>
+<ul>
+<li><span class="tag ok">Confirmed</span> <strong>Java 27 became generally available on 15 Sep 2026</strong> (Oracle press release): G1 is the default GC, and post-quantum hybrid key exchange is added for TLS 1.3. JDK 28 is in early access. Why: plan the next LTS upgrade. <a href="https://www.oracle.com/news/announcement/oracle-releases-java-27-2026-09-15/">Oracle press release</a></li>
+<li><span class="tag warn">Reported</span> <strong>Oracle plans to move Java security updates toward a monthly cadence.</strong> Why: budget for more frequent JDK image rebuilds. <a href="https://blogs.oracle.com/java/transitioning-java-to-more-frequent-security-updates">Oracle Java blog</a></li>
+<li><span class="tag warn">Reported</span> <strong>Rust 1.100.0 (12 Nov):</strong> the never type and core Allocator API are stable; Cargo can report unused dependencies. Why: a narrow fallback change for pre-2024 editions can break some old code. <a href="https://blog.rust-lang.org/">Rust blog</a></li>
+<li><span class="tag warn">Reported</span> <strong>Node.js security release of 11 Nov:</strong> a high-severity crash in TLS servers (CVE-2026-126051) plus dependency updates. Why: rebuild Node base images. The 30 Nov Node 24 and 26 LTS releases from the earlier entry were not re-checked today. <a href="https://nodejs.org/en/blog">Node.js blog</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>Go 1.27 was released on 19 Aug 2026</strong> (generic methods, encoding/json/v2). Why: keep CI images on a supported toolchain. <a href="https://go.dev/doc/go1.27">Go 1.27 release notes</a></li>
+</ul>
+
+<h4>3. DevOps tools and cloud releases</h4>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Latest version found</th><th>Date</th><th>What is new</th><th>Link</th></tr>
+<tr><td>Kubernetes</td><td>v1.37.3</td><td>25 Nov</td><td>Patch release; v1.38.0-rc.0 scheduled 3 Dec, rc.1 9 Dec, final 16 Dec (schedule <span class="tag ok">Confirmed</span>)</td><td><a href="https://github.com/kubernetes/kubernetes/releases">GitHub releases</a></td></tr>
+<tr><td>Terraform</td><td>v1.17.2</td><td>11 Nov</td><td>Query and init fixes (from earlier entry, not re-checked) <span class="tag warn">Reported</span></td><td><a href="https://github.com/hashicorp/terraform/releases">GitHub releases</a></td></tr>
+<tr><td>OpenTofu</td><td>v1.13.11 (earlier entry)</td><td>30 Nov</td><td>Bastion key change could not be found again <span class="tag bad">Unverified</span></td><td><a href="https://github.com/opentofu/opentofu/releases">GitHub releases</a></td></tr>
+<tr><td>Docker Engine</td><td>29.10.1</td><td>24 Nov</td><td>Fixes two CVEs (from earlier entry) <span class="tag ok">Confirmed</span></td><td><a href="https://docs.docker.com/engine/release-notes/29/">Release notes</a></td></tr>
+<tr><td>containerd</td><td>v2.4.1</td><td>28 Sep to 4 Oct</td><td>Security patch CVE-2026-53493; 1.7 branch past active support <span class="tag warn">Reported</span></td><td><a href="https://github.com/containerd/containerd/releases">GitHub releases</a></td></tr>
+<tr><td>Azure</td><td>Gateway degradation (multi-region)</td><td>30 Sep to 1 Oct</td><td>Microsoft status history lists the incident; no Dec incident found <span class="tag warn">Reported</span></td><td><a href="https://status.azure.com/en-us/status/history/">Azure status history</a></td></tr>
+</table></div>
+<ul><li>No verified Nov or Dec 2026 release found for Helm, Ansible, Jenkins, GitLab, Argo CD, Prometheus, Grafana or OpenTelemetry. AWS re:Invent 2026 coverage: not found. Google Cloud: no 2 Dec announcement found.</li></ul>
+
+<h4>4. Cybersecurity</h4>
+<p><strong>Confirmed</strong></p>
+<ul>
+<li><span class="tag ok">Confirmed</span> <strong>CISA KEV additions on 25, 27 and 30 Nov:</strong> Mitel MiCollab (CVE-2026-133323 and CVE-2026-133303, 25 Nov, from a partial read); Drupal Core (CVE-2026-136716) and two GeoServer CVEs (CVE-2026-129243, CVE-2026-120705) on 27 Nov; Rejetto HFS and TYPO3 on 30 Nov. Why: check these first. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>Docker Engine 29.10.1 CVE fixes</strong> (24 Nov, earlier entry), including the <code>docker cp</code> read-only bind-mount bypass. <a href="https://docs.docker.com/engine/release-notes/29/">Docker release notes</a></li>
+</ul>
+<p><strong>Reported / Suspected</strong></p>
+<ul>
+<li><span class="tag warn">Reported</span> <strong>ChainDrop worm variant:</strong> one researcher counts 868 npm packages (1,381 versions) compromised; the publication date was not shown. Why: a credential-stealing worm can reach any project that installs a poisoned package. <a href="https://techradar.com/pro/security/new-chaindrop-worm-poisons-over-1-300-npm-packages-keyv-and-cacheable-among-those-hit">TechRadar</a></li>
+<li><span class="tag warn">Reported</span> <strong>CERT-In CIVN-2026-0544 (10 Nov, rated critical):</strong> older Chrome builds; CVE-2026-125350 is reported as exploited in the wild. Why: check browser versions on managed devices. <a href="https://www.cert-in.org.in">CERT-In</a></li>
+</ul>
+<p><strong>Claimed:</strong> no ransomware or zero-day breach dated 2 or 3 Dec was found.</p>
+
+<h4>5. AI and AI-in-DevOps</h4>
+<ul>
+<li><span class="tag ok">Confirmed</span> <strong>The MCP 2026-07-28 specification is final.</strong> The core is now stateless (the initialize handshake and session header are removed), and Anthropic is rolling out support in Claude products. Why: MCP servers are becoming a supply-chain surface, so review what you approve. <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">MCP blog</a></li>
+<li><span class="tag warn">Reported</span> <strong>Latest Anthropic entries in its release notes: Sonnet 5.5 (28 Sep) and Haiku 5.5 (7 Oct).</strong> Nothing dated Nov or Dec 2026 was found. <a href="https://support.claude.com/en/articles/12138966-release-notes">Anthropic release notes</a></li>
+<li><span class="tag bad">Unverified</span> <strong>OpenAI and Google launches for Dec 2026:</strong> not found; secondary sources disagree on model names and dates.</li>
+</ul>
+
+<h4>6. Global IT industry</h4>
+<ul>
+<li><span class="tag warn">Reported</span> <strong>India GCC job cuts:</strong> estimates range from 5,000 to 30,000 roles this year, while specialist and AI hiring continues. Estimates differ by source. <a href="https://www.peoplematters.in/news/strategic-hr/india-gcc-layoffs-estimates-range-from-5000-to-30000-as-ai-changes-hiring-priorities-52387">People Matters</a> (date not shown)</li>
+</ul>
+
+<h4>7. India IT</h4>
+<ul>
+<li><span class="tag warn">Reported</span> <strong>H1 FY27 hiring:</strong> TCS, Infosys, HCLTech and Tech Mahindra added staff; Wipro cut jobs. Infosys says it hired 8,000 freshers in H1 and plans 20,000 for the year; TCS plans 25,000. Why: fresher hiring shows where demand is. <a href="https://www.angelone.in/news/stocks/indian-it-stocks-in-focus-top-five-firms-add-16-055-employees-in-h1fy27-but-demand-recovery-remains-uncertain">Angel One</a> (date not shown)</li>
+<li>No dated TCS, Infosys, Wipro or HCLTech company news for 1 to 3 Dec was found, and no Nifty IT close for those dates.</li>
+</ul>
+
+<h4>8. What changed since yesterday</h4>
+<ul>
+<li>New: GitHub's <code>pull_request_target</code> block is in force (2 Dec); Kubernetes rc.0 is scheduled today; Java 27 and Python release dates are confirmed from primary pages; LiteLLM's fixed-version wording is shown to conflict; OpenTofu 1.13.11 is now Unverified.</li>
+<li>Still not found: any 2 or 3 Dec market close, Bank Nifty, India VIX, FII/DII flows for 1 to 3 Dec, and any AWS re:Invent 2026 news.</li>
+</ul>
+
+<h4>9. Top 5 things to watch tomorrow</h4>
+<ol>
+<li>Kubernetes v1.38.0-rc.0 tag (scheduled 3 Dec); rc.1 on 9 Dec, final on 16 Dec.</li>
+<li>Public repos using <code>pull_request_target</code>: check which workflows the new block affects.</li>
+<li>LiteLLM: confirm the version is 1.83.11 or later (1.84.0 for the container) and that keys were rotated.</li>
+<li>CISA KEV: any entries dated 1 to 3 Dec (none found yet).</li>
+<li>Microsoft's final 365 post-incident report (incident EX1550543), still not found.</li>
+</ol>
+
+<h4>10. Sources</h4>
+<ul><li><a href="https://blog.github.com/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/">GitHub changelog</a></li><li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV catalog</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-40217">NVD: CVE-2026-40217</a></li><li><a href="https://www.python.org/downloads/">python.org</a></li><li><a href="https://www.oracle.com/news/announcement/oracle-releases-java-27-2026-09-15/">Oracle Java 27 press release</a></li><li><a href="https://nodejs.org/en/blog">Node.js blog</a></li><li><a href="https://go.dev/doc/go1.27">Go 1.27 release notes</a></li><li><a href="https://github.com/kubernetes/kubernetes/releases">Kubernetes releases</a></li><li><a href="https://docs.docker.com/engine/release-notes/29/">Docker release notes</a></li><li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">MCP blog</a></li><li><a href="https://support.claude.com/en/articles/12138966-release-notes">Anthropic release notes</a></li><li><a href="https://status.azure.com/en-us/status/history/">Azure status history</a></li><li><a href="https://www.cert-in.org.in">CERT-In</a></li></ul>
+</div></details>
+<details class="day" id="d-2026-12-02"><summary class="big">Wed 2 Dec 2026 <span class="hint">(click to open / close the full report)</span></summary><div class="entry">
 
 <p class="meta"><strong>Date:</strong> Wednesday, 2 Dec 2026 (IST). Latest market session found: Tue 1 Dec (the 2 Dec close was not published when searched). Research: about 45 searches, plus primary-page reads of GitHub, python.org, CISA KEV, Node.js, Go, Kubernetes, OpenTofu, Terraform and Docker release pages. Labels: <span class="tag ok">Confirmed</span><span class="tag warn">Reported</span><span class="tag bad">Unverified</span><span class="tag info">Direction</span></p>
 <div class="note"><strong>Corrections and limits:</strong> (1) The 1 Dec entry's AWS re:Invent 2026 dates (30 Nov to 4 Dec) could not be re-verified today; searches returned only 2025 coverage, so treat them as unverified. (2) CISA's 30 Nov KEV additions are now confirmed on the catalog page. (3) Terraform's latest stable is v1.17.2 (11 Nov) on GitHub; one secondary page disagrees. Not found: any 2 Dec market close, Bank Nifty and India VIX for 1 Dec, 1 Dec FII/DII flows, a Kubernetes v1.38.0-rc.0 tag (scheduled 3 Dec), and any CISA alert dated 1 or 2 Dec.</div>
@@ -1411,6 +1497,69 @@ print(r.json())</code></pre>
 <section id="market">
 <h2 class="s-mkt">Market learning (information, not investment advice)</h2>
 <!-- NEW-MARKET-ENTRY-HERE -->
+<article class="entry"><h3>Market News: 3 Dec 2026 (IST)</h3>
+<p>Information only. Not investment advice. Today is Thursday. The newest session with verified closes is <strong>Tue 1 Dec</strong>; the 2 Dec and 3 Dec closes were not found. Words: <em>Nifty 50</em> = 50 large NSE companies; <em>Sensex</em> = 30 large BSE companies; <em>close</em> = last price of the day; <em>% change</em> = how far the price moved; <em>P/E</em> = share price divided by profit per share for a year; <em>volume</em> = shares traded; <em>FII/DII</em> = foreign and domestic big investors; <em>support/resistance</em> = price levels where buyers or sellers often step in.</p>
+
+<h4>a) Plain-words summary</h4>
+<ul>
+<li><span class="tag warn">Reported</span> Tue 1 Dec: Nifty fell 0.98% to 25,893.25 and Sensex fell 0.63% to 84,483.08, after Monday's rally.</li>
+<li><span class="tag warn">Reported</span> Why: crude oil rose, and auto, realty and bank stocks led the fall (from the 1 and 2 Dec entries).</li>
+<li><span class="tag warn">Reported</span> Foreign investors bought about Rs 94,229 crore and domestic investors sold about Rs 55,571 crore in November up to 18 Nov (one tracker; not found for 1 to 3 Dec). <a href="https://www.5paisa.com/blog/domestic-institutions-sell-55570-crore-fpi-buy-94230-crore-november-2026">5paisa</a></li>
+<li><span class="tag bad">Unverified</span> 2 Dec and 3 Dec closes, Bank Nifty and India VIX: not found. Search returned 2025 data, which is not used here.</li>
+</ul>
+
+<h4>b) Index table: last 3 sessions and the latest found</h4>
+<div class="tw"><table><thead><tr><th>Index</th><th>Day-3 close (Fri 27 Nov)</th><th>Day-2 close (Mon 30 Nov)</th><th>Day-1 close (Tue 1 Dec)</th><th>Latest (Wed 2 Dec)</th><th>Change % (1 Dec)</th></tr></thead><tbody>
+<tr><td>Nifty 50</td><td>25,607.20</td><td>26,150.55</td><td>25,893.25</td><td>not found</td><td>-0.98%</td></tr>
+<tr><td>Sensex</td><td>83,339.26</td><td>85,021.02</td><td>84,483.08</td><td>not found</td><td>-0.63%</td></tr>
+<tr><td>Bank Nifty</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td></tr>
+<tr><td>Nifty IT</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td></tr>
+<tr><td>India VIX</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td></tr>
+</tbody></table></div>
+<p>Other: Brent crude about $92 on 30 Nov (no later price found); US 10-year yield 4.95% on 30 Nov; USD/INR and 1 to 3 Dec FII/DII: not found.</p>
+
+<h4>b2) Start-to-end table (Mon 30 Nov close to Tue 1 Dec close)</h4>
+<div class="tw"><table><thead><tr><th>Name</th><th>Start (Mon 30 Nov close)</th><th>End (Tue 1 Dec close)</th><th>Rupee change</th><th>% change</th><th>Why, plainly</th><th>Original source</th></tr></thead><tbody>
+<tr><td>Nifty 50</td><td>26,150.55</td><td>25,893.25</td><td>-257.30</td><td>-0.98%</td><td>Crude oil higher; autos and banks fell</td><td><a href="https://www.nseindia.com/">NSE</a></td></tr>
+<tr><td>Sensex</td><td>85,021.02</td><td>84,483.08</td><td>-537.94</td><td>-0.63%</td><td>Same reasons</td><td><a href="https://www.bseindia.com/">BSE</a></td></tr>
+<tr><td>HDFC Bank</td><td>874.30</td><td>not found</td><td>not found</td><td>not found</td><td>No 1 Dec close found</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=HDFCBANK">NSE</a></td></tr>
+<tr><td>HCLTech</td><td>1,434.80</td><td>not found</td><td>not found</td><td>not found</td><td>No 1 Dec close found</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=HCLTECH">NSE</a></td></tr>
+<tr><td>Infosys</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td><td>No dated close found</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=INFY">NSE</a></td></tr>
+<tr><td>TCS</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td><td>No dated close found</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=TCS">NSE</a></td></tr>
+<tr><td>Reliance</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td><td>No dated close found</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=RELIANCE">NSE</a></td></tr>
+<tr><td>ICICI Bank</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td><td>No dated close found</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=ICICIBANK">NSE</a></td></tr>
+</tbody></table></div>
+<p>Example: Rs 10,000 in the Nifty at the Monday close would be about Rs 9,902 at the Tuesday close (my arithmetic, -0.98%). Index closes: <a href="https://www.business-standard.com/amp/markets/news/stock-market-live-updates-december-1-nse-bse-sensex-today-nifty50-gift-nifty-crude-oil-prices-ipo-today-126120100091_1.html">Business Standard, 1 Dec</a>. Stock start prices are the 30 Nov closes from the earlier entry, not re-checked.</p>
+
+<h4>b4) Small-cap study list (for learning, not a tip)</h4>
+<p>Small caps give a higher possible gain <strong>and</strong> a higher possible loss. Falls of 30 to 50% happen, they can be hard to sell, and they can be manipulated. Keep any amount small (money you can afford to lose), buy in parts, check a SEBI-registered adviser, and ignore social-media tips. No price dated 2 or 3 Dec was found, so the three names below are carried from earlier entries and were not re-priced. Today's search also surfaced Goel Construction (H1 FY27 revenue +45.2%, PAT +55.1%) and Indo SMC (H1 FY27 income +94%, profit +76%), from search summaries only; no price or valuation was found, so they are not scored yet.</p>
+<ul>
+<li><strong>SPML Infra (NSE):</strong> Rs 137.73 on 4 Nov (latest found). Why: Rs 186.41 crore Powergrid order; Q2 revenue +20%, profit +46% (<span class="tag warn">Reported</span>, <a href="https://www.arthneeti.com/announcements/spml-infra-announcement-under-regulation-30-lodr-press-release-media-release-13-nov-2026">filing summary</a>). <strong>Biggest risk:</strong> slow government payments. <strong>Bull:</strong> orders turn into sales. <strong>Base:</strong> sideways. <strong>Bear:</strong> payments slow.</li>
+<li><strong>Mold-Tek Technologies:</strong> Rs 89.16 on 19 Nov (one report; another shows Rs 164.7 in August, so the prices conflict). Why: Q2 revenue +51%, profit Rs 9.62 crore (<span class="tag warn">Reported</span>, <a href="https://insights.dsij.in/dsijarticledetail/stock-below-rs-100-secures-two-data-centre-assignments-reports-highest-ever-quarterly-profit-watch-out">DSIJ</a>). <strong>Biggest risk:</strong> small revenue base and lumpy orders. <strong>Bull:</strong> data-centre orders repeat. <strong>Base:</strong> mixed quarters. <strong>Bear:</strong> profit falls back.</li>
+<li><strong>Anlon Technology Solutions (NSE SME, not main board):</strong> about Rs 602 on 23 Nov (other sites differ). Why: company-reported Q2 FY27 income +184%, profit +231% (<span class="tag warn">Reported</span>, <a href="https://www.equitybulls.com/news/379164/anlon-technology-solutions-reports-183-62-q2-fy27">EquityBulls</a>). <strong>Biggest risk:</strong> thin public data. <strong>Bull:</strong> order book converts to profit. <strong>Base:</strong> sideways. <strong>Bear:</strong> growth fades.</li>
+</ul>
+<div class="tw"><table><thead><tr><th>Stock</th><th>Growth</th><th>Debt</th><th>Promoter holding</th><th>Liquidity (volume)</th><th>Valuation (P/E)</th></tr></thead><tbody>
+<tr><td>SPML Infra</td><td>PASS (revenue +20%, profit +46%)</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td></tr>
+<tr><td>Mold-Tek</td><td>PASS (revenue +51%)</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td></tr>
+<tr><td>Anlon</td><td>PASS (company-reported)</td><td>not found</td><td>not found</td><td>not found</td><td>not found</td></tr>
+</tbody></table></div>
+<p><em>"Not found" is not a pass. A stock needs verified facts on all five points before it counts as strong.</em></p>
+
+<h4>b3) What may happen next (1 to 4 weeks)</h4>
+<p>Nobody can predict the market; these are possibilities to learn from, not advice.</p>
+<ul>
+<li><strong>Nifty:</strong> <em>Up (less likely):</em> a close back above 26,150.55 (30 Nov), with foreign buying returning. <em>Sideways (more likely):</em> trading between 25,607.20 (27 Nov) and 26,150.55 (30 Nov); these are recent closes, not analyst levels. <em>Down (possible):</em> a close below 25,607.20, if crude keeps rising and banks stay weak.</li>
+<li><strong>Small caps (SPML, Mold-Tek, Anlon):</strong> no price levels found. <em>Up:</em> orders turn into sales. <em>Sideways (more likely).</em> <em>Down:</em> payments slow or profit falls back.</li>
+</ul>
+
+<h4>g) Global and events</h4>
+<p>US 10-year yield 4.95% on 30 Nov (latest found). Not found: US index closes for 1 to 3 Dec, and any confirmed RBI, Fed or results date for this week.</p>
+
+<h4>h) Beginner lesson: stop loss and position sizing</h4>
+<p>A <strong>stop loss</strong> is a price you decide in advance at which you will sell, to cap a loss. Example: you buy a share at Rs 200 and set the stop at Rs 180. If it falls to Rs 180, you sell, so the loss is about 10%. <strong>Position sizing</strong> decides how much money goes into one stock. Start with a loss limit you can accept, for example Rs 1,000. The gap between your buy price and your stop tells you how many shares fit: a Rs 20 gap and a Rs 1,000 limit mean 50 shares, which is Rs 10,000 invested. Small caps can gap below a stop before you can sell, so the real loss can be bigger than planned. Write the plan (entry, stop, amount) before you buy, and buy in small parts.</p>
+<p><em>Education only, not investment advice. Nobody can predict the market, and returns are never guaranteed. Consult a SEBI-registered adviser before investing.</em></p>
+</article>
+
 <article class="entry"><h3>Market News: 2 Dec 2026 (IST)</h3>
 <p>Information only. Not investment advice. Today is Wednesday. The newest session found is <strong>Tue 1 Dec</strong>; the 2 Dec close was not found. Words: <em>Nifty 50</em> = 50 large NSE companies; <em>Sensex</em> = 30 large BSE companies; <em>close</em> = last price of the day; <em>% change</em> = how far the price moved; <em>P/E</em> = share price divided by profit per share for a year; <em>volume</em> = shares traded; <em>FII/DII</em> = foreign and domestic big investors; <em>India VIX</em> = expected volatility, a "fear gauge"; <em>support/resistance</em> = price levels where buyers or sellers often step in.</p>
 
@@ -7261,21 +7410,21 @@ On-premises network</code></pre>
 </section>
 
 <section id="today">
-<h2 class="s-today">Today: Wednesday 2 Dec 2026 (IST)</h2>
+<h2 class="s-today">Today: Thursday 3 Dec 2026 (IST)</h2>
 <p class="meta">This single page is updated in place every day. New entries go on top, older ones stay below. No new files are created.</p>
 <div class="grid3">
 <div class="box" style="--c:#7c3aed"><h4>🎓 Latest lesson (19 Nov)</h4><p><strong>Seven tools, topic 1 each:</strong> AWS accounts/regions/AZs, Azure tenants/subscriptions, Docker containers vs VMs, Kubernetes cluster architecture, Terraform init/plan/apply, CI vs CD, what an LLM is.</p><p>Plus a deep dive on Kubernetes cluster architecture and an AI Pro note on attention and context windows.</p><p><strong>Career today:</strong> architecture docs, Linux troubleshooting, server-down scenario, AI log analysis. <a href="#career-2026-11-19">Open career entry</a></p><p><a href="#lesson-2026-11-19">Open today's lesson</a> · <a href="#ai-topics">AI in each topic</a></p></div>
 <div class="box" style="--c:#0369a1"><h4>🌍 Tech highlights</h4><ul>
-<li>GitHub: pull_request_target blocked by default in public repos from today, 2 Dec (confirmed)</li>
-<li>LiteLLM CVE-2026-40217 on CISA KEV; federal due date today, 2 Dec (reported)</li>
-<li>CISA KEV: Rejetto HFS and TYPO3 added 30 Nov; Drupal and GeoServer 27 Nov (confirmed)</li>
-<li>Docker Engine 29.10.1 (24 Nov) fixes two CVEs incl. docker cp bind-mount bypass (confirmed)</li>
-<li>Oracle's 17 Nov Java patch: 11 Java SE flaws (reported); Kubernetes v1.38.0-rc.0 due 3 Dec (reported)</li></ul><p><a href="#d-2026-12-02">Full daily report</a></p></div>
+<li>GitHub: pull_request_target block now in force for public repos (from 2 Dec) (confirmed)</li>
+<li>LiteLLM CVE-2026-40217 on CISA KEV; fixed-version wording conflicts, target 1.83.11+ (reported)</li>
+<li>CISA KEV: latest entries dated 30 Nov; none found for 1 to 3 Dec (confirmed)</li>
+<li>Python 3.15.0 (9 Oct) and 3.14.10 (25 Oct) dates confirmed on python.org (confirmed)</li>
+<li>Kubernetes v1.38.0-rc.0 scheduled today; not yet tagged when checked (confirmed schedule)</li></ul><p><a href="#d-2026-12-02">Full daily report</a></p></div>
 <div class="box" style="--c:#15803d"><h4>📊 Market snapshot</h4><ul>
-<li>Tue 1 Dec (latest): Nifty 25,893.25 (-0.98%), Sensex 84,483.08 (-0.63%) (reported; one news site)</li>
+<li>Tue 1 Dec (latest verified): Nifty 25,893.25 (-0.98%), Sensex 84,483.08 (-0.63%) (reported)</li>
 <li>Mon 30 Nov: Nifty 26,150.55 (+2.12%), Sensex 85,021.02 (+2.02%) (confirmed by several sites)</li>
-<li>2 Dec close, Bank Nifty, India VIX, 1 Dec FII/DII: not found</li>
-<li>Market lesson today: P/E and EPS (education only)</li></ul><p><a href="#market">Market notes and small-cap list</a></p></div>
+<li>2 and 3 Dec closes, Bank Nifty, India VIX, 1 to 3 Dec FII/DII: not found (2025 data not used)</li>
+<li>Market lesson today: stop loss and position sizing (education only)</li></ul><p><a href="#market">Market notes and small-cap list</a></p></div>
 </div>
 </section>
 
