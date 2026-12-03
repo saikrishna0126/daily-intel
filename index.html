@@ -2493,13 +2493,13 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 2, Day 7)</h4>
+<h4>8-week roadmap (you are here: Week 3, Day 1)</h4>
 <table>
 <thead><tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr></thead>
 <tbody>
 <tr><td>Week 1 (19–25 Nov)</td><td>Linux production troubleshooting, networking, shell scripting | Git/GitHub workflows</td><td>Triage a host from CPU, memory and disk to network, with a runbook</td></tr>
-<tr style="background:#fef3c7;font-weight:bold"><td>Week 2 (26 Nov–2 Dec) ← you are here</td><td>Jenkins and CI/CD design (GitHub Actions, GitLab CI) | Docker in production and image security</td><td>A pipeline with gates and a hardened, scanned image</td></tr>
-<tr><td>Week 3 (3–9 Dec)</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC, upgrades</td><td>Diagnose a NotReady node and a broken rollout</td></tr>
+<tr><td>Week 2 (26 Nov–2 Dec)</td><td>Jenkins and CI/CD design (GitHub Actions, GitLab CI) | Docker in production and image security</td><td>A pipeline with gates and a hardened, scanned image</td></tr>
+<tr style="background:#fef3c7;font-weight:bold"><td>Week 3 (3–9 Dec) ← you are here</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC, upgrades</td><td>Diagnose a NotReady node and a broken rollout</td></tr>
 <tr><td>Week 4 (10–16 Dec)</td><td>Terraform and IaC at scale | AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3)</td><td>Modular Terraform with remote state and a review flow</td></tr>
 <tr><td>Week 5 (17–23 Dec)</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) | GCP basics and Ansible</td><td>Landing-zone sketch and a tested Ansible role</td></tr>
 <tr><td>Week 6 (24–30 Dec)</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch | Python automation and GitOps (Argo CD, Helm)</td><td>Dashboards, alerts and an app deployed by GitOps</td></tr>
@@ -2510,6 +2510,466 @@ print(msg.content[0].text)</code></pre>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-03">
+<h3>Study plan, Thu 3 Dec 2026 (IST)</h3>
+
+<h4>1. You are here (roadmap)</h4>
+<p><strong>Week 3, Day 1</strong> of the 8-week roadmap (study day 15 of 56, counting 19 Nov as Day 1). Week 3 runs 3 to 9 Dec.</p>
+<p><strong>This week's themes:</strong> Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC and upgrades.</p>
+<p><strong>Covered so far:</strong> Week 1 Linux and Git; Week 2 Jenkins, CI/CD design and Docker in production. Kubernetes was taught on 25 Nov (requests and limits, HPA, PDB, upgrades). Today goes deeper on two parts that the earlier lesson skipped: how a node is declared dead, and who is allowed to do what in the cluster.</p>
+<p><strong>Honest note on the lists:</strong> the class, scenario and AIOps counters in the study queue have run past the end of their lists, so they wrap around. For this week I followed the roadmap (Kubernetes), not the wrapped list. The scenarios below are the Kubernetes items of the scenario list. Treat that as a deliberate choice.</p>
+<p><strong>What changed since 2 Dec:</strong> Kubernetes v1.36 ("Haru") is the current minor release on the official blog, dated 22 Apr 2026. Two new incidents are in section 5. AWS has published the retirement dates for DevOps Guru, which affects the AIOps section.</p>
+<p><strong>What comes next:</strong> Day 2 (Fri 4 Dec) is Kubernetes networking and DNS triage. Day 3 (Sat 5 Dec) is the weekend revision and assessment for Weeks 1 to 3.</p>
+<p><strong>Progress line:</strong> 15 of 56 study days counted (27% of the 8 weeks).</p>
+
+<h4>2. Two classes of the day</h4>
+
+<h5>Class A: Kubernetes node lifecycle (how a node is declared NotReady, and how to take one out safely)</h5>
+<p><strong>Objective.</strong> By the end you can explain, with a timeline, why a node goes NotReady and why its pods leave after about five minutes. You can drain a node without breaking a PodDisruptionBudget, and you know which signal to check first.</p>
+<p><strong>Theory, fundamentals to advanced.</strong> Each node has a kubelet that reports to the API server in two ways. First, it renews a Lease object in the <code>kube-node-lease</code> namespace. The official node-status page says the kubelet creates and updates this Lease every 10 seconds. That Lease is the cheap heartbeat. Second, the kubelet updates the Node's <code>.status</code>, including the <code>Ready</code> condition. That update is much less frequent, with a default interval of 5 minutes, so the Lease is the signal you should watch. The node lifecycle controller in the control plane checks heartbeats. If the node controller has not heard from a node within <code>node-monitor-grace-period</code> (the page gives 50 seconds as the default for current releases; older docs said 40, so check your version), it sets <code>Ready</code> to <code>Unknown</code>. If the condition stays <code>Unknown</code> or <code>False</code>, the controller adds a <code>NoExecute</code> taint: <code>node.kubernetes.io/unreachable</code> or <code>node.kubernetes.io/not-ready</code>. Pods without a matching toleration are evicted. The API server adds a default toleration with <code>tolerationSeconds: 300</code> to ordinary pods, which is why most pods leave about five minutes after the taint. DaemonSet pods get the same taints with no time limit, so they stay on the node.</p>
+<p><strong>The part that surprises people.</strong> A node can be NotReady while its workloads still run. The kubelet can be alive but unable to talk to the runtime (for example, containerd is stuck on a full disk), so it stops reporting and the pods keep running until the eviction timer fires. Pods that are already evicted do not come back on that node. A stuck kubelet can also come back by itself, which makes the taint flap, so the timer matters.</p>
+<pre>
+ kubelet (on node)                         control plane
+ ------------------                        ---------------------------------
+ PUT Lease kube-node-lease/&lt;node&gt;  --every 10s-->  node lifecycle controller
+ PATCH Node.status (Ready)   --every 5 min-->     | no fresh heartbeat within
+                                                  | node-monitor-grace-period
+                                                  v
+                                       Ready=Unknown  -&gt; taint unreachable:NoExecute
+                                                  |
+                                       pods without toleration evicted after 300s
+                                       DaemonSet pods tolerate it (stay on node)
+</pre>
+<p><strong>How real companies run it.</strong> Teams watch the Lease age rather than the Ready flag, because the flag lags. Node pools are replaced, not repaired by hand: a node that is NotReady for more than a few minutes is cordoned, drained and recycled by the node group. A drain is a request to evict, and the eviction API respects PodDisruptionBudgets. That is why a bad PDB can block a whole node upgrade.</p>
+<pre>
+kubectl get nodes -o wide
+kubectl get node NODE -o jsonpath='{.status.conditions[?(@.type=="Ready")]}{"\n"}'
+kubectl get lease -n kube-node-lease NODE -o yaml | grep renewTime
+kubectl get events -A --field-selector involvedObject.kind=Node --sort-by=.lastTimestamp
+kubectl cordon NODE
+kubectl drain NODE --ignore-daemonsets --delete-emptydir-data --timeout=10m
+kubectl uncordon NODE
+</pre>
+<p><strong>LAB (try today, about 30 minutes, kind on your laptop or a lab cluster).</strong></p>
+<ol>
+<li>Create a three-node kind cluster (one control plane, two workers).</li>
+<li>Deploy a Deployment with three replicas and a PodDisruptionBudget with <code>minAvailable: 2</code>.</li>
+<li>Stop the kubelet on one worker: <code>docker exec kind-worker systemctl stop kubelet</code> (lab only; never on production).</li>
+<li>Watch <code>kubectl get nodes -w</code> and the Lease renew time. Note when the node turns NotReady, and when its pods are evicted.</li>
+<li>Restart the kubelet, then run <code>kubectl drain</code> on the other worker with the PDB in place, and check that the drain waits instead of dropping below two pods.</li>
+</ol>
+<p><strong>Success looks like:</strong> the node is NotReady within about a minute of the stop, the Lease age is the first signal, the drain pauses when it would break the PDB, and <code>kubectl get pdb</code> shows the allowed disruptions at 0 or 1 during the drain.</p>
+<p><strong>ASSIGNMENT.</strong> Write a one-page runbook called "NotReady node" with four steps: check the Lease, check the kubelet and runtime logs, decide between restart and recycle, and drain. Give the exact commands you would run and the time you would wait before recycling. Keep it under 300 words.</p>
+
+<h5>Class B: Kubernetes RBAC at production depth (least privilege for people and for workloads)</h5>
+<p><strong>Objective.</strong> By the end you can answer "who can do what, where" for any namespace in under five minutes, remove a dangerous binding without breaking a deploy, and give a CI pipeline only the rights it needs.</p>
+<p><strong>Theory, fundamentals to advanced.</strong> RBAC is three objects. A <em>Role</em> (namespace scoped) or a <em>ClusterRole</em> (cluster scoped) lists rules: API groups, resources and verbs. A <em>RoleBinding</em> or <em>ClusterRoleBinding</em> attaches a role to subjects: users, groups or ServiceAccounts. The official RBAC page states the scope rule directly: a RoleBinding grants permissions inside one namespace, while a ClusterRoleBinding grants them cluster-wide. A ClusterRole can be bound inside one namespace with a RoleBinding, which is a common and useful pattern. Aggregated ClusterRoles work through an <code>aggregationRule</code> with a label selector; the controller fills in the rules of matching ClusterRoles and overwrites any rules you write by hand. This is how the built-in <code>admin</code>, <code>edit</code> and <code>view</code> roles extend when a CRD is installed. Two traps are common. First, <code>*</code> wildcards on resources or verbs silently include new resources added by a future CRD. Second, <code>escalate</code>, <code>bind</code> and <code>impersonate</code> let a subject grant more power than it holds, so they belong on a short list.</p>
+<pre>
+ subject (user | group | ServiceAccount)
+    |
+    +--&gt; RoleBinding (ns: payments)        -&gt; Role/ClusterRole "deployer"
+    |                                          verbs: get,list,patch on deployments
+    +--&gt; ClusterRoleBinding (cluster-wide) -&gt; ClusterRole "cluster-admin"  (avoid)
+    |
+    aggregationRule (label selector) -&gt; controller fills rules of matching ClusterRoles
+</pre>
+<p><strong>How real companies run it.</strong> Humans get groups from the identity provider (OIDC or SSO), and RoleBindings are generated per namespace from a team manifest, so every grant has a Git history. CI gets a ServiceAccount per namespace and a Role that allows only the verbs the deploy needs. Audit logs show who used a binding. The common senior mistake is a long-lived cluster-admin binding made during an incident and never removed.</p>
+<pre>
+kubectl auth can-i --list -n payments --as=system:serviceaccount:payments:ci-deployer
+kubectl auth can-i delete secrets -n payments --as=dev-user
+kubectl get clusterrolebindings -o custom-columns=NAME:.metadata.name,ROLE:.roleRef.name,SUBJECTS:.subjects[*].name
+kubectl get rolebindings -A -o wide
+kubectl create rolebinding ci-deployer --role=deployer \
+  --serviceaccount=payments:ci-deployer -n payments --dry-run=client -o yaml
+</pre>
+<p><strong>LAB (try today, about 30 minutes, on the kind cluster from Class A).</strong></p>
+<ol>
+<li>Create a namespace <code>payments</code>, a ServiceAccount <code>ci-deployer</code>, and a Role that allows <code>get</code>, <code>list</code> and <code>patch</code> on Deployments only.</li>
+<li>Bind it with a RoleBinding. Run <code>kubectl auth can-i --list</code> for the ServiceAccount and confirm that it cannot read Secrets.</li>
+<li>Find any ClusterRoleBinding that names a group or ServiceAccount with <code>cluster-admin</code>. Remove it in a test cluster and confirm that your deploy still works.</li>
+</ol>
+<p><strong>Success looks like:</strong> the CI identity can patch Deployments in <code>payments</code> and nothing else, and you can name the one binding that gave too much power and the reason it existed.</p>
+<p><strong>ASSIGNMENT.</strong> Write a 10-line Role for a pipeline that deploys a Helm chart (create and patch Deployments, Services and ConfigMaps; read Pods for rollout status). Then write one paragraph: why you did not grant <code>*</code>, and what the rollout would need if it also had to create a PersistentVolumeClaim.</p>
+
+<h4>3. Scenario practice (two scenarios: one on today's tools, one senior)</h4>
+
+<h5>Scenario A (today's tools): payments pods are Evicted, and a node is NotReady for 12 minutes</h5>
+<p><strong>Symptoms.</strong> At 14:07 IST the alert "KubeNodeNotReady" fires for <code>ip-10-42-7-31</code>. The payments Deployment has 3 replicas; by 14:13 one pod is Evicted and a replacement is Pending. The CI pipeline for the payments service also waits on a rollout.</p>
+<p><strong>Dashboard snapshot.</strong></p>
+<pre>
+node_ready{node="ip-10-42-7-31"}                  0   since 14:07  (was 1)
+kubelet_pleg_relist_duration_seconds p99          > 180s since 14:03
+node disk /var/lib/containerd usage               99.6%   (separate 200 GB volume)
+payments-api ready replicas                       2/3 -&gt; 2/3 (1 Evicted, 1 Pending)
+</pre>
+<p><strong>Kubelet log snippet (journald on the node).</strong></p>
+<pre>
+14:03:11 kubelet[1421]: E1203 ... PLEG is not healthy: pleg was last seen active 3m12s ago; threshold is 3m0s
+14:03:19 containerd[1188]: ... failed to write snapshot: no space left on device
+14:07:50 kubelet[1421]: ... Failed to update node status: context deadline exceeded
+</pre>
+<p><strong>Constraints.</strong> Payments must never drop below 2 ready replicas. The node group recycles nodes automatically, but only after a node has been NotReady for 15 minutes. Rebooting the node needs approval from the on-call lead. The incident channel is open and the customer success team wants an update every 15 minutes.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Which signal tells you the node is unhealthy first: the Ready condition, the Lease, or the PLEG metric? Why does the order matter for alerting?</li>
+<li>Why did the pod stay Pending after the eviction, and what would have kept the service at 2 ready replicas during the next eviction?</li>
+<li>What single change prevents this class of failure from recurring on a node that has a separate container disk?</li>
+</ol>
+<details><summary>Show solution</summary>
+<p><strong>Investigation, in order.</strong></p>
+<pre>
+kubectl get node ip-10-42-7-31 -o wide
+kubectl get lease -n kube-node-lease ip-10-42-7-31 -o yaml | grep renewTime    # Lease age is the first signal
+kubectl describe node ip-10-42-7-31 | sed -n '/Conditions/,/Addresses/p'      # DiskPressure, MemoryPressure, Ready
+kubectl get events -A --field-selector involvedObject.name=ip-10-42-7-31 --sort-by=.lastTimestamp
+kubectl get pdb -n payments                                                   # is the PDB blocking eviction or drain?
+# on the node, via SSM or SSH (read-only):
+journalctl -u kubelet --since "-30min" | grep -i pleg
+journalctl -u containerd --since "-30min" | grep -i "no space"
+df -h /var/lib/containerd
+</pre>
+<p><strong>Reasoning.</strong> The Lease stopped being renewed at about 14:07, which matches the grace period. The kubelet log shows PLEG unhealthy because the container runtime could not finish its relist. The runtime could not write snapshots because its volume was full. The node controller then did what it is designed to do: Ready became Unknown, the not-ready taint was applied, and the pods without a longer toleration were evicted after 300 seconds. The Pending replacement was caused by the other two nodes being at their CPU requests, not by the PDB. The PDB (minAvailable 2) held the service at two ready replicas.</p>
+<p><strong>Fix (14:20 to 14:40 IST).</strong> The on-call lead approved a controlled recycle. The node was cordoned, drained with <code>--ignore-daemonsets --delete-emptydir-data</code> (the drain respected the PDB), and terminated by the node group. Images were pruned on the replacement node. The Pending pod was scheduled on the new node.</p>
+<p><strong>Long-term prevention.</strong> Put <code>/var/lib/containerd</code> on a volume with an alert at 80 percent. Add a node-level alert on Lease age over 60 seconds, not only on the Ready flag. Set a kubelet image garbage-collection threshold (<code>imageGCHighThresholdPercent</code>) below the alert. Review PDB minAvailable against the replica count on every deployment that uses a PDB.</p>
+
+<h5>Document: Incident report (RCA) for the sample above</h5>
+<pre>
+INCIDENT REPORT: Node ip-10-42-7-31 NotReady, payments pod eviction
+Severity: SEV-3 (no data loss; degraded capacity for one service)
+Status: Closed; action items open (owners below)
+Date: Thu 3 Dec 2026, 14:07 to 14:40 IST
+
+1. Summary
+At 14:07 IST node ip-10-42-7-31 stopped renewing its heartbeat Lease. The node was
+NotReady for about 15 minutes. One payments-api pod was evicted. Service stayed at
+2 of 3 ready replicas (PDB minAvailable 2). No customer-visible errors.
+
+2. Impact
+- payments-api at reduced capacity (2 of 3) for about 20 minutes.
+- Payments CI pipeline delayed by about 20 minutes.
+- No data loss. No failed transactions above the normal baseline.
+
+3. Timeline (IST)
+14:03  Kubelet PLEG unhealthy warning begins on the node.
+14:03  containerd reports "no space left on device" writing snapshots.
+14:07  Lease renewal stops. Ready condition goes Unknown. Alert KubeNodeNotReady fires.
+14:07  node.kubernetes.io/not-ready taint applied (NoExecute).
+14:13  One payments-api pod Evicted; replacement Pending on other nodes (CPU requests).
+14:20  On-call lead approves controlled recycle.
+14:24  Node cordoned, drained (PDB respected), terminated by node group.
+14:31  Replacement node Ready; pending pod scheduled.
+14:40  Incident closed after 15 minutes of stable metrics.
+
+4. Root cause
+The container image store shared a root volume that filled up after a large image
+batch. containerd could not write snapshots, the kubelet's PLEG relist exceeded its
+threshold, and the kubelet stopped reporting status. The control plane then tainted
+the node, which is the expected behaviour.
+
+Contributing factors
+- /var/lib/containerd had no separate volume and no disk alert below 95 percent.
+- The only node alert was on the Ready flag, which lags the Lease by minutes.
+- Image garbage collection thresholds were left at defaults.
+
+5. Resolution
+Node recycled. Images pruned. Disk alert added on the replacement nodes.
+
+6. Action items
+| # | Action                                                          | Owner (role)              | Due         |
+|---|-----------------------------------------------------------------|---------------------------|-------------|
+| 1 | Move containerd storage to a dedicated volume in the node AMI   | Platform SRE lead         | 18 Dec 2026 |
+| 2 | Alert on Lease age &gt; 60s and on disk &gt; 80% for container storage | Observability owner | 11 Dec 2026 |
+| 3 | Set imageGCHighThresholdPercent and test it on staging nodes    | Platform engineer         | 11 Dec 2026 |
+| 4 | Audit PDB minAvailable against replicas for all payments workloads | Payments tech lead     | 12 Dec 2026 |
+| 5 | Add the NotReady runbook (Class A assignment) to the on-call wiki | On-call lead             | 7 Dec 2026  |
+</pre>
+</details>
+
+<h5>Scenario B (senior level): a node upgrade stalls at 60 percent, and an old emergency grant is found in the audit log</h5>
+<p><strong>Symptoms.</strong> The platform team is rolling a kubelet patch across the node pool after the NotReady wave of last week. The rollout reached 6 of 10 nodes and has been stuck for 40 minutes. Each stalled drain logs the same message: <code>Cannot evict pod as it would violate the pod's disruption budget</code>. A security review on the same morning found a ClusterRoleBinding named <code>incident-oncall-temp</code> that binds the group <code>oncall-all</code> (about 34 engineers) to cluster-admin. It was created during a SEV-2 on 7 Oct 2026 and never removed.</p>
+<p><strong>Dashboard and log snippets.</strong></p>
+<pre>
+kubectl get pdb -A | grep ' 0 '
+ledger-sync-pdb   ledger     minAvailable: 1   allowed disruptions: 0   (1 replica deployment)
+kubectl get clusterrolebinding incident-oncall-temp -o yaml | grep -A3 roleRef
+  roleRef: { kind: ClusterRole, name: cluster-admin }
+  subjects: [{ kind: Group, name: oncall-all }]
+Audit (last 30 days): 412 requests by oncall-all, 0 of them from the incident
+</pre>
+<p><strong>Constraints.</strong> The kubelet patch closes a CVE with a public exploit, so the upgrade must finish within 24 hours. <code>ledger-sync</code> is a single-replica singleton that must not run twice. The security team wants the emergency grant removed today, with evidence that nothing depends on it.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Why is the PDB blocking the drain, and what is the correct fix for a singleton: change the PDB, or change the workload?</li>
+<li>How do you find out whether anything still depends on the cluster-admin group before you remove it?</li>
+<li>What process change stops temporary grants from becoming permanent?</li>
+</ol>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre>
+kubectl get pdb -A -o wide                                  # which PDBs have 0 allowed disruptions
+kubectl get deploy ledger-sync -n ledger -o jsonpath='{.spec.replicas}{"\n"}'
+kubectl get rs -n ledger                                    # is an old ReplicaSet still holding a pod?
+kubectl auth can-i --list --as-group=oncall-all             # what the group can do, cluster-wide
+# audit: find which identities used the group's cluster-admin rights, last 30 days
+# (use your audit backend's query; for example, filter by user.groups containing oncall-all)
+</pre>
+<p><strong>Reasoning.</strong> <code>ledger-sync</code> has one replica and <code>minAvailable: 1</code>, so the drain can never evict it without violating the budget. Nothing is wrong with the drain; the PDB states an impossible requirement for a singleton. The correct fix is to decide what a singleton upgrade should look like: a short planned window, with the singleton stopped and restarted on the new node, and an explicit exception. Editing the PDB to 0 for one workload, in Git, with a named owner and an expiry date, is acceptable. Changing the workload to two replicas with leader election is the long-term answer, but it is not a same-day change.</p>
+<p><strong>The RBAC finding.</strong> The audit shows 412 requests by the group, but none from the incident. That points to ordinary use of cluster-admin, which means the group can do far more than it needs. Before removal, list the actual verbs used in the audit log, build a narrower ClusterRole from them, bind it in a canary namespace, and only then delete the cluster-admin binding. If a team breaks, you see it in the audit log, and the rollback is one binding.</p>
+<p><strong>Fix.</strong> Patch the PDB for <code>ledger-sync</code> with a time-boxed exception recorded in Git. Drain the remaining nodes. Create a narrow ClusterRole, bind it to <code>oncall-all</code>, and delete <code>incident-oncall-temp</code> after the audit check. Then run the upgrade through the remaining nodes and restore the PDB to <code>minAvailable: 1</code> once the singleton is back on a new node.</p>
+<p><strong>Long-term prevention.</strong> Every emergency binding must carry an <code>expires-on</code> label, and a nightly job should report any binding past its expiry. Policy (Kyverno or Gatekeeper) can block cluster-admin bindings to groups outside an approved list. Review PDBs for singletons when a workload is onboarded, and require an upgrade-window annotation for singletons.</p>
+
+<h5>Document: Change record (sample) for the emergency RBAC removal and PDB exception</h5>
+<pre>
+CHANGE RECORD: Remove emergency cluster-admin binding; time-boxed PDB exception for ledger-sync
+Change ID: CHG-2026-1203-04       Requested by: Platform SRE lead      Approved by: Security lead
+Window: Thu 3 Dec 2026, 16:00 to 17:00 IST      Rollback time: 10 minutes
+
+1. Summary
+Remove ClusterRoleBinding incident-oncall-temp (cluster-admin to group oncall-all, created
+7 Oct 2026). Replace it with ClusterRole oncall-readonly-plus (narrow, based on 30 days of
+audit verbs). Add a PDB exception for ledger-sync, expiry 4 Dec 2026 17:00 IST.
+
+2. Reason
+Security review found an emergency grant that was never removed. The kubelet patch
+rollout is blocked by a singleton PDB and needs the exception to finish within 24 hours.
+
+3. Pre-checks (done)
+- Audit query: verbs and resources used by oncall-all, last 30 days, attached.
+- kubectl auth can-i --list --as-group=oncall-all run against staging: matches the new role.
+- Canary: oncall-readonly-plus bound in namespace sandbox-canary for 24 hours, no failures.
+
+4. Steps
+a. Apply ClusterRole oncall-readonly-plus and ClusterRoleBinding oncall-readonly-plus (Git PR merged).
+b. Confirm the group can perform its audited verbs (smoke script attached).
+c. Delete incident-oncall-temp.
+d. Patch PDB ledger-sync (minAvailable 0, label expires-on=2026-12-04T11:30Z).
+e. Resume drain of remaining nodes; restore PDB to minAvailable 1 after the singleton is rescheduled.
+
+5. Rollback
+Re-apply the deleted ClusterRoleBinding from Git history (commit referenced in the PR).
+Restore PDB from the previous Git revision.
+
+6. Verification
+Smoke script passes; upgrade drains complete; no 403 spike in the audit log for 60 minutes.
+
+7. Owners and follow-ups
+| Action                                             | Owner (role)      | Due         |
+|----------------------------------------------------|-------------------|-------------|
+| Nightly report of bindings past expires-on         | Platform SRE      | 10 Dec 2026 |
+| Kyverno policy: block cluster-admin to non-approved groups | Security eng. | 18 Dec 2026 |
+| Make ledger-sync two replicas with leader election | Ledger team lead | Q1 2027     |
+</pre>
+</details>
+<h4>4. Interview practice (monitoring and observability)</h4>
+
+<p><strong>Question 1: "At 02:10 the pager fires for checkout pods, not for the node. A node went NotReady 90 seconds earlier. What do you do in the first ten minutes, and what would you change in alerting afterwards?"</strong></p>
+<details><summary>Show answer</summary>
+<p><strong>Step by step.</strong></p>
+<ol>
+<li>Acknowledge, open the incident channel, and state the impact in one line: checkout capacity is down by one node's share.</li>
+<li>Check the node first, not the pods: <code>kubectl get node</code> and the Lease renew time. Then check whether the pods are being evicted or are simply not ready.</li>
+<li>Check the PDB and the replica count so you know whether checkout can still serve traffic at the current load.</li>
+<li>Decide: if the node is unhealthy and the service has headroom, cordon and drain it and let the node group replace it. If the service is short on capacity, scale the Deployment on the healthy nodes first, then drain.</li>
+<li>After the incident, change alerting: page on Lease age and on the service's ready replicas below the PDB floor, and send node-level Ready changes to a ticket queue, not the pager.</li>
+</ol>
+<p><strong>What the interviewer is checking.</strong> That you start from the failing layer rather than the loudest symptom, that you protect the service's capacity before you fix the node, and that you can name the alert that would have fired first.</p>
+</details>
+
+<p><strong>Question 2: "Your availability SLO dashboard shows 99.95 percent for the month, but support says checkout is slow for many users. How do you reconcile the two?"</strong></p>
+<details><summary>Show answer</summary>
+<p><strong>How teams approach it.</strong></p>
+<ol>
+<li>Check what the SLI measures. An availability SLI based on HTTP 2xx or 5xx from the load balancer says nothing about slowness. Ask the team for the definition in writing.</li>
+<li>Add a latency SLI: the share of requests under a threshold (for example, 800 ms), measured at the edge, not inside the pod. A histogram metric lets you compute this with <code>histogram_quantile</code> or a bucket ratio.</li>
+<li>Split by the dimensions that matter: region, device, payment method, and the customer tier. A global average hides a slow region.</li>
+<li>Check the synthetic probe location against real user data. A probe in one data centre can be fast while users in another region see DNS or TLS delays.</li>
+<li>Decide the SLO owner. If the latency SLO is in breach, that burns an error budget, and the team's priority changes. Write this into the runbook.</li>
+</ol>
+<p><strong>What the interviewer is checking.</strong> That you know an SLO is only as good as its SLI, that you can separate availability from latency, and that you know how to make a dashboard tell the truth about slow users.</p>
+</details>
+
+<p><strong>Question 3: "Prometheus memory doubled last week after a team shipped a release. Nothing else changed. What happened, and how do you fix it without losing the metric?"</strong></p>
+<details><summary>Show answer</summary>
+<p><strong>Step by step.</strong></p>
+<ol>
+<li>Find the cardinality growth: <code>topk(10, count by (__name__) ({__name__=~".+"}))</code> from the Prometheus UI, or the TSDB status page. Then find the metric with the most series.</li>
+<li>Check the labels on that metric. A label holding a user ID, request ID or raw URL path creates one series per value. That is the usual cause of a sudden doubling after a release.</li>
+<li>Fix the source first. Drop the label in the instrumentation, or normalise the path into a route template. Ship the fix through the normal release process.</li>
+<li>Protect the platform in the meantime: use <code>metric_relabel_configs</code> with <code>labeldrop</code> or <code>drop</code> rules on the scrape job, and set a sample limit on the scrape so one target cannot exhaust memory.</li>
+<li>Keep the business metric. If the team needs per-user data, that belongs in traces or logs, not in Prometheus.</li>
+</ol>
+<p><strong>What the interviewer is checking.</strong> That you know cardinality is the real cost of metrics, that you can find the offender with the tools in the system, and that you fix the instrumentation rather than just adding memory.</p>
+</details>
+
+<h4>5. Industry pulse (two incidents, what companies expect now)</h4>
+
+<p><strong>Incident 1: IONOS Cloud, Managed Kubernetes control planes intermittently unavailable (Frankfurt and other locations), 4 to 10 Aug 2026.</strong></p>
+<ul>
+<li><strong>What happened.</strong> The provider's status page recorded an incident titled "Managed Kubernetes - Intermittent Control Plane Unavailability", running from 4 Aug 2026 to 10 Aug 2026 and covering eleven locations, including DE/FRA. Status updates mention memory limit adjustments, etcd compaction and control-plane migrations. The API was unavailable intermittently; the updates do not describe the effect on running workloads, so do not assume either way.</li>
+<li><strong>Root cause.</strong> Not formally published. The updates describe remediation steps, not a root-cause analysis. Mark that as unverified.</li>
+<li><strong>Impact.</strong> Any action that needs the Kubernetes API (kubectl, CI deploys, controllers) fails while the control plane is unreachable. The status page does not publish a customer count.</li>
+<li><strong>Prevention (provider's stated follow-ups).</strong> Further load balancing on the control-plane clusters and migration of control planes to improved infrastructure.</li>
+<li><strong>Lesson for you.</strong> The control plane is a dependency with its own SLA. Write a runbook for "API unreachable": keep workloads running, stop CI that needs the API, avoid blind retries, and check whether you have a second cluster for critical paths.</li>
+<li><strong>Sources.</strong> <a href="https://status.ionos.cloud/incidents/yg6q4lptwr4l">IONOS status: Managed Kubernetes intermittent control plane unavailability</a>. Evidence label: <span class="tag ok">Confirmed</span> for the dates and updates on the status page; <span class="tag bad">Unverified</span> for the root cause, because no formal post-mortem was found.</li>
+</ul>
+
+<p><strong>Incident 2: Google Kubernetes Engine, i/o timeouts from pods to the kube-apiserver across several europe-west clusters.</strong></p>
+<ul>
+<li><strong>Event date versus publication date.</strong> The event ran from about February 2026 to early March 2026 (a network change was rolled back in February, and clusters recovered by early March). Google published the write-up on 30 Oct 2026.</li>
+<li><strong>What happened.</strong> Pods got "i/o timeout" errors when connecting to the kube-apiserver virtual IP over Private Service Connect. External clients, including developer laptops and GitHub Actions runners, hit the same timeouts. The post says about 800 developers were blocked and production releases were frozen.</li>
+<li><strong>Root cause.</strong> Three layers each contributed. Private Service Connect reordered a client FIN relative to later ACKs. Envoy's half-close kept a socket out of the orphaned state, so <code>tcp_fin_timeout</code> never started and the socket stayed in FIN_WAIT_2. A Linux kernel bug in the 6.1 and 6.6 COS kernels caused <code>tcp_ack()</code> to return 0 for an old but acceptable ACK, so a valid FIN was discarded. A February 2026 network change had also begun dropping RFC 5961 challenge ACKs, which broke port reuse after NAT.</li>
+<li><strong>Mitigation.</strong> The February network change was rolled back. A replacement fix was made with a PacketDrill regression test. The kernel fix (upstream commit 795a7dfbc3d9, "net: tcp: accept old ack during closing") was backported to 6.6.y and 6.1.y and ships in GKE 1.33.5 and later.</li>
+<li><strong>Lesson for you.</strong> No single layer looked wrong on its own. Only packet captures across the path showed the problem. Keep the ability to roll back network changes quickly, and run regression tests for the protocol behaviour you depend on, not only for the application.</li>
+<li><strong>Sources.</strong> <a href="https://cloud.google.com/blog/products/networking/the-three-layer-gke-network-mystery">Google Cloud blog: The three-layer GKE network mystery (published 30 Oct 2026)</a>. Evidence label: <span class="tag ok">Confirmed</span> for the published account, which is Google's own. The customer impact figure comes from that same post and is <span class="tag warn">Reported</span> by the vendor.</li>
+</ul>
+
+<p><strong>What companies expect from DevOps engineers now.</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> You can explain a production incident as a timeline with evidence (metrics, logs, captures), not as a feeling. Post-mortems from the two incidents above are the model answer.</li>
+<li><span class="tag info">Direction</span> You design guardrails as code: policy, RBAC, PDBs and rollback paths are reviewed like application code, with an owner and an expiry.</li>
+<li><span class="tag info">Direction</span> You treat cost and reliability as one conversation. FinOps and SRE dashboards are merging, and a senior engineer can show both on one page.</li>
+</ul>
+
+<h4>6. AIOps: predictive infrastructure monitoring (C_AIOPS topic 4, wrapped)</h4>
+<p><strong>How AI helps here.</strong> Predictive monitoring asks "when will this run out?" before it does. Start with simple forecasting, because it is more reliable than a model you cannot explain. PromQL's <code>predict_linear()</code> fits a line to recent samples and projects it forward. An AI assistant can help you choose the window, write the alert, and explain the false-positive risk. It should not be the only thing that decides when to page someone.</p>
+<pre>
+# alert if the container disk will be full within 4 hours, based on the last 6 hours of data
+predict_linear(node_filesystem_avail_bytes{mountpoint="/var/lib/containerd"}[6h], 4*3600) &lt; 0
+</pre>
+<p><strong>One concrete prompt.</strong> "Here are six hours of node_filesystem_avail_bytes samples and the alert expression above. Explain when predict_linear would give a false alarm (for example, after a scheduled cleanup job), propose a for: duration and a second condition that suppresses the alert during the cleanup window, and write the alert rule in YAML. Do not invent metrics that are not in the sample."</p>
+<p><strong>A vendor-platform warning (Confirmed).</strong> AWS has announced the retirement of Amazon DevOps Guru. It stopped accepting new customers on 29 Oct 2026, with support ending on 30 Sep 2027. The AWS transition guide maps its features to Amazon CloudWatch anomaly detection, CloudWatch Logs anomaly detection and Amazon DevOps Agent. The lesson is to keep your AIOps logic in your own alert rules and runbooks, so a vendor change is a configuration change and not a rewrite. Source: <a href="https://docs.aws.amazon.com/devops-guru/latest/userguide/devops-guru-transition.html">AWS DevOps Guru transition guide</a>.</p>
+<p><strong>Risks and guardrails.</strong></p>
+<ul>
+<li>False positives: a forecast from a short window fires during batch jobs. Use a long window and suppress known windows.</li>
+<li>Automated action on a prediction: a bad forecast can scale or drain the wrong thing. Predictions page humans or open tickets; they do not act alone.</li>
+<li>Data leakage: sending logs to an external model can expose secrets or customer data. Redact before you send, and check your data-handling terms.</li>
+<li>Audit: record who accepted each AI suggestion and what it changed.</li>
+</ul>
+
+<h4>7. Lab checklist (tick in your own notes)</h4>
+<ul style="list-style:none;padding-left:0">
+<li>[ ] Class A lab: kind cluster with three nodes; stop kubelet on one worker; watch Lease renew and NotReady timing</li>
+<li>[ ] Class A lab: drain a worker with a PDB (minAvailable 2); confirm the drain waits instead of dropping below two pods</li>
+<li>[ ] Class A assignment: write the "NotReady node" runbook (under 300 words, exact commands, recycle wait time)</li>
+<li>[ ] Class B lab: create namespace payments, ServiceAccount ci-deployer and a Role (get, list, patch on Deployments only)</li>
+<li>[ ] Class B lab: run kubectl auth can-i --list for the ServiceAccount; confirm it cannot read Secrets</li>
+<li>[ ] Class B lab: find one ClusterRoleBinding that gives too much power; remove it in a test cluster and check the deploy still works</li>
+<li>[ ] Class B assignment: Helm deployer Role (10 lines) and the one-paragraph reason for not using *</li>
+<li>[ ] Scenario A: work through the investigation commands before opening the solution; write your own one-page RCA</li>
+<li>[ ] Scenario B: list every PDB with zero allowed disruptions in a test cluster and propose the time-boxed exception</li>
+<li>[ ] Interview: answer the three questions aloud in under three minutes each, then compare with the model answers</li>
+<li>[ ] Industry: read the Google Cloud post-mortem and write one sentence on which layer you would have caught first</li>
+<li>[ ] AIOps: run the predict_linear expression on a lab metric and write the suppression rule for a known batch window</li>
+<li>[ ] Recap: complete the three recap questions from section 9 without looking at the answers</li>
+</ul>
+
+<h4>8. Career lesson: what companies expect from a DevOps engineer with 2 to 3 years</h4>
+<p>Your track's next item on writing documents is excluded from this course, so today's lesson is the next career topic: what changes in the expectations around you at two to three years.</p>
+<p>At this stage, most companies still judge you by whether you can operate what you build. They expect you to own a service end to end: deploy it, watch it, roll it back, and be on call for it without a senior holding your hand. That is the baseline, and you have most of it.</p>
+<p>The step that separates a good engineer from a senior is what you do when the system is not yours alone. A senior engineer is expected to make the platform safer for the next ten people, not only to get their own work done. In practice that means three things. First, you turn a repeated fix into a guardrail: a policy, a default in a module, a PDB rule, a check in the pipeline. Second, you explain incidents as evidence, with a timeline and a decision, so the next team can learn from them. Third, you say no to a risky change with a reason and a safer option, and you do it early.</p>
+<p>Expect the questions to shift from "how do you do this?" to "why this design, and what breaks first?" You will be asked to compare two options, name the cost, and say what you would measure after the change. Technical depth still matters, but the value you add is judgment under uncertainty.</p>
+<p>Watch the gap between the tool and the outcome. Knowing how to write a Helm chart is a skill. Knowing that a service can tolerate losing one replica, and that its PDB should say so, is the outcome a company pays for.</p>
+<p><strong>Say it like this (to your manager or CTO):</strong> "I want to move from running our deploys to owning the guardrails that make them safe. I will turn our last two rollbacks into pipeline checks and a PDB standard, and I will report the change in our error budget."</p>
+<p><strong>One small skill-gap action for today:</strong> pick one recurring incident from your team's last quarter and write its three-line guardrail: the signal, the threshold, and the automated action. Put it in the team's review queue this week.</p>
+
+<h4>9. Daily recap of all your tools (cloud and tool basics)</h4>
+<h5>(a) Quick-recap table</h5>
+<table>
+<thead><tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc</th></tr></thead>
+<tbody>
+<tr><td><span class="logo lg-gnubash" role="img" aria-label="linux icon"></span>Linux and shell</td><td>Each process's open-file and other limits are visible under /proc/PID/limits.</td><td><code>cat /proc/$(pidof reportd)/limits | grep -i "open files"</code></td><td><a href="https://man7.org/linux/man-pages/man5/proc.5.html">proc(5) man page</a></td></tr>
+<tr><td>Git/GitHub</td><td>git bisect finds the commit that broke a test in about log2(n) steps.</td><td><code>git bisect start HEAD v1.4.0 &amp;&amp; git bisect run ./test.sh</code></td><td><a href="https://git-scm.com/docs/git-bisect">git-bisect</a></td></tr>
+<tr><td><span class="logo lg-jenkins" role="img" aria-label="jenkins logo"></span>Jenkins</td><td>A declarative pipeline timeout stops a hung stage instead of blocking an agent all night.</td><td><code>options { timeout(time: 20, unit: 'MINUTES') }</code></td><td><a href="https://www.jenkins.io/doc/book/pipeline/syntax/">Jenkins pipeline syntax</a></td></tr>
+<tr><td><span class="logo lg-gitlab" role="img" aria-label="gitlab logo"></span>CI/CD (GitHub Actions/GitLab CI)</td><td>Short-lived cloud credentials via OIDC replace stored keys; restrict who can request them.</td><td><code>permissions: { id-token: write, contents: read }</code></td><td><a href="https://docs.github.com/en/enterprise-server@3.8/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect">Security hardening with OpenID Connect</a></td></tr>
+<tr><td><span class="logo lg-docker" role="img" aria-label="docker logo"></span>Docker</td><td>BuildKit secret mounts keep a token out of image layers and the build cache.</td><td><code>RUN --mount=type=secret,id=npmrc cp /run/secrets/npmrc ~/.npmrc</code></td><td><a href="https://docs.docker.com/build/metadata/attestations/">Docker build attestations</a> (secrets and SBOM)</td></tr>
+<tr><td><span class="logo og-k8s-off ol-lg" role="img" aria-label="kubernetes logo"></span>Kubernetes</td><td>A silent node is marked Unknown after the grace period; its kubelet Lease is the first signal.</td><td><code>kubectl get lease -n kube-node-lease NODE -o yaml</code></td><td><a href="https://kubernetes.io/docs/reference/node/node-status/">Node status</a></td></tr>
+<tr><td><span class="logo lg-terraform" role="img" aria-label="terraform logo"></span>Terraform</td><td>A removed block drops a resource from state without destroying the real object.</td><td><code>removed { from = aws_s3_bucket.legacy  lifecycle { destroy = false } }</code></td><td><a href="https://developer.hashicorp.com/terraform/language/block/removed">Terraform removed block</a></td></tr>
+<tr><td><span class="ol og-aws" role="img" aria-label="aws icon"></span>AWS</td><td>IAM Access Analyzer reports resources shared outside your zone of trust.</td><td><code>aws accessanalyzer list-analyzers</code></td><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html">IAM Access Analyzer</a></td></tr>
+<tr><td><span class="ol og-azure" role="img" aria-label="azure icon"></span>Azure</td><td>Role assignments are inherited down the scope tree, so check the parent scope before you add a new one.</td><td><code>az role assignment list --all --assignee USER_OR_SP -o table</code></td><td><a href="https://learn.microsoft.com/azure/role-based-access-control/overview">Azure RBAC overview</a></td></tr>
+<tr><td>GCP</td><td>Workload Identity Federation lets pipelines authenticate without downloaded service account keys.</td><td><code>gcloud iam workload-identity-pools list --location=global</code></td><td><a href="https://cloud.google.com/iam/docs/workload-identity-federation">Workload Identity Federation</a></td></tr>
+<tr><td>Ansible</td><td>ansible-lint catches common playbook mistakes before a run touches a host.</td><td><code>ansible-lint site.yml</code></td><td><a href="https://docs.ansible.com/ansible/latest/">Ansible documentation</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>absent() turns a target that stops reporting into an alert you can see.</td><td><code>absent(up{job="payments-api"})</code></td><td><a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#absent">PromQL absent()</a></td></tr>
+<tr><td>ELK/OpenSearch</td><td>A red cluster health status means at least one primary shard is unassigned.</td><td><code>curl -s "localhost:9200/_cluster/health?pretty"</code></td><td><a href="https://opensearch.org/docs/latest/">OpenSearch docs</a></td></tr>
+<tr><td><span class="logo lg-python" role="img" aria-label="python logo"></span>Python for DevOps</td><td>Give every HTTP call a connect and read timeout; the library default may be none.</td><td><code>requests.get(url, timeout=(3, 10))</code></td><td><a href="https://requests.readthedocs.io/en/latest/user/quickstart/#timeouts">requests timeouts</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Self-heal reverts manual cluster edits back to what Git says.</td><td><code>argocd app set payments --self-heal</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/">Argo CD auto-sync</a></td></tr>
+<tr><td>DevSecOps</td><td>An SBOM is only useful if it is stored with the image and scanned again when advisories change.</td><td><code>syft payments:1.8.2 -o spdx-json &gt; sbom.spdx.json</code></td><td><a href="https://owasp.org/www-project-devsecops-guideline/">OWASP DevSecOps Guideline</a></td></tr>
+<tr><td>SRE (SLI/SLO)</td><td>A 99.9 percent 30-day SLO allows about 43.2 minutes of error budget.</td><td><code>echo "43200 * 0.001" | bc</code></td><td><a href="https://sre.google/workbook/implementing-slos/">Implementing SLOs</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>Untagged spend has no owner, so start with tags before you optimise anything.</td><td><code>aws resourcegroupstaggingapi get-resources --tag-filters Key=team</code></td><td><a href="https://www.finops.org/">FinOps Foundation</a></td></tr>
+<tr><td>AI in DevOps</td><td>AI output is a proposal: a human approves, and the pipeline re-checks the change.</td><td>Pipeline gate: <code>environment: production</code> with required reviewers</td><td><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF</a></td></tr>
+</tbody>
+</table>
+
+<h5>(b) Deeper blocks (rotation: CI/CD, Docker, Kubernetes)</h5>
+
+<h5><span class="logo lg-gitlab" role="img" aria-label="gitlab logo"></span>CI/CD: OIDC subject claims as the deploy gate</h5>
+<p><strong>What it is.</strong> OpenID Connect lets a pipeline job exchange a signed token from the CI system for a short-lived cloud credential.</p>
+<p><strong>Why it matters.</strong> A stored cloud key can be copied and used anywhere. A token is valid for minutes and only for the claims your trust policy accepts, such as the repository, branch and environment.</p>
+<p><strong>How it works.</strong> The cloud trust policy checks the token's subject claim. Restrict it to the branch and environment that may deploy, so a feature branch cannot assume the production role.</p>
+<pre>
+ job (env: production) --OIDC token: sub=repo:org/payments:environment:production--&gt; cloud STS
+                                   trust policy matches sub exactly  -&gt; 15-minute credential
+</pre>
+<p><strong>One AI prompt example.</strong> "Here is our trust policy and the subject claims our pipeline emits. Find any condition that uses a wildcard on the branch or environment, and rewrite it to match only the production environment."</p>
+
+<h5><span class="logo lg-docker" role="img" aria-label="docker logo"></span>Docker: secret mounts instead of build arguments</h5>
+<p><strong>What it is.</strong> A BuildKit secret mount makes a file available to one RUN instruction, and it is not written to the image.</p>
+<p><strong>Why it matters.</strong> A build argument or a COPY of a credentials file stays in the image history or the build cache. Anyone who pulls the image can read it.</p>
+<p><strong>How it works.</strong> The secret is passed on the command line or from CI, mounted at /run/secrets/ for one step, and discarded when the step ends.</p>
+<pre>
+ docker buildx build --secret id=npmrc,src=$HOME/.npmrc -t payments:1.8.2 .
+ RUN --mount=type=secret,id=npmrc cp /run/secrets/npmrc ~/.npmrc &amp;&amp; npm ci
+</pre>
+<p><strong>One AI prompt example.</strong> "Here is my Dockerfile. List every instruction that could write a secret into an image layer, then rewrite it with a BuildKit secret mount and explain what the build cache still holds."</p>
+
+<h5><span class="og-k8s-off ol-lg" role="img" aria-label="kubernetes logo"></span>Kubernetes: ResourceQuota and LimitRange</h5>
+<p><strong>What it is.</strong> A ResourceQuota caps total resources in a namespace. A LimitRange sets default requests and limits for containers that do not declare their own.</p>
+<p><strong>Why it matters.</strong> Without them, one team's deployment with no requests can take the whole node pool's capacity and push other teams' pods into Pending.</p>
+<p><strong>How it works.</strong> The API server rejects a pod that would exceed the quota. The LimitRange admission fills in defaults first, so a pod without limits still counts against the quota.</p>
+<pre>
+ namespace payments:  ResourceQuota  requests.cpu=8  limits.memory=16Gi
+                      LimitRange     default request cpu=100m, memory=128Mi
+ pod without resources -&gt; gets defaults -&gt; counted against quota -&gt; rejected if over
+</pre>
+<p><strong>One AI prompt example.</strong> "Here are my namespace's ResourceQuota and the last week's pod requests. Propose quota values with 20 percent headroom, and say which namespace would be rejected first at the proposed values."</p>
+
+<h5>(c) Recap questions (answers in the details)</h5>
+<ol>
+<li><strong>Which signal tells you a node has stopped reporting first, and why?</strong>
+<details><summary>Show answer</summary>The kubelet's Lease in the kube-node-lease namespace, renewed about every 10 seconds. The Node's Ready condition is updated far less often (default about 5 minutes), so it lags. Check the Lease age first.</details></li>
+<li><strong>Why is a stored cloud key riskier than an OIDC token in a pipeline?</strong>
+<details><summary>Show answer</summary>A stored key is long-lived and can be copied from the CI system or a log and used anywhere. An OIDC token gives a credential valid for minutes, only for the claims the trust policy accepts (for example, one branch and one environment).</details></li>
+<li><strong>A team asks for cluster-admin to "fix the deploy". What do you check first?</strong>
+<details><summary>Show answer</summary>Run kubectl auth can-i for the exact failing action, and read the audit log for the verbs actually used. Then grant the narrowest Role that covers them, in the namespace, with an expiry on the binding. Cluster-admin is the last option, not the first.</details></li>
+</ol>
+
+<h4>10. AI Pro: AIOps for log and metric anomaly detection, and incident copilots (AIPRO topic 14)</h4>
+<p><strong>Concept.</strong> Anomaly detection learns a baseline from history and flags deviations. A log anomaly detector clusters or embeds log lines and flags new patterns. A metric detector models seasonality and trend and flags values outside the expected band. An incident copilot is a language model with read access to logs, metrics, traces and the runbook. It proposes hypotheses and a next step. It should never be the system that acts.</p>
+<p><strong>Architecture.</strong> A common pattern is three layers. The detection layer runs continuously on telemetry and emits candidate anomalies with a score. The correlation layer groups anomalies by time, service and topology, so one outage makes one incident. The copilot layer takes a grouped incident, pulls bounded context through read-only tools, and writes a summary with cited evidence. Each layer has its own log, so you can see why a decision was made.</p>
+<pre>
+ telemetry --&gt; detector (score, baseline) --&gt; correlator (time, service, deps)
+                                                  |
+                       copilot (read-only tools: metrics, logs, runbook)
+                                                  |
+                       proposal + evidence --&gt; human approves --&gt; change (audited)
+</pre>
+<p><strong>Trade-offs.</strong> Statistical detectors are cheap, predictable and easy to explain. Model-based copilots are better at reading unfamiliar logs but cost tokens and can invent causes. Use the statistical layer for paging and the model layer for summaries.</p>
+<p><strong>Failure modes.</strong> Baseline drift after a release makes everything look anomalous. Correlation can group unrelated incidents. The copilot may cite a log line that does not say what it claims. Prompt injection can arrive through log content, because logs contain user-controlled text.</p>
+<p><strong>Config sketch.</strong></p>
+<pre>
+# copilot tool allow-list (illustrative)
+tools:
+  - name: query_metrics      # read-only, time-bounded, max 500 series
+  - name: search_logs        # read-only, redacted fields, max 1000 lines
+  - name: read_runbook       # read-only
+  - name: propose_change     # writes a ticket draft only; never executes
+guardrails:
+  require_human_approval: true
+  redact: [token, password, authorization, email]
+</pre>
+<p><strong>Evaluation, security and cost.</strong> Evaluate detectors on a labelled set of past incidents: precision (how many pages were real), recall (how many real incidents were caught), and time to detect. For the copilot, keep a golden set of incidents with known causes and score whether the hypothesis names the real cause and cites a real log line. Treat log content as untrusted input. Budget tokens per incident and cap the number of tool calls. Keep an audit record of every prompt, tool call and accepted proposal.</p>
+<p><strong>Primary sources.</strong> <a href="https://docs.aws.amazon.com/devops-guru/latest/userguide/devops-guru-transition.html">AWS DevOps Guru transition guide</a> (vendor retirement and replacement services, Confirmed); <a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a> (voluntary framework for governing AI risk; the page notes a revision is in progress, Direction for your governance review).</p>
+</article>
+
 <article class="entry" id="career-2026-12-02">
 <h3>Study plan, Wed 2 Dec 2026 (IST)</h3>
 
