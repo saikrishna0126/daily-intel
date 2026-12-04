@@ -2629,23 +2629,517 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 3, Day 1)</h4>
-<table>
-<thead><tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr></thead>
-<tbody>
-<tr><td>Week 1 (19–25 Nov)</td><td>Linux production troubleshooting, networking, shell scripting | Git/GitHub workflows</td><td>Triage a host from CPU, memory and disk to network, with a runbook</td></tr>
-<tr><td>Week 2 (26 Nov–2 Dec)</td><td>Jenkins and CI/CD design (GitHub Actions, GitLab CI) | Docker in production and image security</td><td>A pipeline with gates and a hardened, scanned image</td></tr>
-<tr style="background:#fef3c7;font-weight:bold"><td>Week 3 (3–9 Dec) ← you are here</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC, upgrades</td><td>Diagnose a NotReady node and a broken rollout</td></tr>
-<tr><td>Week 4 (10–16 Dec)</td><td>Terraform and IaC at scale | AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3)</td><td>Modular Terraform with remote state and a review flow</td></tr>
-<tr><td>Week 5 (17–23 Dec)</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) | GCP basics and Ansible</td><td>Landing-zone sketch and a tested Ansible role</td></tr>
-<tr><td>Week 6 (24–30 Dec)</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch | Python automation and GitOps (Argo CD, Helm)</td><td>Dashboards, alerts and an app deployed by GitOps</td></tr>
-<tr><td>Week 7 (31 Dec–6 Jan)</td><td>DevSecOps and cloud security | SRE: SLI/SLO, incident response, DR, FinOps</td><td>An SLO with an error budget and a tested DR plan</td></tr>
-<tr><td>Week 8 (7–13 Jan)</td><td>Platform engineering, HA system design, AIOps | Interview and leadership readiness, 90-day senior plan</td><td>A 90-day plan and a design review you can defend</td></tr>
-</tbody>
-</table>
+<h4>8-week roadmap (you are here: Week 3, Day 2)</h4>
+<div class="tw"><table>
+<tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
+<tr><td>1 (19 to 25 Nov)</td><td>Linux production troubleshooting, networking and shell scripting | Git and GitHub workflows</td><td>A written CPU, memory and disk diagnosis with an idempotent script; a repository with protected branches and a review checklist</td></tr>
+<tr><td>2 (26 Nov to 2 Dec)</td><td>Jenkins and CI/CD design | Docker in production and image security</td><td>A Jenkins pipeline that loads a pinned shared library; a hardened Dockerfile with a digest-pinned, scanned image</td></tr>
+<tr style="font-weight:700;border-left:6px solid #b45309"><td>3 (3 to 9 Dec) &larr; you are here</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC and upgrades</td><td>A pod troubleshooting write-up; requests, limits and a PodDisruptionBudget for one service; a tested upgrade plan</td></tr>
+<tr><td>4 (10 to 16 Dec)</td><td>Terraform and infrastructure as code at scale | AWS core (VPC, IAM, EC2 and Auto Scaling, ELB, RDS, S3)</td><td>A Terraform module with remote state and locking; a reviewed three-tier VPC plan</td></tr>
+<tr><td>5 (17 to 23 Dec)</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) | GCP basics and Ansible</td><td>A landing-zone outline with policy guardrails; an idempotent Ansible role with a test</td></tr>
+<tr><td>6 (24 to 30 Dec)</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK and OpenSearch | Python automation and GitOps (Argo CD, Helm)</td><td>An alert with a runbook link; a dashboard for one SLI; one application synced from Git through Argo CD</td></tr>
+<tr><td>7 (31 Dec to 6 Jan)</td><td>DevSecOps and cloud security | SRE (SLI, SLO, incident response, DR), FinOps</td><td>An SBOM and policy-as-code gate in the pipeline; an SLO with an error budget; a disaster recovery drill report</td></tr>
+<tr><td>8 (7 to 13 Jan 2027)</td><td>Platform engineering, high-availability design, AIOps | Interview and leadership readiness, 90-day senior plan</td><td>An internal platform design document; a 90-day plan reviewed with your mentor</td></tr>
+</table></div>
+<p class="meta">Progress: 16 of 56 study days, today included. Tool classes completed: 28. Weekends carry revision and assessment.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-04">
+<h3>Study plan, Fri 4 Dec 2026 (Week 3, Day 2)</h3>
+<p class="meta">Teacher's note: today is about Jenkins and CI/CD design, which are the tools that move your changes to production. Read the two classes slowly. The labs matter more than the reading.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 3, Day 2 of 8</strong> (Friday 4 Dec 2026). Week 3 runs 3 to 9 Dec.</p>
+<ul>
+<li><strong>Week 3 themes:</strong> Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades.</li>
+<li><strong>Covered so far this week:</strong> systemd and Linux networking (2 Dec), observability with OpenTelemetry and secrets management with Vault (1 Dec). Earlier in the plan: Linux, Git and the first CI topics.</li>
+<li><strong>Honest check:</strong> the roadmap put Jenkins, CI/CD and Docker in Week 2, and the class sequence is still on Jenkins and CI/CD. Kubernetes gets its full classes next. Today's scenarios and the recap already touch Kubernetes, so the theme is not absent. Do not catch up by reading faster; catch up with the labs.</li>
+<li><strong>What comes next:</strong> Kubernetes in production (requests and limits, HPA, PDB, upgrades), then Terraform and the AWS production topics.</li>
+<li><strong>Progress:</strong> 16 of 56 study days (today included). Tool classes completed: 28. Today's classes are the 29th and 30th in the curriculum counter.</li>
+</ul>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<div class="lesson">
+<h3>Class A (1 of 2): Jenkins in production: controllers, agents, pipelines and shared libraries</h3>
+
+<p><strong>Objective.</strong> Design a Jenkins setup in which the controller stays small, builds run on disposable agents, pipeline code lives in a versioned shared library, and every plugin is treated as a dependency with an owner.</p>
+
+<p><strong>Theory, from the basics you know.</strong> Jenkins has two roles. The <em>controller</em> schedules work, serves the UI, stores configuration and holds credentials. <em>Agents</em> run the work through executors. The most common production mistake is running builds on the controller. A controller with zero executors cannot be taken down by a runaway build, and it does not hold a copy of your source code or build workspace.</p>
+
+<p><strong>Ephemeral agents.</strong> The Kubernetes plugin starts one pod per build from a pod template and deletes it at the end. Nothing leaks between builds: no stale workspace, no cached credentials, no half-installed tools. Legacy VM agents still exist in many Indian enterprises, usually for Windows or licensed tooling, and you label them so pipelines select them explicitly.</p>
+
+<p><strong>Declarative or scripted.</strong> Use declarative <code>pipeline { }</code> by default because it is validated before the run starts. Use scripted <code>node { }</code> only when you need real Groovy logic. Both run Groovy, and the sandbox limits what untrusted scripts can call.</p>
+
+<pre><code>  Developer --push--> Git --webhook--> Jenkins CONTROLLER (0 executors)
+                                        | schedules, config, credentials
+                    +-------------------+-------------------+
+                    v                   v                   v
+              agent pod A         agent pod B         agent VM (label: windows)
+              (per build)         (per build)         (licensed tooling)
+                    |                   |
+                    +--> registry / artifact store / cluster --> monitoring</code></pre>
+
+<p><strong>Shared libraries: where reuse goes wrong.</strong> A shared library holds the Groovy code that many pipelines call. Its layout is fixed:</p>
+
+<pre><code>acme-jenkins-lib/
+  vars/deployService.groovy     # global step: deployService(name: 'checkout', tag: sha)
+  src/org/acme/Version.groovy   # plain Groovy classes
+  resources/policy/allow.json   # static files read with libraryResource</code></pre>
+
+<p>Pin the library in every Jenkinsfile: <code>@Library('acme-jenkins-lib@v3.2.0') _</code>. If you load it from <code>main</code> without a pin, one merge changes every pipeline in the company at the same moment. I have seen that take down a whole release train. The pin gives you a controlled upgrade with a pull request per consumer.</p>
+
+<p><strong>Security is part of the design.</strong> Plugins run inside the controller. On 25 Nov 2026 Jenkins published an advisory listing 21 CVEs across plugins, each with a fixed plugin version. Two examples: a Pipeline: Groovy sandbox bypass (CVE-2026-136834, High, fixed in <code>workflow-cps 4403.4405.va_b_cdb_b_d0b_89f</code>) and a Configuration-as-Code issue (CVE-2026-136840, High, fixed in <code>2148.v9d0c041b_a_13c</code>). <span class="tag ok">Confirmed</span> <a href="https://www.jenkins.io/security/advisory/2026-11-25/">Jenkins security advisory 2026-11-25</a>. The lesson is not to avoid plugins. It is to keep an inventory, update on a schedule, and read the advisory for every plugin you install.</p>
+
+<p><strong>Real companies.</strong> The controller is configured as code with the Configuration as Code plugin, so a rebuild does not need hand clicks. Agents are pods from a Kubernetes cluster with resource limits. Shared libraries carry version tags. Plugins are on an LTS line and reviewed monthly.</p>
+
+<pre><code># Jenkinsfile
+@Library('acme-jenkins-lib@v3.2.0') _
+pipeline {
+  agent { label 'linux-docker' }
+  options { timeout(time: 20, unit: 'MINUTES'); disableConcurrentBuilds() }
+  stages {
+    stage('Build') { steps { sh 'make build' } }
+    stage('Deploy') {
+      when { branch 'main' }
+      steps {
+        withCredentials([string(credentialsId: 'deploy-token', variable: 'TOKEN')]) {
+          deployService(name: 'checkout', tag: env.GIT_COMMIT)
+        }
+      }
+    }
+  }
+}</code></pre>
+
+<p><strong>Pitfalls I see in reviews.</strong> Builds running on the controller. Unpinned shared libraries. Secrets echoed through <code>sh 'echo $TOKEN'</code>, which masks only the exact values it knows about. Long-lived agents with leftover workspaces. Plugins installed "for one job" and never removed.</p>
+
+<p><strong>Lab (45 min).</strong></p>
+<ol>
+<li>Run a throwaway controller: <code>docker run --rm -p 8080:8080 -p 50000:50000 jenkins/jenkins:lts-jdk21</code>. Copy the initial admin password from the log and log in on port 8080.</li>
+<li>Create a pipeline job that uses the Jenkinsfile above against any small sample repository (a repository with a Makefile that prints "build ok" is enough).</li>
+<li>Set the controller's executors to 0 under Manage Jenkins, then run the build again. It must still run on an agent.</li>
+<li>Open Manage Jenkins, then Plugins, then Installed, and write down the version of the Pipeline: Groovy plugin.</li>
+</ol>
+<p><strong>What success looks like.</strong> The build log says it runs on a named agent and not on the built-in node. The pipeline runs with zero controller executors. You can name the plugin version and say whether it is in the 25 Nov advisory.</p>
+
+<p><strong>Assignment (small).</strong> Create a shared library repository with one step, <code>vars/notify.groovy</code>, which prints a message. Tag it <code>v0.1.0</code>. Pin it in a pipeline. Then tag <code>v0.2.0</code> with a change and show that the pipeline still uses <code>v0.1.0</code> until you change the pin in a pull request. Acceptance check: no pipeline in the repository loads a library without a version.</p>
+</div>
+
+<div class="lesson">
+<h3>Class B (2 of 2): CI/CD design in production with GitHub Actions and GitLab CI</h3>
+
+<p><strong>Objective.</strong> Design a pipeline where the default token has the least privilege, cloud access uses short-lived OIDC credentials instead of stored keys, third-party actions are pinned to a commit, and production deployments are gated by an environment.</p>
+
+<p><strong>Theory.</strong> Continuous integration builds and tests every change. Continuous delivery keeps every change deployable, and continuous deployment releases automatically. The security question that matters most is <em>trust boundaries</em>: which code runs with which secrets. A pull request from a fork should run with no secrets and a read-only token. A workflow triggered by <code>pull_request_target</code> runs in the base repository's context with its secrets. If it checks out and runs the pull request's code, an outsider controls your pipeline. This is the "pwn request" pattern. GitHub changed the defaults for <code>actions/checkout</code> in June 2026 so that common pwn-request patterns are refused by default. <span class="tag warn">Reported</span> <a href="https://github.blog/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout">GitHub changelog, 18 Jun 2026</a>. Read the changelog before you assume your old workflows are safe.</p>
+
+<pre><code>  PR from a fork ----> pull_request: no secrets, read-only token --> build + test
+  merge to main ----> build once --> artifact with digest sha256:...
+                          |
+                          v
+              environment: staging   (OIDC role for staging)
+                          |  required reviewer approves
+                          v
+              environment: production (OIDC role for production)</code></pre>
+
+<p><strong>GitHub Actions, the production shape.</strong> Set <code>permissions</code> at workflow level to read-only. Grant write only at job level, and only where needed. Use OIDC to get short-lived cloud credentials, which removes the long-lived access key from the secrets store. Pin third-party actions to a full commit SHA, because a tag such as <code>v4</code> can be moved.</p>
+
+<pre><code># .github/workflows/deploy.yml
+name: deploy
+on:
+  push:
+    branches: [main]
+permissions:              # workflow-level default: read only
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4   # for production, pin to the full commit SHA
+      - run: make build
+  deploy-prod:
+    needs: build
+    environment: production       # required reviewers are configured here
+    permissions:
+      id-token: write             # lets this job request an OIDC token
+      contents: read
+    steps:
+      - uses: aws-actions/configure-aws-credentials@PINNED_FULL_SHA
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/gha-prod-deploy
+          aws-region: ap-south-1
+      - run: ./deploy.sh</code></pre>
+
+<p><strong>GitLab CI, the same ideas.</strong> GitLab uses <code>rules:</code> to choose when a job runs, <code>environment:</code> for approvals, and <code>id_tokens:</code> for OIDC, so the job receives a short-lived token for a specific audience.</p>
+
+<pre><code># .gitlab-ci.yml (fragment)
+deploy_prod:
+  stage: deploy
+  environment: production
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://vault.example.internal
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - ./deploy.sh</code></pre>
+
+<p><strong>Real companies.</strong> Teams build once and promote the same artifact by digest through staging to production; they do not rebuild per environment. Shared logic lives in reusable workflows or in CI templates included by every repository. Production environments have required reviewers and a branch rule that only <code>main</code> can deploy. Runner capacity is planned like any other capacity, because a queue of 200 jobs behind 4 runners is an outage for developers.</p>
+
+<p><strong>Pitfalls.</strong> A <code>pull_request_target</code> workflow that checks out the pull request head. Secrets echoed in logs. Stored cloud keys that never rotate. Rebuilding the artifact for production, so the tested binary and the released binary differ. Tags used as pins.</p>
+
+<p><strong>Lab (45 min).</strong></p>
+<ol>
+<li>Create a test repository and add the workflow above. Remove the cloud step if you have no account; keep the environment and the permissions block.</li>
+<li>Create an environment named <code>production</code> with yourself as a required reviewer.</li>
+<li>Push to <code>main</code>. The deploy job must wait for approval. Open the run log and find the line that shows the job's permissions.</li>
+<li>Run a linter on the file, for example <code>actionlint .github/workflows/deploy.yml</code> (a third-party tool), and fix every finding.</li>
+</ol>
+<p><strong>What success looks like.</strong> The deploy job is blocked until you approve it. The job's token shows only the permissions you granted. The linter passes.</p>
+
+<p><strong>Assignment.</strong> Pin every third-party action in one repository to a full commit SHA through a pull request, and add a job-level <code>permissions</code> block to each job. Acceptance check: <code>grep -R "uses:" .github/workflows</code> shows no third-party action referenced only by a tag, and each job declares its own permissions. Write a five-line note that lists which triggers can reach secrets in your repository.</p>
+</div>
+<h4>3. SCENARIO PRACTICE</h4>
+<p class="meta">Two training cases. Both are composite scenarios written for practice; the names, numbers and timings are invented. Try to solve each before you open the solution.</p>
+
+<div class="box" style="--c:#0e7490">
+<h4>Scenario 9 (today's tools): checkout got slower after a green release</h4>
+<p><strong>Setting.</strong> The checkout service runs on Kubernetes. Release v2.14.0 went out at 10:05 through the Jenkins pipeline, and every stage was green. At 10:40 the support queue fills with "payment page is slow" tickets.</p>
+<pre><code>Dashboard snapshot
+  p95 latency  /pay          before 10:05: 180 ms     10:05 to 11:30: 395 ms
+  checkout pod CPU           35 to 40 percent (normal)
+  checkout 5xx rate          0.1 percent (unchanged)
+  hikaricp_connections_pending   0 before 10:05;  peak 38 after 10:05
+
+Checkout log sample
+  10:41:12 WARN  HikariPool-1 - Connection is not available, request timed out after 30000ms
+  10:41:12 INFO  POST /pay 200 31042ms</code></pre>
+<p><strong>Constraints.</strong> A payments freeze runs until 18:00 for the festival sale. No schema changes are allowed. Config changes must go through the pipeline. The release manager is unreachable for 90 minutes. You are the on-call engineer.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>The pool metric tells you something CPU does not. What is it, and which single query proves the pool is the bottleneck rather than the database?</li>
+<li>What changed between v2.13.4 and v2.14.0 besides application code? List the places you would check, in order.</li>
+<li>Which action do you take in the next 20 minutes, and which action waits for the release manager?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: confirm the bottleneck.</strong> The pool is saturated while CPU is idle, so requests wait for a connection rather than doing work. Check the pool size against the pending count:</p>
+<pre><code>sum by (pod) (hikaricp_connections_pending{namespace="checkout"})
+max by (pod) (hikaricp_connections_max{namespace="checkout"})
+histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{namespace="checkout",uri="/pay"}[5m])))</code></pre>
+<p>The max is 5 per pod. Before the release it was 20. The database is not the first suspect because its query time did not move.</p>
+
+<p><strong>Step 2: find what changed.</strong> Compare the rendered configuration, not only the code:</p>
+<pre><code>helm history checkout -n checkout
+helm get values checkout -n checkout --revision 41   # v2.13.4
+helm get values checkout -n checkout --revision 42   # v2.14.0
+diff &lt;(helm get values checkout -n checkout --revision 41) &lt;(helm get values checkout -n checkout --revision 42)
+kubectl -n checkout get deploy checkout -o jsonpath='{.spec.template.spec.containers[0].env}'</code></pre>
+<p>The diff shows the variable <code>DB_POOL_MAX</code> is gone and <code>DB_MAX_POOL</code> appears. The Jenkins console log for the build shows the shared library loaded at <code>acme-jenkins-lib@v3.2.0</code>, which renamed the variable in its template. The template reads <code>${DB_POOL_MAX:-5}</code>. A missing variable silently falls back to 5.</p>
+
+<p><strong>Step 3: act within your authority.</strong> The freeze blocks schema changes, not rollbacks. Roll back the application through the pipeline's rollback job so Git and the cluster agree. If the pipeline is unavailable and the business impact is growing, the emergency path is <code>helm rollback checkout 41 -n checkout --wait</code>, followed immediately by a pipeline fix so the next release does not undo it. After the rollback, p95 should return under 200 ms within five minutes, and pending should return to 0.</p>
+
+<p><strong>Step 4: what waits.</strong> The corrected library release (v3.2.1, restoring the variable name) and the re-release need the release manager's approval under the freeze. Write that down in the incident channel so the decision is visible.</p>
+
+<p><strong>Root cause.</strong> The shared library changed an environment variable name without a compatibility fallback. The pipeline's default made the failure silent: the pool fell to 5 and the service still returned 200 under low load. The pipeline stayed green because no stage compared the effective runtime configuration with the previous release.</p>
+
+<p><strong>Long-term prevention.</strong> (1) Keep pinning shared libraries by tag, as in Class A. (2) Add a pipeline stage that renders the chart with <code>helm template</code> and diffs the effective values against the last release. Changes to any pool, timeout or limit setting must fail the stage unless the pull request carries a reviewed label. (3) Canary the release with an SLO-based analysis on p95 latency. (4) Alert when pending connections stay above 0 for five minutes.</p>
+
+<h5>Incident report (sample, one page)</h5>
+<table>
+<tr><th>Field</th><th>Content</th></tr>
+<tr><td>Incident</td><td>INC-2026-1204-01: checkout p95 latency regression after release v2.14.0</td></tr>
+<tr><td>Severity</td><td>SEV-2 (customer-facing slowness, no data loss, no payment failures)</td></tr>
+<tr><td>Owner</td><td>On-call SRE (incident commander); checkout service owner (fix); release manager (approval)</td></tr>
+</table>
+<h5>Summary</h5>
+<p>After release v2.14.0 at 10:05, the /pay endpoint's p95 latency rose from 180 ms to 395 ms. The cause was a database connection pool reduced from 20 to 5 connections per pod. Service was restored at 10:58 by rolling back to v2.13.4.</p>
+<h5>Impact</h5>
+<p>About 75 minutes of slow payment-page responses (10:05 to 11:30 including recovery tail). No payment failures and no 5xx increase. Support received 212 tickets. Estimated revenue effect is not known because abandonment data is delayed.</p>
+<h5>Timeline (IST)</h5>
+<table>
+<tr><th>Time</th><th>Event</th></tr>
+<tr><td>10:05</td><td>v2.14.0 deployed through pipeline; all stages green</td></tr>
+<tr><td>10:40</td><td>First support tickets about slow payments</td></tr>
+<tr><td>10:43</td><td>On-call confirms pool pending of 38; CPU normal</td></tr>
+<tr><td>10:50</td><td>Helm values diff identifies DB_POOL_MAX removed</td></tr>
+<tr><td>10:58</td><td>Rollback to v2.13.4 through pipeline job; latency recovers</td></tr>
+<tr><td>11:30</td><td>p95 back to 185 ms; incident downgraded to monitoring</td></tr>
+</table>
+<h5>Root cause</h5>
+<p>Shared library v3.2.0 renamed the pool variable from DB_POOL_MAX to DB_MAX_POOL with no fallback. The template default of 5 applied silently. The pipeline had no check on effective runtime configuration.</p>
+<h5>Resolution</h5>
+<p>Rollback to v2.13.4. Corrected library v3.2.1 restores the variable name and adds a fallback. Re-release is pending release manager approval under the freeze.</p>
+<h5>Action items</h5>
+<table>
+<tr><th>Action</th><th>Owner</th><th>Due</th></tr>
+<tr><td>Release v3.2.1 with variable fallback and a unit test for the template</td><td>Platform team lead</td><td>Before the freeze ends, 7 Dec</td></tr>
+<tr><td>Add effective-config diff stage with reviewed override label</td><td>Pipeline engineer (platform)</td><td>14 Dec</td></tr>
+<tr><td>Canary analysis on p95 latency for checkout</td><td>Checkout service owner</td><td>18 Dec</td></tr>
+<tr><td>Alert: hikaricp pending above 0 for 5 minutes</td><td>On-call SRE</td><td>5 Dec</td></tr>
+<tr><td>Review this incident in the next blameless review; no names in the timeline</td><td>Incident commander</td><td>8 Dec</td></tr>
+</table>
+</details>
+</div>
+
+<div class="box" style="--c:#7c2d12">
+<h4>Scenario 10 (senior level): the regional failover drill took 47 minutes</h4>
+<p><strong>Setting.</strong> The payment-status API lets merchants check whether a payment has settled. Its stated targets are RTO 15 minutes and RPO 1 minute. The primary region is Mumbai (ap-south-1). The disaster recovery region is Hyderabad (ap-south-2). Your quarterly drill shut the primary's API down at 00:00 and started the failover.</p>
+<pre><code>Drill record (training case)
+  00:00  primary API disabled for the drill
+  00:03  DNS health check marks primary unhealthy (3 failures, 30 s interval)
+  00:12  DNS record switch seen by first resolvers; record TTL is 3600 s
+  00:14  Standby compute: scaling request returns InsufficientInstanceCapacity
+  00:26  Capacity found in another instance family; new instances join load balancer
+  00:31  Database replica promotion: runbook step 6, last edited 2 years ago
+  00:34  Application fails: DB password in DR secret store is the old value
+  00:41  Password fixed by hand; API returns 200 for test merchants
+  00:47  Full traffic served; replica lag measured at 6 min when promoted (RPO target 1 min)</code></pre>
+<p><strong>Constraints.</strong> The DR region has a pilot-light setup: database replica running, application capacity at zero. Budget growth is limited, and the CFO has asked for a cost range before any change. Regulators expect documented, tested recovery.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Separate the failures into three groups: RTO problems, RPO problems and process problems. Which of the drill's events belong to which group?</li>
+<li>Choose a DR pattern for a 15-minute RTO: pilot light, warm standby or active-active. Justify the choice in terms of cost, complexity and what you can test.</li>
+<li>What will the next drill measure, so that the result is evidence and not a feeling?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Analysis.</strong> The 47 minutes break down as follows. The DNS record change is not the main cost; the 3600-second TTL means some resolvers hold the old answer for up to an hour, so the health-check-driven switch cannot honour a 15-minute RTO on its own. Compute capacity was zero, so provisioning took 26 minutes, and the first instance type was out of stock. The database promotion was a manual step from an old runbook. The secret was stale because nobody tests the secret path in DR. The replica lag of 6 minutes means the RPO target of 1 minute was not met, which is a data-protection finding for the risk register, not only an engineering issue.</p>
+
+<p><strong>Pattern choice.</strong> Pilot light cannot reach 15 minutes reliably, because the scale-up alone can run over that time and it depends on capacity. A warm standby with a scaled-down but running application tier, sized for about 30 percent of peak, usually fits a 15-minute RTO when the database promotion is automated. Active-active gives the lowest RTO but roughly doubles the run cost and adds data-consistency work that most payment-status workloads do not need, since the API is read-heavy. My recommendation is warm standby with automated promotion. Ask finance to price the step from pilot light to warm standby before the decision, because that is the real trade-off.</p>
+
+<p><strong>Specific changes.</strong></p>
+<ul>
+<li>Lower the record TTL to 60 seconds for the failover record, and test resolver behaviour in the drill.</li>
+<li>Run the standby application tier at reduced capacity, and pre-reserve capacity for the chosen instance types with capacity reservations.</li>
+<li>Replace the manual promotion with an approved automation runbook, run from a pipeline, with a human approval step. Keep the approval, because promotion is irreversible.</li>
+<li>Replicate secrets to the DR region and test them in the drill. Rotation must update both regions.</li>
+<li>Measure replica lag continuously and alert above 30 seconds, so a breach of the 1-minute RPO is visible before a disaster.</li>
+</ul>
+
+<p><strong>Evidence for the next drill.</strong> Measure time to first successful merchant request (not "service started"), time at each step, replica lag at promotion, and the count of manual interventions. A drill passes only if every target is met without a person typing a password.</p>
+
+<h5>DR drill report (sample, one page)</h5>
+<table>
+<tr><th>Field</th><th>Content</th></tr>
+<tr><td>Report</td><td>DR-2026-Q4-PAYSTATUS: quarterly failover drill, primary ap-south-1 to standby ap-south-2</td></tr>
+<tr><td>Owner</td><td>Payments platform SRE lead (author); payment-status service owner; database platform owner</td></tr>
+<tr><td>Result</td><td>FAILED against RTO 15 min (actual 47 min) and RPO 1 min (actual about 6 min)</td></tr>
+</table>
+<h5>Summary</h5>
+<p>The quarterly drill failed both targets. Customer impact was none, because the drill ran in a controlled window with a test merchant set. The gaps were in capacity, a stale runbook, secrets and DNS caching.</p>
+<h5>Impact</h5>
+<p>In a real event, the merchant status API would have been unavailable for about 47 minutes, and status data would have been up to 6 minutes old. No money movement is affected because the status API is read-only, but merchant support volume would rise.</p>
+<h5>Timeline</h5>
+<p>The timeline appears in the drill record above (00:00 to 00:47).</p>
+<h5>Root cause</h5>
+<p>Three causes. (1) Standby compute at zero capacity, with no reserved capacity for chosen instance types. (2) A manual database promotion from an unmaintained runbook. (3) Secrets in the DR store not rotated with the primary, which is not tested in drills. A contributing factor was a 3600-second DNS TTL.</p>
+<h5>Resolution (drill only)</h5>
+<p>The drill was completed manually and the state was reset. No production change was made during the drill.</p>
+<h5>Action items</h5>
+<table>
+<tr><th>Action</th><th>Owner</th><th>Due</th></tr>
+<tr><td>Decide warm standby versus pilot light; present price range to the CFO</td><td>Payments platform SRE lead with finance partner</td><td>18 Dec</td></tr>
+<tr><td>Automate database promotion with approval step; retire the manual runbook</td><td>Database platform owner</td><td>Next drill</td></tr>
+<tr><td>Replicate and rotate DR secrets; add secret path to drill checklist</td><td>Security engineering with service owner</td><td>15 Jan</td></tr>
+<tr><td>Set failover record TTL to 60 s; test resolver behaviour</td><td>Network platform engineer</td><td>15 Jan</td></tr>
+<tr><td>Alert on replica lag above 30 s; add to dashboard</td><td>Database platform owner</td><td>11 Dec</td></tr>
+<tr><td>Update the risk register with the measured RPO gap</td><td>Payments risk owner</td><td>18 Dec</td></tr>
+</table>
+</details>
+</div>
+
+<h4>4. INTERVIEW PRACTICE (security and DevSecOps)</h4>
+
+<p><strong>Question 1.</strong> It is 17:30 on Friday. A critical CVE is published for the base image that 40 of your services use. What do you do?</p>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Scope first.</strong> Query your SBOMs or the registry scanner for every image that contains the affected package and version. If you have neither, you are blind: say so, and start building the inventory now.</li>
+<li><strong>Reachability.</strong> For each service, check whether the vulnerable code path is reachable from outside. A library in an image is not the same as an exposed service.</li>
+<li><strong>Decide the risk.</strong> For critical, reachable services: patch the base image, rebuild once through the pipeline, and promote the same digest. If a patch is not ready, apply a mitigation (network policy, WAF rule, feature flag) and record the owner who accepted the risk.</li>
+<li><strong>Stagger the rollout.</strong> Do the most exposed five first with a canary. Leave low-risk services for Monday. Do not restart 40 services at 17:30 on a Friday with no one watching.</li>
+<li><strong>Communicate.</strong> Send the engineering manager a short status: scope, exposure, what is patched, what is mitigated, and the next update time.</li>
+</ol>
+<p><strong>What the interviewer is checking:</strong> whether you prioritise by exposure rather than by panic, whether you know what an SBOM is for, and whether you can explain a change at a bad time without causing a second incident.</p>
+</details>
+
+<p><strong>Question 2.</strong> A developer's pull request printed an AWS access key in the CI log. The log is visible to everyone in the company. What do you do in the first hour?</p>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Revoke first, investigate second.</strong> Deactivate the key in IAM immediately and tell the owner. Do not wait for a root-cause analysis.</li>
+<li><strong>Check use.</strong> Look up the key's activity in CloudTrail for the period since it was last rotated. Search for unfamiliar source IPs, regions and API calls. Keep the evidence.</li>
+<li><strong>Remove the log exposure.</strong> Delete the log output if the CI system allows it, and rotate anything else that the same job could read.</li>
+<li><strong>Find why the key was in the log.</strong> A variable was echoed, or a debug step printed the environment. Fix it and add a secret scanner to the pipeline.</li>
+<li><strong>Remove the cause.</strong> Move the job to OIDC so no long-lived key exists. Write a short incident note.</li>
+</ol>
+<p><strong>What the interviewer is checking:</strong> the order of actions (revoke, then assess, then fix), knowledge of CloudTrail for impact, and the move from stored keys to short-lived credentials.</p>
+</details>
+
+<p><strong>Question 3.</strong> A product manager asks you to give the deploy pipeline an administrator role "so the deploys stop failing". What do you say, and what do you do?</p>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Say no to the solution, yes to the problem.</strong> An administrator role makes every compromised pipeline a full account compromise. Say that plainly, and ask what is failing.</li>
+<li><strong>Find the real failure.</strong> Usually it is a missing permission for one action, such as writing to one bucket or assuming one role. Read the denied-action error and grant exactly that action on exactly that resource.</li>
+<li><strong>Use scoped roles per environment.</strong> One role for staging and another for production, trusted through OIDC only from the production environment with its reviewers.</li>
+<li><strong>Prove it.</strong> Show the policy simulator result for the actions the pipeline needs, and the CloudTrail events from the next deploy.</li>
+<li><strong>Record the decision.</strong> A one-paragraph change record with the owner and the review date.</li>
+</ol>
+<p><strong>What the interviewer is checking:</strong> least privilege as a practice, not a slogan; the ability to say no with a better option; and knowing that a fast fix that grants admin is a security incident you are scheduling.</p>
+</details>
+
+<h4>5. INDUSTRY PULSE</h4>
+
+<p><strong>Incident 1: Google Cloud, europe-west2 (London) power event.</strong> <span class="tag ok">Confirmed</span>
+Event start: 19 Oct 2026 23:00 PDT, which is 20 Oct 2026 06:00 UTC. The event ended at 05:08 PDT on 20 Oct. The official incident report was published on 27 Oct 2026.</p>
+<ul>
+<li><strong>What happened:</strong> an external underground cable fault on utility feed A. Zone europe-west2-b lost power, and the region saw transient latency and elevated error rates. The status page lists about 40 affected products.</li>
+<li><strong>Root cause as stated:</strong> design voltage-sensing and a misconfiguration in the PLCs (the controllers that switch power between feeds and generators).</li>
+<li><strong>Prevention as stated:</strong> PLC code review, generator load-transfer tests, an updated emergency operating procedure, a maintenance freeze at similar sites, and a PLC validation item with an estimated completion date of 18 Dec.</li>
+<li><strong>Lesson:</strong> a dual-feed design is only as good as the logic that switches between feeds. Test the transfer path under real load, not only the drawing. For your own work: every region, zone and dependency has a physical layer you do not see, so ask your provider how it fails over, and test your application's behaviour when a zone goes dark.</li>
+<li><strong>Source:</strong> <a href="https://status.cloud.google.com/incidents/Xs2XTHzAVC9YnafnPyzj">Google Cloud status incident Xs2XTHzAVC9YnafnPyzj</a></li>
+</ul>
+
+<p><strong>Incident 2: Microsoft 365 email and Outlook outage, 12 Nov 2026.</strong> <span class="tag warn">Reported</span> <strong>What changed since the 1 Dec entry:</strong> the earlier entry relied on secondary coverage. Now there is a root-cause statement quoted from Microsoft's preliminary post incident review. Microsoft's primary PIR was not reachable from my research, so the quote comes via The Register.</p>
+<ul>
+<li><strong>What happened:</strong> secondary coverage calls it a global Outlook and mail outage. Other write-ups disagree with the preliminary account on the mechanism, and I could not verify the duration from a primary source.</li>
+<li><strong>Root cause as quoted (preliminary PIR):</strong> a July 2026 change caused lock contention inside an internal Windows process, which exhausted CPU and memory on the machines. Microsoft said the change had passed load testing.</li>
+<li><strong>Final report:</strong> the preliminary said a final PIR was due 20 Nov. I could not confirm that it was published, so treat the mechanism as Unverified until the final review is read.</li>
+<li><strong>Lesson:</strong> a change can pass load tests and still fail later, when a different traffic pattern or a maintenance event pushes it past a threshold. Canary changes for days on memory and lock metrics, not only for a smoke test at deploy time.</li>
+<li><strong>Source:</strong> <a href="https://www.theregister.com/2026/11/16/microsoft-blames-monster-email-outage-on-software-defect-introduced-in-july-fix/5310026">The Register, 16 Nov 2026, on the preliminary PIR</a></li>
+</ul>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> Supply-chain controls in CI are a default expectation: OIDC instead of stored keys, pinned third-party actions, and least-privilege tokens. GitHub changed its defaults for <code>pull_request_target</code> checkouts in June 2026 (<span class="tag warn">Reported</span>, <a href="https://github.blog/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout">GitHub changelog</a>).</li>
+<li><span class="tag info">Direction</span> Ownership of dependencies, not just your own code. The 21-CVE Jenkins plugin advisory of 25 Nov 2026 is an example: someone must own the plugin inventory and its update schedule (<span class="tag ok">Confirmed</span>, <a href="https://www.jenkins.io/security/advisory/2026-11-25/">Jenkins advisory</a>).</li>
+<li><span class="tag info">Direction</span> Planning migrations before the end of support. Kubernetes 1.34 reached end of life on 27 Oct 2026 (<span class="tag ok">Confirmed</span>, <a href="https://kubernetes.io/releases/patch-releases/">Kubernetes patch releases</a>). Kubernetes SIG Network and the Steering and Security committees have told users to move from ingress-nginx to Gateway API (<span class="tag warn">Reported</span>, <a href="https://www.kubernetes.io/blog/2026/01/29/ingress-nginx-statement/">Kubernetes statement, 29 Jan 2026</a>).</li>
+</ul>
+
+<h4>6. AIOPS: AI-assisted root cause analysis</h4>
+<p><strong>How AI helps.</strong> An incident produces too much data for one person to correlate in the first ten minutes: deploy events, pool metrics, latency histograms, logs and traces. An AI assistant can read that bundle quickly and propose ranked hypotheses with the evidence for each. It does not decide the cause. Your job is to test the top hypothesis with a query that could prove it wrong.</p>
+<pre><code>You are an on-call analysis assistant. Inputs: the alert text, deploy events from the last
+2 hours, p95 latency and connection-pool series for checkout, and the last 200 error lines.
+Task: list up to three root-cause hypotheses, ranked by the evidence. For each hypothesis
+give (a) the exact evidence line or metric value, and (b) one check that would falsify it.
+Do not propose changes. If the data does not support a hypothesis, write "insufficient evidence".</code></pre>
+<p><strong>Guardrails.</strong> Give the assistant read-only credentials, and never let it run a rollback without a named human approving it. Redact tokens, personal data and card-related fields before the bundle leaves your network. Record the hypotheses and the falsifying check in the incident timeline, so the review can see what was tested. Compare the assistant's output with past incidents before trusting it. Check the data-handling terms of any external model provider, and remember that personal data processing in India is governed by the DPDP Act.</p>
+<p><strong>Risks.</strong> A plausible but wrong cause can anchor the whole team. The bundle may leak secrets. Cost grows with every incident you feed it. Treat the output as a colleague's first draft, not as an answer.</p>
+
+<h4>7. LAB CHECKLIST</h4>
+<ul style="list-style:none">
+<li>[ ] Class A lab: run the throwaway Jenkins controller and create the pipeline job</li>
+<li>[ ] Class A lab: set controller executors to 0 and confirm the build runs on an agent</li>
+<li>[ ] Class A lab: record the Pipeline: Groovy plugin version and check it against the 25 Nov advisory</li>
+<li>[ ] Class A assignment: shared library v0.1.0 pinned, then v0.2.0 released with the pin unchanged</li>
+<li>[ ] Class B lab: add the GitHub Actions workflow with workflow-level read-only permissions</li>
+<li>[ ] Class B lab: create the production environment with a required reviewer and confirm the block</li>
+<li>[ ] Class B lab: run actionlint and fix every finding</li>
+<li>[ ] Class B assignment: pin third-party actions to full SHAs and write the trust-boundary note</li>
+<li>[ ] Scenario 9: write your own answer to the three questions before opening the solution</li>
+<li>[ ] Scenario 9: draft a one-page RCA for a regression you saw this year, using the same headings</li>
+<li>[ ] Scenario 10: list the three groups (RTO, RPO, process) and assign the drill events to each</li>
+<li>[ ] Interview: answer question 1 aloud in under three minutes, then compare with the model answer</li>
+<li>[ ] Industry: read the Google Cloud europe-west2 incident page and write one sentence on which layer you would have tested first</li>
+<li>[ ] AIOps: run the hypothesis prompt on a past incident and check whether the falsifying check was right</li>
+<li>[ ] Career: write your 90-day skill-gap list (section 8) and send it to your mentor</li>
+</ul>
+
+<h4>8. CAREER: skill-gap self-audit and a 90-day plan</h4>
+<p>At two years and three months, most people have one of two gaps. The first is depth: you can operate a tool well but cannot explain why it behaves the way it does under failure. The second is reach: you fix your own service well but have not changed how the next team works. Both are normal at this stage, and both are fixable in ninety days if you choose the right gap.</p>
+<p>Start with an honest audit. Take the roadmap's eight themes and score yourself on each from 1 to 3: 1 means you have used it in an incident, 2 means you have built it, 3 means you have taught it or written it down so someone else could run it. Your lowest score in the theme you need next (for most people, Kubernetes operations and cost ownership) is your gap. Ask your manager and one senior engineer to score you too, and compare the three scores. The differences are where the real gap lives.</p>
+<p>Then write a ninety-day plan with three outcomes you can show, not three things you will study. An outcome looks like this: "I will run a failover drill for one service and publish the report with measured RTO and RPO." Each outcome needs an artefact, a date and a reviewer. The plan fails when it has no artefact. Limit yourself to three outcomes, because a senior engineer is judged on the one or two things they finish, not on a long list started.</p>
+<p>Two habits will matter more than any certificate. Write the review notes after every incident, including the ones you did not cause. And every time you fix something by hand, ask whether the fix should become a guardrail. That habit is what separates a good DevOps engineer from a senior one.</p>
+<p><strong>Say it like this (to your manager or CTO):</strong> "I have audited my skills against the senior engineer profile. My gap is Kubernetes operations and cost ownership. Over the next 90 days I will deliver a failover drill report for one service, a cost review for the platform, and a guardrail that prevents the failure I see most often. I will show each one to you at day 30, 60 and 90."</p>
+<p><strong>One skill-gap action for today (20 minutes):</strong> open your last three incident or change notes and count how many ended with a guardrail, not only a fix. Write the number down. If it is below two, add a guardrail item to your next change record.</p>
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS (cloud and tool basics)</h4>
+<p class="meta">Recap counter 14. Today's deeper blocks rotate to Terraform, AWS and Azure (tool index 6, 7 and 8 of the list, counted from 0). GCP comes up in tomorrow's rotation. The AI row is always present. Each row has one fact, one command and one official link.</p>
+
+<h5>(a) Quick-recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>One command or config</th><th>Official doc</th></tr>
+<tr><td>Linux and shell</td><td>systemd-analyze shows which units slowed boot; journalctl reads one unit's logs.</td><td><code>systemd-analyze blame | head</code></td><td><a href="https://www.kernel.org/doc/html/latest/">Linux kernel docs</a></td></tr>
+<tr><td>Git and GitHub</td><td>git revert adds a new commit that undoes a change; reset rewrites history you may have shared.</td><td><code>git revert --no-edit &lt;sha&gt;</code></td><td><a href="https://git-scm.com/docs">Git reference</a></td></tr>
+<tr><td>Jenkins</td><td>Plugins are attack surface: 21 CVEs were fixed in plugins on 25 Nov 2026.</td><td><code>docker run --rm -p 8080:8080 jenkins/jenkins:lts-jdk21</code></td><td><a href="https://www.jenkins.io/doc/book/pipeline/">Jenkins pipeline docs</a></td></tr>
+<tr><td>CI/CD (GitHub Actions, GitLab CI)</td><td>Set workflow permissions to read-only first; grant write per job, only where needed.</td><td><code>permissions:</code> then <code>contents: read</code></td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions">GitHub Actions hardening</a></td></tr>
+<tr><td>Docker</td><td>A container shares the host kernel; it is not a virtual machine boundary.</td><td><code>docker run --rm --cap-drop ALL alpine true</code></td><td><a href="https://docs.docker.com/reference/">Docker reference</a></td></tr>
+<tr><td>Kubernetes</td><td>Kubernetes 1.34 reached end of life on 27 Oct 2026; 1.37.3 was released 25 Nov 2026.</td><td><code>kubectl get nodes -o wide</code></td><td><a href="https://kubernetes.io/docs/home/">Kubernetes docs</a></td></tr>
+<tr><td>Terraform</td><td>Apply a saved plan file; Terraform refuses it if state changed after planning.</td><td><code>terraform plan -out=tfplan</code> then <code>terraform apply tfplan</code></td><td><a href="https://developer.hashicorp.com/terraform/docs">Terraform docs</a></td></tr>
+<tr><td>AWS</td><td>Prefer short-lived sessions from IAM Identity Center over long-lived access keys.</td><td><code>aws sts get-caller-identity</code></td><td><a href="https://docs.aws.amazon.com/">AWS docs</a></td></tr>
+<tr><td>Azure</td><td>RBAC assignments inherit downward from management group to resource.</td><td><code>az role assignment list --all --assignee &lt;id&gt; -o table</code></td><td><a href="https://learn.microsoft.com/en-us/azure/">Azure docs</a></td></tr>
+<tr><td>GCP</td><td>Grant roles at the narrowest level; use service accounts, not user keys, for workloads.</td><td><code>gcloud projects get-iam-policy PROJECT_ID</code></td><td><a href="https://docs.cloud.google.com/docs">Google Cloud docs</a></td></tr>
+<tr><td>Ansible</td><td>Idempotency is something you test: a second run should report changed=0.</td><td><code>ansible-playbook site.yml --check --diff</code></td><td><a href="https://docs.ansible.com/">Ansible docs</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>rate() needs a counter and a range several times the scrape interval.</td><td><code>rate(http_requests_total[5m])</code></td><td><a href="https://prometheus.io/docs/">Prometheus docs</a></td></tr>
+<tr><td>ELK / OpenSearch</td><td>Too many small shards cost heap and slow queries; count them before you add nodes.</td><td><code>curl -s localhost:9200/_cat/shards?v</code></td><td><a href="https://docs.opensearch.org/">OpenSearch docs</a></td></tr>
+<tr><td>Python for DevOps</td><td>Use subprocess.run with check=True, and never shell=True with untrusted input.</td><td><code>subprocess.run(["kubectl", "get", "pods"], check=True, text=True)</code></td><td><a href="https://docs.python.org/3/">Python docs</a></td></tr>
+<tr><td>GitOps (Argo CD, Helm)</td><td>Argo CD v3.6.4 is the latest GitHub release as of 2 Dec 2026; Git stays the source of truth.</td><td><code>argocd app sync myapp</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD docs</a></td></tr>
+<tr><td>DevSecOps</td><td>Pin images by digest; an SBOM is what lets you answer "are we affected?" in minutes.</td><td><code>syft &lt;image&gt; -o cyclonedx-json</code></td><td><a href="https://owasp.org/www-project-devsecops-guideline/">OWASP DevSecOps Guideline</a></td></tr>
+<tr><td>SRE (SLI and SLO)</td><td>A 99.9 percent SLO over 30 days allows about 43 minutes of downtime.</td><td><code>1 - sum(rate(http_requests_total{code!~"5.."}[30d])) / sum(rate(http_requests_total[30d]))</code></td><td><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE book: SLOs</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>Untagged spend has no owner; enforce tags at creation, not in the monthly review.</td><td><code>infracost breakdown --path .</code></td><td><a href="https://www.finops.org/">FinOps Foundation</a></td></tr>
+<tr><td>AI in DevOps</td><td>Give AI assistants read-only access first; test what they can do before you trust them.</td><td><code>kubectl auth can-i delete pods -n prod --as=system:serviceaccount:ai:assistant</code></td><td><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks</h5>
+
+<h5>Terraform: saved plans and the apply gap</h5>
+<p><strong>What it is.</strong> A saved plan (<code>-out</code>) is a file that records the exact changes you reviewed. <strong>Why it matters.</strong> A plan reviewed on Tuesday and applied on Thursday can differ if someone changed the environment in between. Applying the saved file closes that gap, and Terraform refuses a saved plan whose state has changed since it was made. <strong>How it works.</strong></p>
+<pre><code>plan (review, approve) --> tfplan file --> apply tfplan
+                                              |
+                              fails if state changed since plan</code></pre>
+<p><strong>One AI prompt.</strong> "Here is the JSON output of a saved Terraform plan. List every delete and replace, flag any that touch databases or IAM, and name the attribute that forces each replacement. Do not suggest changes."</p>
+
+<h5>AWS: IAM Identity Center and short-lived access</h5>
+<p><strong>What it is.</strong> IAM Identity Center signs people in once and gives them role sessions through permission sets. <strong>Why it matters.</strong> Long-lived access keys leak through logs, screenshots and laptops, and they do not expire. Sessions do. <strong>How it works.</strong></p>
+<pre><code>engineer --SSO login--> Identity Center --permission set--> role session (expires)
+CI job --OIDC token--> IAM role (session of minutes)  -- no stored key</code></pre>
+<p><strong>One AI prompt.</strong> "Given this IAM policy JSON, list every statement that allows * on resources or write actions on *. Propose a scoped version of each and give one reason per change."</p>
+
+<h5>Azure: budgets and cost alerts before the bill</h5>
+<p><strong>What it is.</strong> Cost Management budgets attach to a subscription or resource group and alert at thresholds of actual or forecast spend. <strong>Why it matters.</strong> A budget with no action group is a report nobody reads. Alert on forecast, not only on actuals, because forecasts give you days rather than hours. <strong>How it works.</strong></p>
+<pre><code>resource group "payments-prod" --> budget --> alert 80% actual
+                                          --> alert 100% forecast --> action group (email, chat)</code></pre>
+<p><strong>One AI prompt.</strong> "From this cost export, rank the resource groups by week-on-week increase, and flag every resource with no owner tag. Show the numbers you used."</p>
+
+<h5>(c) Recap questions</h5>
+<ol>
+<li>Why does a Jenkins pipeline loading a shared library need a version pin, and what happens if it is missing?
+<details><summary>Show answer</summary>Without a pin, the pipeline loads the library from the default branch. One merge then changes every pipeline that uses it, at the same moment, with no review per consumer. The pin turns that into a controlled upgrade: each consumer changes its own version in a pull request.</details></li>
+<li>Your workflow has no <code>permissions</code> block. What is the default risk, and what is the smallest fix?
+<details><summary>Show answer</summary>The token may have broader write access than the job needs, so a compromised step can change repository contents or other resources. Set <code>permissions: contents: read</code> at workflow level, then grant write only in the specific job that needs it.</details></li>
+<li>A saved plan is six hours old and the team wants to apply it. What do you check?
+<details><summary>Show answer</summary>Check whether the state or the environment changed since the plan. Terraform refuses a saved plan whose state changed, which is the protection you want. If the plan is refused, create a new plan and review it again; do not force the old one. Also check whether the infrastructure drifted by running a fresh plan, since drift that Terraform cannot see from state needs its own investigation.</details></li>
+</ol>
+
+<h4>10. AI PRO (professional level): platform engineering for AI, gateways, quotas, model routing and FinOps</h4>
+<p class="meta">Curriculum topic AIPRO 15 (index 15 of 17).</p>
+<p><strong>Concept.</strong> When several teams call language models, the expensive mistake is letting each team call providers directly. Each team then has its own keys, its own retry logic, its own logging and no shared cost view. An AI gateway puts one shared proxy in front of every model provider and every self-hosted model server. It handles authentication, per-team quotas, routing between models, redaction, audit logs and cost attribution. The gateway becomes the place where your AI platform decisions live.</p>
+<p><strong>Architecture.</strong></p>
+<pre><code>client service --> AI gateway (auth per team, quota, redaction, audit)
+                      |
+                      +--> router (by task class; fallback on 429, 5xx, timeout)
+                      |
+                      +--> provider A (managed API)
+                      +--> vLLM pool on GPU nodes (Kubernetes)</code></pre>
+<p>On the self-hosted side, <a href="https://docs.vllm.ai/">vLLM</a> serves open models behind an OpenAI-compatible API. Above it, the <a href="https://gateway-api-inference-extension.sigs.k8s.io/">Gateway API Inference Extension</a> is a Kubernetes project that adds inference-aware routing to Gateway API, so requests can be sent to the model servers best placed to take them.</p>
+<p><strong>Trade-offs.</strong> A central gateway is a single point of failure and adds latency, so run it with at least two replicas and a bypass plan for emergencies. Quotas must count tokens, not requests, because one request can cost a thousand times another. Routing to a cheaper model saves money, but it can change output format and break structured-output consumers. Fallback is a feature only after you have measured the quality of the fallback path.</p>
+<p><strong>Failure modes.</strong> Retry storms multiply token spend in minutes. A provider's rate limit (429) cascades into your queue if every team retries at once. A fallback model returns invalid JSON, and downstream code fails silently. Routed context carries prompt-injection text into a tool call. Cost attribution breaks when a team sends requests without its tag.</p>
+<pre><code># illustrative gateway policy, not any product's exact schema
+routes:
+  - name: triage
+    match: {task: classify}
+    primary:  {model: small-model, pool: a}
+    fallback: {model: small-model, pool: b}
+    max_retries: 1          # bounded: retries multiply cost
+    timeout_ms: 4000
+  - name: analysis
+    match: {task: reason}
+    primary:  {model: large-model, pool: a}
+    fallback: {model: small-model, pool: a}   # degrade, do not fail
+quotas:
+  team-payments: {tokens_per_minute: 200000, daily_budget_usd: 150}</code></pre>
+<p><strong>Evaluation, security and cost.</strong> Before enabling a route, run a golden set of tasks through the fallback and compare structured-output validity and answer quality. Put two SLOs on each AI route: availability and quality, such as the percentage of responses that pass schema validation. Redact personal data and secrets at the gateway, and write an audit record with the team, model, token counts and route. Under India's DPDP Act, personal data sent to an external provider needs a documented purpose and processor terms, so the gateway's logs are also compliance evidence. Use caching and batching (AIPRO 2) where the same prompt repeats.</p>
+
+</article>
+
 <article class="entry" id="career-2026-12-03">
 <h3>Study plan, Thu 3 Dec 2026 (IST)</h3>
 
