@@ -2758,7 +2758,7 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 3, Day 2)</h4>
+<h4>8-week roadmap (you are here: Week 3, Day 3)</h4>
 <div class="tw"><table>
 <tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
 <tr><td>1 (19 to 25 Nov)</td><td>Linux production troubleshooting, networking and shell scripting | Git and GitHub workflows</td><td>A written CPU, memory and disk diagnosis with an idempotent script; a repository with protected branches and a review checklist</td></tr>
@@ -2770,10 +2770,719 @@ print(msg.content[0].text)</code></pre>
 <tr><td>7 (31 Dec to 6 Jan)</td><td>DevSecOps and cloud security | SRE (SLI, SLO, incident response, DR), FinOps</td><td>An SBOM and policy-as-code gate in the pipeline; an SLO with an error budget; a disaster recovery drill report</td></tr>
 <tr><td>8 (7 to 13 Jan 2027)</td><td>Platform engineering, high-availability design, AIOps | Interview and leadership readiness, 90-day senior plan</td><td>An internal platform design document; a 90-day plan reviewed with your mentor</td></tr>
 </table></div>
-<p class="meta">Progress: 16 of 56 study days, today included. Tool classes completed: 28. Weekends carry revision and assessment.</p>
+<p class="meta">Progress: 17 of 56 study days, today included. Tool classes completed: 32. Weekends carry revision and assessment.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-05">
+<h3>Study plan, Sat 5 Dec 2026 (Week 3, Day 3, weekend)</h3>
+<p class="meta">Teacher's note: today is Saturday. Read the two classes slowly, do the labs on a throwaway cluster or VM, and finish with the weekend assessment at the end. Do not open a solution until you have written your own answer.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 3, Day 3 of 8</strong> (Saturday 5 Dec 2026, weekend). Week 3 runs 3 to 9 Dec.</p>
+<ul>
+<li><strong>Week 3 themes:</strong> Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades.</li>
+<li><strong>Covered this week:</strong> 1 Dec OpenTelemetry and secrets management; 2 Dec systemd and Linux networking (conntrack); 3 Dec Kubernetes node lifecycle and RBAC; 4 Dec Jenkins and CI/CD design.</li>
+<li><strong>Today's two classes:</strong> container runtime internals (namespaces, cgroups v2, rootless Docker) and Kubernetes upgrades with version skew. Docker in production and Kubernetes in production were covered on 22 Nov, so today we go one layer deeper rather than repeat them.</li>
+<li><strong>What comes next:</strong> Kubernetes networking and the troubleshooting flow (Services, DNS, NetworkPolicy) on Monday 7 Dec, then Terraform in production in Week 4.</li>
+<li><strong>Weekend:</strong> the weekly revision and the assessment are in section 11 at the end of this entry.</li>
+<li><strong>Progress:</strong> 17 of 56 study days (today included). Tool classes: 30 before today, 32 after today's two.</li>
+</ul>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<div class="lesson">
+<h3>Class A (1 of 2): Container runtime internals: namespaces, cgroups v2 and rootless Docker</h3>
+
+<p><strong>Objective.</strong> By the end you can explain what a container is at kernel level, prove which limits really apply to a running container, and choose rootful or rootless Docker for a host, with reasons you can defend in a design review.</p>
+
+<p><strong>Theory, from the fundamentals.</strong> A container is an ordinary Linux process running on the host kernel. Three kernel features make it look isolated. <em>Namespaces</em> change what a process can see: PID, network, mount, UTS (hostname), IPC, user and cgroup. <em>Control groups (cgroups)</em> limit and account for what it can use: CPU, memory, I/O and the number of processes. <em>Capabilities, seccomp and Linux Security Module profiles</em> limit which privileged system calls it can make. Docker, containerd and runc are the tools that assemble these pieces. Once you see this, many tickets become easy. "The container cannot see the host process" is a PID namespace fact. "The container was OOM-killed at 256 MiB" is a memory cgroup fact. Modern Ubuntu hosts use cgroup v2, which has one unified hierarchy and files such as <code>memory.max</code> and <code>cpu.max</code>.</p>
+
+<pre><code>host kernel (one kernel shared by every container)
+  |
+  +-- cgroup v2 tree   /sys/fs/cgroup/system.slice/docker-&lt;id&gt;.scope
+  |      memory.max = 268435456     (256 MiB)
+  |      cpu.max    = 50000 100000  (0.5 CPU)
+  |
+  +-- container init process (host PID 48213)
+         PID namespace:   the process sees itself as PID 1
+         net namespace:   its own eth0, joined to docker0 by a veth pair
+         mnt namespace:   the root filesystem built from image layers
+         user namespace:  only in rootless mode, or with userns-remap
+</code></pre>
+
+<p><strong>Rootless, and why it matters.</strong> The Docker documentation says rootless mode "lets you run the Docker daemon and containers as a non-root user to mitigate potential vulnerabilities in the daemon and the container runtime." <span class="tag ok">Confirmed</span> <a href="https://docs.docker.com/engine/security/rootless/">Docker rootless mode</a>. The same page requires at least 65,536 subordinate UIDs and GIDs in <code>/etc/subuid</code> and <code>/etc/subgid</code>, plus the <code>newuidmap</code> and <code>newgidmap</code> helpers. <span class="tag ok">Confirmed</span>. Ubuntu 24.04 and later restrict unprivileged user namespaces by default, so rootless setup can fail until you allow it through AppArmor or a sysctl. <span class="tag warn">Reported</span> <a href="https://docs.docker.com/engine/security/rootless/troubleshoot/">Docker rootless troubleshooting</a>.</p>
+
+<p><strong>Real companies.</strong> Most platform teams run rootful containerd or Docker on Kubernetes nodes, because the node is already a trusted root boundary and the kubelet needs root. Rootless matters on shared CI hosts and developer machines, where a malicious build should not become root on the host. Build tools that run without root (rootless BuildKit is one example) are where the Docker track and the CI track meet. <span class="tag info">Direction</span> practice, not a fact about one company.</p>
+
+<pre><code># 1. Which cgroup version does this host use? (cgroup2fs means v2)
+stat -fc %T /sys/fs/cgroup
+
+# 2. The limits a container really gets, read from inside it
+docker run --rm --memory=256m --cpus=0.5 alpine \
+  sh -c 'cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max'
+# expected: 268435456 and "50000 100000"
+
+# 3. A running container's namespaces, from the host
+docker run -d --name ns-demo alpine sleep 300
+PID=$(docker inspect -f '{{.State.Pid}}' ns-demo)
+sudo ls -l /proc/$PID/ns/
+docker exec ns-demo ps -o pid,comm
+docker rm -f ns-demo
+
+# 4. Rootless prerequisites and setup (on a spare VM)
+sudo apt-get install -y uidmap
+grep "^$USER:" /etc/subuid /etc/subgid      # at least 65536 IDs per user
+dockerd-rootless-setuptool.sh install
+export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock
+docker info --format '{{.SecurityOptions}}'  # should mention rootless
+</code></pre>
+
+<p><strong>Pitfall I see in reviews.</strong> A limit that is silently not applied. Run command 2 every time you claim a limit works. If <code>memory.max</code> prints <code>max</code>, nothing is enforced and your load test proves nothing. In rootless setups this usually means the user session has no cgroup delegation from systemd. Check the rootless documentation for the cgroup notes before you trust a resource flag.</p>
+
+<p><strong>Lab (40 min).</strong></p>
+<ol>
+<li>On any Linux VM, run commands 1 and 2. Write down the two numbers and explain each one in a sentence.</li>
+<li>Run command 3. Confirm from the <code>ps</code> output that <code>sleep</code> is PID 1 inside the container, although it has a different host PID.</li>
+<li>Optional, on a spare VM: run command 4. Success means <code>docker info</code> reports rootless.</li>
+</ol>
+<p><strong>What success looks like.</strong> You can state the memory and CPU limit the kernel enforces, show it from inside the container, and say which namespace makes the process PID 1.</p>
+
+<p><strong>Assignment (small).</strong> Write a one-page note for your team's CI host: rootful or rootless, the commands you ran, the exact <code>memory.max</code> value you read, and the risk you accepted. Acceptance check: the note states what would stop a container from exceeding its memory limit, and it names the one setting you would check first if a limit showed <code>max</code>.</p>
+</div>
+
+<div class="lesson">
+<h3>Class B (2 of 2): Kubernetes upgrades: version skew, deprecated APIs and PodDisruptionBudget-safe drains</h3>
+
+<p><strong>Objective.</strong> Plan a one-minor-version upgrade that causes no failed requests. You will set preflight gates, follow the skew rules, drain nodes without breaking your PodDisruptionBudgets (PDBs) and write down the rollback path before you start.</p>
+
+<p><strong>Theory, from the fundamentals.</strong> Kubernetes components are allowed to differ by a few versions, and the official rules decide the upgrade order. The Version Skew Policy says <code>kubelet</code> must not be newer than <code>kube-apiserver</code>, and that a kubelet may be up to three minor versions older than the API server (older kubelets below 1.25 had a two-version limit). <span class="tag ok">Confirmed</span> <a href="https://kubernetes.io/releases/version-skew-policy/">Kubernetes Version Skew Policy</a>. The same page says <code>kubectl</code> works within one minor version either side of the API server, and that project policies require the API server not to skip minor versions when you upgrade. <span class="tag ok">Confirmed</span>. So the order is: control plane first, one minor version at a time, then the nodes. You may run old nodes for a while, but that window is where surprises happen.</p>
+
+<pre><code>Preflight gates        Control plane                 Node pools (zone by zone)       Verify
+---------------        -------------                 -------------------------       ------
+deprecated APIs = 0    apiserver 1.N -&gt; 1.N+1        cordon, drain (PDB honoured)    error rate flat
+add-ons compatible     scheduler, controller-manager  replace or upgrade one node     PDB allowed disruptions &gt;= 1
+etcd or state backup   (no minor-version skipping)   uncordon, then the next node   smoke tests pass
+</code></pre>
+
+<p><strong>Deprecated APIs are the silent break.</strong> Each Kubernetes release publishes a Deprecated API Migration Guide, and objects that use a removed API stop working after the upgrade. The API server also exposes a metric: since v1.19, a request to a deprecated endpoint sets the gauge <code>apiserver_requested_deprecated_apis</code> to 1. <span class="tag ok">Confirmed</span> <a href="https://kubernetes.io/docs/reference/using-api/deprecation-policy/">Kubernetes deprecation policy</a>. Check the metric and the migration guide before you start, not after. Audit events for deprecated calls carry the annotation <code>k8s.io/deprecated: "true"</code>, which tells you which client still uses the old API. Your Helm charts and GitOps repositories can hold the old API version even when the cluster has been quiet for weeks.</p>
+
+<p><strong>Real companies.</strong> Managed services upgrade the control plane for you (EKS, AKS, GKE), but node groups, add-ons and your own deprecated manifests stay with you. A common pattern is the blue/green node pool: create a new pool at the new version, cordon and drain the old pool zone by zone, verify, and delete the old pool. Keep a rollback pool until the new one has run for a full business cycle.</p>
+
+<pre><code># Preflight: what runs, and is anything deprecated still in use?
+kubectl version
+kubectl get nodes -o custom-columns=NAME:.metadata.name,KUBELET:.status.nodeInfo.kubeletVersion
+kubectl get --raw /metrics | grep apiserver_requested_deprecated_apis | head
+
+# PDBs: will a drain be allowed to proceed?
+kubectl get pdb -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,ALLOWED:.status.disruptionsAllowed
+
+# Drain one node safely, upgrade or replace it, bring it back
+kubectl cordon node-2
+kubectl drain node-2 --ignore-daemonsets --delete-emptydir-data --timeout=10m
+#   ... upgrade or replace the node ...
+kubectl uncordon node-2
+</code></pre>
+
+<p><strong>Pitfalls I see in reviews.</strong> A PDB with <code>minAvailable</code> equal to the replica count. Its <code>ALLOWED</code> value is 0, so every drain hangs until someone force-deletes pods. The opposite mistake is a one-replica service with no PDB at all, which drops every request during a drain. Also check that every node pool has a PodDisruptionBudget story, not only the flagship service.</p>
+
+<p><strong>Lab (50 min).</strong></p>
+<ol>
+<li>Create a kind cluster with two workers using this config, then deploy a two-replica nginx Deployment with a PDB of <code>minAvailable: 1</code>.
+<pre><code>kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+- role: worker</code></pre></li>
+<li>Run the preflight block. Record the versions and the deprecated-API metric (it may be empty, which is a good answer).</li>
+<li>Run a loop that prints the Service endpoints every two seconds, then drain one worker. The drain should succeed and the endpoints should move to the other worker.</li>
+<li>Change the PDB to <code>minAvailable: 2</code>, then drain again. The drain must be blocked with a message that the eviction would violate the pod's disruption budget. Uncordon the node afterwards.</li>
+</ol>
+<p><strong>What success looks like.</strong> You can explain both drain outcomes, and you can say in one sentence why <code>minAvailable: 2</code> with two replicas is a trap.</p>
+
+<p><strong>Assignment (small).</strong> Write a one-page upgrade plan from one minor version to the next for a cluster you own or a made-up one. Include the preflight gates, the order of components, the drain policy, the rollback path and a stop threshold (for example, error rate above 1 percent for 5 minutes stops the upgrade). Acceptance check: the plan names the skew rule that sets the order, and it lists the deprecated-API check you ran.</p>
+</div>
+<h4>3. SCENARIO PRACTICE</h4>
+<p class="meta">Two training cases. Both are composite scenarios written for practice; the names, numbers and timings are invented. Solve each one on paper before you open the solution.</p>
+
+<div class="box" style="--c:#0e7490">
+<h4>Scenario 11 (today's tools): the restore drill passed, and the database is empty</h4>
+<p><strong>Setting.</strong> The orders team backs up its production Kubernetes namespace nightly with Velero at 02:00 IST. Backups go to an S3 bucket in ap-south-1 with a 30-day retention. Today, at 10:00 IST, the platform team ran the quarterly disaster-recovery drill: restore the 4 Dec backup into a drill namespace on the staging cluster.</p>
+<pre><code>$ velero backup get
+NAME                   STATUS     ERRORS  WARNINGS  CREATED
+orders-20261203-0200   Completed  0       0         2026-12-03 02:00 IST
+orders-20261204-0200   Completed  0       0         2026-12-04 02:00 IST
+
+$ velero restore create --from-backup orders-20261204-0200 --namespace-mappings orders:orders-drill
+$ velero restore get
+orders-drill-xxxx      Completed  0       0
+
+$ kubectl -n orders-drill get pods
+orders-api-7c9f        1/1  Running  0  6m
+orders-db-0            1/1  Running  0  6m
+
+$ curl -s https://orders-drill.internal/healthz
+{"status":"ok","db":"connected"}
+
+$ kubectl -n orders-drill exec orders-db-0 -- psql -U app -c 'select count(*) from orders;'
+ count
+-------
+     0</code></pre>
+<p><strong>Constraints.</strong> The stated targets are RTO 60 minutes and RPO 24 hours. The drill must not touch production. The drill summary has already been posted to the CTO's office as "restore passed, all green". Your name is on the drill.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>What does "Completed, 0 errors, 0 warnings" prove about the backup, and what does it leave unproven?</li>
+<li>Which single command tells you whether the database volume's data was in the backup at all?</li>
+<li>What do you tell the CTO's office today, and what must change so that the next drill cannot pass with an empty table?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: read what the backup really contains.</strong> Velero's status tells you whether the objects it selected were stored. It does not tell you whether the bytes in the volume were stored. Look at the volume section:</p>
+<pre><code>velero backup describe orders-20261204-0200 --details
+#   ...
+#   Persistent Volumes: &lt;none included&gt;
+#   (no Pod Volume Backups section)</code></pre>
+<p>There is no volume data in the backup. The PersistentVolumeClaim objects were stored, so the restore recreated an empty claim. The database started on an empty volume.</p>
+
+<p><strong>Step 2: find out why no volume data was captured.</strong> Velero copies volume data in one of two ways. Either it takes a CSI volume snapshot, or it uses file-system backup for pods that opt in. Check both:</p>
+<pre><code>kubectl -n orders get pod orders-db-0 -o jsonpath='{.metadata.annotations}'
+#   no backup.velero.io/backup-volumes annotation, so no file-system backup
+kubectl get volumesnapshotclass -o yaml | grep -i velero
+#   no velero.io/csi-volumesnapshot-class label, so CSI snapshots were skipped</code></pre>
+<p>Neither mechanism was configured for this database. The schedule was built to back up Kubernetes objects, and nobody asked the question "where do the bytes go?"</p>
+
+<p><strong>Step 3: explain why the drill looked healthy.</strong> The application runs <code>CREATE TABLE IF NOT EXISTS</code> at startup, so it boots happily on an empty database. The health endpoint checks only that the database connection works. Pods were Running, the health check returned OK and the restore reported Completed. Each signal was true, and the combined conclusion was wrong. This is the most important lesson in the scenario.</p>
+
+<p><strong>Step 4: establish the real recovery position.</strong> Check older backups for volume data. If none of the retained backups has volume content, the honest recovery position for orders-db is "no data-level recovery exists", and the RPO is unknown, not 24 hours. Write that down before anyone argues about it.</p>
+
+<p><strong>Step 5: act within your authority.</strong> Do not restore into production and do not sign off the drill. Tell the CTO's office the correction the same day. Then close the gap quickly with a database-consistent dump, agreed with the database owner, which is safer than a raw volume copy for a database:</p>
+<pre><code>kubectl -n orders exec orders-db-0 -- pg_dump -U app -Fc orders &gt; orders-20261205.dump
+# copy to encrypted storage with a retention label, then verify with pg_restore --list</code></pre>
+
+<p><strong>Root cause.</strong> The backup policy captured Kubernetes objects but not the database data. Backup status measured object capture, which the team read as data capture. The drill's acceptance test (pods Running, health OK) could not detect an empty database.</p>
+
+<p><strong>Long-term prevention.</strong> (1) For each stateful workload, choose and document the data path: CSI snapshots, file-system backup, or a database-native dump with WAL archiving. (2) Make the drill assert data: compare the newest <code>created_at</code> in the restored database with production, and fail if the gap is larger than the RPO. (3) Alert nightly when a backup has zero persistent volumes for a namespace that has PVCs. (4) Write the definition of "Completed" into the runbook: it means objects were captured, and data capture needs its own proof.</p>
+
+<h5>Document: DR drill report (sample, one page)</h5>
+<table>
+<tr><th>Field</th><th>Content</th></tr>
+<tr><td>Drill</td><td>DR-2026-Q4-orders: restore of namespace orders from backup orders-20261204-0200 into orders-drill (staging-restore cluster)</td></tr>
+<tr><td>Result</td><td>FAILED for orders-db (no data restored). Object restore PASSED. Corrected on 5 Dec 2026 after the summary had been sent.</td></tr>
+<tr><td>Owner</td><td>Platform SRE lead (drill owner); orders service owner (database data path)</td></tr>
+</table>
+<h5>Summary</h5>
+<p>The drill restored all Kubernetes objects for the orders namespace. The database volume was restored empty because the backup stored no volume data. The initial "all green" summary was wrong and has been corrected.</p>
+<h5>Impact</h5>
+<p>No production impact. The drill ran in staging-restore. The real impact is a false assurance: for orders-db, no tested recovery existed for at least the retained backup period. Estimated exposure: the full order history if production storage failed.</p>
+<h5>Timeline (IST)</h5>
+<table>
+<tr><th>Time</th><th>Event</th></tr>
+<tr><td>10:00</td><td>Restore of orders-20261204-0200 started into orders-drill</td></tr>
+<tr><td>10:06</td><td>All pods Running; health endpoint returns OK</td></tr>
+<tr><td>10:15</td><td>"Restore passed" summary sent to the CTO's office</td></tr>
+<tr><td>10:20</td><td>Second engineer runs count(*) on orders: result 0</td></tr>
+<tr><td>10:40</td><td>Velero describe confirms no persistent volume data in backup; correction sent</td></tr>
+<tr><td>12:30</td><td>Database-consistent dump completed and verified with pg_restore --list</td></tr>
+</table>
+<h5>Root cause</h5>
+<p>The schedule protected objects and not volume data, because neither CSI snapshots nor file-system backup was configured for orders-db. Backup status and the drill's health checks reported success for objects only.</p>
+<h5>Resolution</h5>
+<p>Dump taken and verified. Drill result corrected. The data path for orders-db is being chosen by the database owner (see action items).</p>
+<h5>Action items</h5>
+<table>
+<tr><th>Action</th><th>Owner</th><th>Due</th></tr>
+<tr><td>Choose and configure the data path for orders-db (logical dump with WAL archiving, or CSI snapshot with the database flushed)</td><td>Orders DB owner</td><td>12 Dec 2026</td></tr>
+<tr><td>Add an assertion to the drill: restored newest created_at must be within the RPO of production</td><td>Platform SRE lead</td><td>15 Dec 2026</td></tr>
+<tr><td>Nightly alert when a namespace with PVCs has a backup with zero persistent volumes</td><td>Platform SRE</td><td>18 Dec 2026</td></tr>
+<tr><td>Update the DR runbook: define Completed as object capture only</td><td>Platform SRE lead</td><td>10 Dec 2026</td></tr>
+<tr><td>Re-run the full drill with data assertion and record measured RTO and RPO</td><td>Drill owner</td><td>Next quarterly drill</td></tr>
+</table>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Scenario 12 (senior level): the flash sale, capacity and the failover decision</h4>
+<p><strong>Setting.</strong> A flash sale starts at 20:00 IST. Traffic to the checkout service rises about six times in ten minutes. The HPA for checkout is set to minimum 6 and maximum 60 replicas at 60 percent CPU. Pods scale, but latency climbs.</p>
+<pre><code>$ kubectl -n checkout get hpa checkout
+NAME       REFERENCE          TARGETS   MINPODS  MAXPODS  REPLICAS
+checkout   Deployment/checkout  78%/60%   6        60       60
+
+$ kubectl -n checkout get pods --field-selector=status.phase=Pending | wc -l
+35
+
+$ kubectl -n checkout describe pod checkout-7d9-x2k | grep -A4 Events
+  Warning  FailedScheduling  0/24 nodes are available: 24 Insufficient cpu.
+
+Cluster autoscaler log (20:12)
+  scale-up skipped: node group ng-ap-south-1a reached max size (12)
+  node group ng-ap-south-1b: InsufficientInstanceCapacity for m6i.2xlarge
+  node group ng-ap-south-1c: min 0, max 12, spot only, desired 0
+
+Dashboard
+  checkout p99 latency  300 ms at 19:50  -&gt;  4.1 s at 20:14
+  checkout 5xx          0.2% -&gt; 3.8%</code></pre>
+<p><strong>Constraints.</strong> No change freeze exception has been granted for this window. The warm standby in ap-southeast-1 runs at 2 replicas and its database replica is 40 seconds behind. The EC2 vCPU quota for the account is 512 in ap-south-1, and current usage is unknown. You have 20 minutes before the business asks for a failover decision.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>The HPA wants 60 pods and the cluster cannot place 35 of them. Which layer is the real bottleneck, and how do you prove it with commands?</li>
+<li>Should you fail over now? List the conditions that must hold first, and the data risk you accept if you do.</li>
+<li>What changes after the sale so that the same plan does not fail in January?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: the HPA is doing its job.</strong> Desired replicas are at maximum and the pods are Pending. Scaling policy is not the problem, so do not change the HPA first. Confirm with the events, which name the resource: <code>Insufficient cpu</code> means the nodes lack capacity, not that the scheduler is confused.</p>
+
+<p><strong>Step 2: why the cluster cannot add nodes.</strong> The autoscaler log gives three separate causes. Node group 1a is at its maximum of 12. Node group 1b cannot get the instance type it needs (InsufficientInstanceCapacity). Node group 1c is spot-only at desired 0, so it adds nothing when spot capacity is short. Check the account-level ceiling too:</p>
+<pre><code>aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A --region ap-south-1
+# Running On-Demand Standard instances (vCPU). Compare usage with the quota.
+kubectl -n kube-system logs deploy/cluster-autoscaler | grep -iE "scale-up|max size|capacity" | tail -40</code></pre>
+<p>Quota usage is the question to answer during the incident. If usage is near 512, a quota increase will not arrive in time, so do not wait for it.</p>
+
+<p><strong>Step 3: act in the next 15 minutes.</strong> Raise the maximum of group 1a and add capacity in group 1c as on-demand for the checkout path. Start a quota increase request in parallel, and treat it as a long-running request, not a fix. Deploy overprovisioning: low-priority placeholder pods that the scheduler evicts for real pods, so new replicas start on warm nodes. Turn off non-critical features behind their flags (for example recommendations) to free CPU for checkout.</p>
+
+<p><strong>Step 4: the failover decision.</strong> Failing over to ap-southeast-1 with a 40-second replication lag is a data decision, not a capacity decision. Fail over only if three conditions hold: the primary cannot reach roughly 40 ready checkout pods within 15 minutes; the standby has been scaled to match; and the business accepts that orders written in the last 40 seconds may need reconciliation. Record the decision and its owner in the incident channel.</p>
+
+<p><strong>Root cause.</strong> Capacity was planned on average traffic, not on a six-times event. One node group carried the maximum in a single zone, one zone had a capacity shortage on the chosen instance type, and the spot-only group could not help. The account quota was never compared with the planned peak.</p>
+
+<p><strong>Long-term prevention.</strong> (1) Plan capacity per event: peak multiplier, instance-type diversity across at least three zones, and an on-demand floor for critical services. (2) Load-test the checkout path at six times the normal rate every quarter. (3) Put quota headroom on a dashboard and review it monthly. (4) Keep overprovisioning sized for the first two minutes of a surge, and set the failover trigger in the runbook before the sale, not during it.</p>
+
+<h5>Document: Incident report (sample, one page)</h5>
+<table>
+<tr><th>Field</th><th>Content</th></tr>
+<tr><td>Incident</td><td>INC-2026-1205-02: checkout latency and errors during flash sale scale-up</td></tr>
+<tr><td>Severity</td><td>SEV-1 (checkout degraded for customers, payments succeeding at reduced rate)</td></tr>
+<tr><td>Owner</td><td>Incident commander: on-call SRE. Checkout owner: fixes. Business owner: failover decision.</td></tr>
+</table>
+<h5>Summary</h5>
+<p>At 20:00 traffic rose six times. The HPA requested 60 replicas but 35 could not be scheduled because node groups were at their maximum, one zone lacked the instance type, and the spot group could not scale. p99 latency reached 4.1 s and 5xx reached 3.8 percent. Capacity was restored by raising limits, adding on-demand capacity, and shedding non-critical features. Failover was not triggered.</p>
+<h5>Impact</h5>
+<p>About 26 minutes of degraded checkout (20:08 to 20:34 IST). Payment success dropped to 91 percent during the peak. Customer impact is being estimated from payment logs.</p>
+<h5>Timeline (IST)</h5>
+<table>
+<tr><th>Time</th><th>Event</th></tr>
+<tr><td>20:00</td><td>Sale starts; traffic rises to six times normal</td></tr>
+<tr><td>20:08</td><td>p99 above 1 s; 35 pods Pending; SEV-1 declared</td></tr>
+<tr><td>20:12</td><td>Autoscaler log shows group max, zone capacity and spot causes</td></tr>
+<tr><td>20:16</td><td>Group 1a max raised; on-demand floor added in group 1c</td></tr>
+<tr><td>20:21</td><td>Non-critical features disabled by flag; overprovisioning deployed</td></tr>
+<tr><td>20:34</td><td>All checkout pods Ready; p99 back under 600 ms</td></tr>
+<tr><td>20:40</td><td>Failover considered and declined; replication lag and capacity both recorded</td></tr>
+</table>
+<h5>Root cause</h5>
+<p>Capacity plan based on average traffic; single maximum in one zone; zone-specific instance shortage; spot-only group with a zero minimum; quota headroom not measured against the peak.</p>
+<h5>Resolution</h5>
+<p>Limits and on-demand capacity raised; features shed; overprovisioning in place for the rest of the sale; failover declined with recorded reasons.</p>
+<h5>Action items</h5>
+<table>
+<tr><th>Action</th><th>Owner</th><th>Due</th></tr>
+<tr><td>Spread every node group across three zones with at least two instance types</td><td>Platform SRE lead</td><td>19 Dec 2026</td></tr>
+<tr><td>Quota headroom dashboard for ec2 vCPU, reviewed monthly</td><td>FinOps and platform</td><td>15 Dec 2026</td></tr>
+<tr><td>Quarterly six-times load test of checkout with latency SLO gate</td><td>Checkout owner</td><td>Next quarter</td></tr>
+<tr><td>Write the failover trigger and the data-lag rule into the sale runbook before the next event</td><td>Incident commander</td><td>10 Dec 2026</td></tr>
+</table>
+</details>
+</div>
+<h4>4. INTERVIEW PRACTICE (behavioural, managerial, STAR)</h4>
+<p class="meta">Three scenario-based questions. Answer each in two minutes using STAR (Situation, Task, Action, Result), then open the model answer. Replace my example with your own real experience; interviewers can tell a rehearsed story from a remembered one.</p>
+
+<div class="box" style="--c:#7c3aed">
+<h4>Question 1: "Tell me about a time a release deadline pushed you toward an unsafe change. What did you do?"</h4>
+<details><summary>Show answer</summary>
+<p><strong>Structure.</strong> <em>Situation:</em> one or two sentences on the deadline, the service and the risk you saw. <em>Task:</em> what you were responsible for. <em>Action:</em> the steps below, in order. <em>Result:</em> a number, and what you changed afterwards.</p>
+<ol>
+<li><strong>Stop and state the risk in numbers.</strong> "The change skips the canary stage and touches the connection pool; if it misbehaves, we have no automatic rollback for 40 minutes."</li>
+<li><strong>Offer options, not refusals.</strong> A smaller release behind a feature flag, or the same release with a canary and a rollback rehearsal. Deadlines usually bend for a safer version of the same delivery.</li>
+<li><strong>Escalate the decision to its owner.</strong> The release manager or product owner decides whether to accept the risk. You make the risk visible in writing, in the channel where the decision happens.</li>
+<li><strong>Record the decision.</strong> Who accepted what risk, with what mitigation. Put it in the change record.</li>
+<li><strong>Result.</strong> For example: the flagged release shipped on time, the canary caught a pool regression at 5 percent traffic, and the team added a pipeline check for that setting.</li>
+</ol>
+<p><strong>What the interviewer is checking.</strong> Judgment under pressure, clear escalation, and whether you make the risk visible rather than fighting quietly or saying yes silently. Heroics are a weak answer.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#7c3aed">
+<h4>Question 2: "A developer lead asks you to bypass the change freeze for a hotfix at 18:00 on a Friday. What do you do?"</h4>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Classify the problem first.</strong> Is it customer-facing, is data at risk, and what does the customer see? Ask for the incident ticket. A missing ticket is a signal.</li>
+<li><strong>Use the emergency change path, which almost every mature company has.</strong> It is a documented route with a named approver, a smaller blast-radius rule and a mandatory review afterwards. Offer that path explicitly, so the lead does not feel refused.</li>
+<li><strong>Ask for the minimum change.</strong> One config value, one image digest, one rollback. Check that the hotfix can be reverted in five minutes.</li>
+<li><strong>Involve the freeze owner.</strong> Loop in the release manager or the change advisory contact so that the approval is theirs, not yours.</li>
+<li><strong>Document it.</strong> The record shows the reason, the approver, the diff, the verification steps and the rollback. Schedule the post-change review for Monday.</li>
+</ol>
+<p><strong>What the interviewer is checking.</strong> Whether you know the emergency path exists, whether you can say no calmly while offering a fast yes, and whether you protect the people who approve changes. A candidate who says "I would just do it to help" fails this question.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#7c3aed">
+<h4>Question 3: "You join a team with 14 alerts a night and on-call is burning people out. What do you do in your first 30 days?"</h4>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Days 1 to 7: measure, do not change.</strong> For a month of pages, count alerts per night, the share that needed a human action, and the mean time to acknowledge. Show the team the numbers before you propose anything.</li>
+<li><strong>Days 8 to 14: remove the noise.</strong> Delete or downgrade alerts that never led to action. Route non-urgent alerts to a ticket queue instead of a pager. Add a 10-minute hold on flapping alerts.</li>
+<li><strong>Days 15 to 21: write runbooks for the top five alerts.</strong> Each one links to a dashboard, lists three checks and says when to escalate. Runbooks turn a 2 am investigation into a 10-minute task.</li>
+<li><strong>Days 22 to 30: page on symptoms, not causes.</strong> Move to SLO-based paging, for example a fast burn of the error budget, and keep cause alerts as tickets.</li>
+<li><strong>Report the trend.</strong> Pages per week, actionable percentage, and hours of sleep lost are the three numbers to share with the manager.</li>
+</ol>
+<p><strong>What the interviewer is checking.</strong> Whether you fix the system rather than the people, whether you use data before opinions, and whether you can make on-call sustainable. Senior engineers are judged on the health of the rotation as much as on their own pager.</p>
+</details>
+</div>
+
+<h4>5. INDUSTRY PULSE</h4>
+<p class="meta">Two recent production incidents, checked against the primary sources I could reach. Where only press or tracker coverage exists, the label says so. The Microsoft 365 outage was already summarised in the 28 Nov entry; this entry adds the root cause and the final report, which is what changed.</p>
+
+<div class="box" style="--c:#b91c1c">
+<h4>Incident 1: Microsoft 365 networking gateway, 12 to 13 Nov 2026 (root cause published 15 and 20 Nov)</h4>
+<p><strong>What happened.</strong> A global outage affected many Microsoft 365 services because the networking gateway servers that front them became unresponsive. Microsoft's preliminary report was dated 15 Nov; the final report followed on 20 Nov. <span class="tag warn">Reported</span> <a href="https://www.theregister.com/2026/11/16/microsoft-blames-monster-email-outage-on-software-defect-introduced-in-july-fix/5310026">The Register, 16 Nov 2026</a>; <a href="https://bleepingcomputer.com/news/microsoft/microsoft-says-months-old-bug-caused-global-microsoft-365-outage">BleepingComputer, root cause coverage</a>. I did not reach Microsoft's own report, so the figures come from press coverage of it.</p>
+<p><strong>Root cause.</strong> A fix deployed to the gateway servers in July 2026 contained a latent defect. It passed load testing and ran for more than three months without visible impact. Three factors then combined: traffic moved to the primary gateway after Teams failed over, about 14 percent of gateway capacity was already down from a separate issue the day before, and the defect itself. Microsoft says the conditions alone would not have caused the outage without the defect. <span class="tag warn">Reported</span> (per press coverage of the report).</p>
+<p><strong>Impact.</strong> Enterprise mail was queued and delivered after recovery. Some delayed consumer messages expired. Service recovery was reached on 13 Nov and formal resolution on 14 Nov. One press account says more than 80 percent of the gateway servers became unresponsive; check Microsoft's report before you quote that figure. <span class="tag bad">Unverified</span> as a number.</p>
+<p><strong>Prevention, as reported.</strong> Better change auditing, improved recovery procedures and additional spare capacity. <span class="tag warn">Reported</span>.</p>
+<p><strong>Lesson.</strong> A change can pass testing and months of soak and still be latent. Two things protect you: a rollback path you have rehearsed, and capacity headroom that survives losing a component. A change that is safe at 70 percent load can fail at 95 percent. Ask: "What is our headroom when the component next to this one fails?"</p>
+</div>
+
+<div class="box" style="--c:#b91c1c">
+<h4>Incident 2: GitHub, four degraded incidents on 25 Nov 2026 (Issues, Pull Requests, Actions, Git operations)</h4>
+<p><strong>What happened.</strong> A tracker records four separate incidents that day, affecting Issues, Pull Requests, Actions and Git operations, with staggered recovery. Issues were mitigated around 16:32 UTC according to the tracker, and other services recovered later. <span class="tag warn">Reported</span> <a href="https://uptimerobot.com/is-it-down/github/2026-11-25/">Uptime Robot status history, 25 Nov 2026</a>; <a href="https://www.neowin.net/news/hundreds-report-github-outage-as-website-is-currently-down/">Neowin</a>.</p>
+<p><strong>Root cause.</strong> The tracker attributes the incident to high database load. <span class="tag bad">Unverified</span>: the tracker's own timeline is internally inconsistent in places, and I did not find a GitHub root-cause analysis for this date. GitHub's own status page and its monthly availability report are the place to confirm.</p>
+<p><strong>Impact for you.</strong> Any pipeline that needs GitHub to fetch code, check out a repository or pull a workflow stalls, and so does every deploy that depends on it. Teams that cache dependencies and mirror their base images kept moving.</p>
+<p><strong>Lesson.</strong> Your delivery path has a SaaS dependency, and you must plan for it. Write a break-glass deploy procedure that does not need the SaaS: the artifact and digest from the last green build, the registry you can reach, and the named approver. Test it once a quarter. This connects to the runner starvation scenario from the recap cycle.</p>
+</div>
+
+<div class="box" style="--c:#b91c1c">
+<h4>What companies expect from DevOps engineers now</h4>
+<ul>
+<li><span class="tag info">Direction</span> You own the change path end to end: pipeline gates, the rollback you have proved, and the evidence afterwards. A working script is not enough.</li>
+<li><span class="tag info">Direction</span> Cost and capacity literacy is now routine in senior interviews: quotas, spot risk, unit cost and headroom, not just "we use autoscaling".</li>
+<li><span class="tag info">Direction</span> Writing that drives action: a root cause with owners and due dates, and a drill report that states measured RTO and RPO. Our Scenario 11 shows the difference.</li>
+</ul>
+</div>
+
+<h4>6. AIOPS: automated troubleshooting</h4>
+<p><strong>How AI helps here.</strong> First-pass triage is the most repetitive part of an incident: read the <code>describe</code> output, the events, the last logs, and propose three ranked causes with the command that would confirm each. An assistant with read-only access can do that in seconds, and it is good at noticing the event that everyone scrolled past. <span class="tag info">Direction</span></p>
+<p><strong>One concrete prompt.</strong> Redact secrets and customer data before you paste anything.</p>
+<pre><code>You are assisting an on-call SRE. Input: kubectl describe pod and events for
+one pod, redacted. Task: list the top three causes ranked by evidence in the
+input. For each cause give (a) the evidence line that supports it, (b) one
+read-only command that would confirm or reject it, (c) what would change my
+mind. Do not propose any write, delete or restart command. Say "insufficient
+evidence" if the input cannot support a cause.</code></pre>
+<p><strong>Risks and guardrails.</strong></p>
+<ul>
+<li><strong>Anchoring.</strong> The first plausible cause becomes the story. Require the "what would change my mind" line, and check the rejected causes too.</li>
+<li><strong>Data exposure.</strong> Pasting logs can leak tokens and personal data. Use a redaction step and an approved tool, and never paste credentials.</li>
+<li><strong>Action without approval.</strong> Keep the assistant read-only. Any write goes through your normal change path with a human approver and a rollback.</li>
+<li><strong>Audit.</strong> Store the prompt, the output and the command you ran, so the post-incident review can see who decided what.</li>
+</ul>
+
+<h4>7. LAB CHECKLIST (tick in your own notes)</h4>
+<ul style="list-style:none;padding-left:0">
+<li>[ ] Class A lab: run commands 1 to 3 on a Linux VM; write down the memory.max and cpu.max values and the PID 1 check</li>
+<li>[ ] Class A optional: set up rootless Docker on a spare VM and confirm rootless in docker info</li>
+<li>[ ] Class A assignment: one-page CI host note with the limit you proved and the risk you accepted</li>
+<li>[ ] Class B lab: kind cluster with two workers, PDB minAvailable 1, drain succeeds; then minAvailable 2, drain is blocked</li>
+<li>[ ] Class B preflight: run the deprecated-API metric check and the PDB listing</li>
+<li>[ ] Class B assignment: one-page upgrade plan with gates, order, drain policy, rollback and stop threshold</li>
+<li>[ ] Scenario 11: write the one-line data assertion your drill should have had</li>
+<li>[ ] Scenario 12: write your three failover conditions in your own words</li>
+<li>[ ] Interview: rehearse the three STAR answers aloud, two minutes each</li>
+<li>[ ] AIOps: run the triage prompt on a redacted describe output you own, and check one "what would change my mind" line</li>
+<li>[ ] Career: say the lesson's sentence to your mentor or manager, or in front of a mirror</li>
+<li>[ ] Weekend: complete the self-assessment in section 11 without notes, then score it</li>
+</ul>
+
+<h4>8. CAREER: certifications worth doing, and how to use them</h4>
+<p>Certifications are a signal to a recruiter and a tool for you, but only the second matters for your next role. The four worth your time at 2 years 3 months are the Certified Kubernetes Administrator (CKA), an AWS associate-level architecture certificate, an Azure administrator associate certificate and the HashiCorp Terraform Associate. The CKA is performance-based: you fix a live cluster in a time limit, which is closer to your job than any multiple-choice exam. The Terraform Associate tests whether you understand state, modules and plans, which you should already know from Week 4 work.</p>
+<p>Use the certificate as a deadline for a project you would do anyway. Book the exam only after you have a lab that proves the objective, for example a multi-zone cluster you upgraded, or a Terraform module you tested. Check the exam guide on the vendor's official page before you book, because objectives and fees change, and I have not verified the current figures for this write-up.</p>
+<p>A common mistake is to collect three certificates and still be unable to explain a PodDisruptionBudget in a design review. Do the certificate second, and make the work the first thing you talk about in an interview. Put the proof in your portfolio: a repository, a runbook, and a drill report.</p>
+<p><strong>Say it like this (to a manager or CTO):</strong> "I am booking the CKA for the end of January, and the proof will be a pipeline-driven cluster upgrade with a rehearsed rollback that our team can reuse."</p>
+<p><strong>One skill-gap action for today.</strong> Set a 30-minute timer on a kind cluster. Break one Deployment (wrong image tag), one Service (wrong selector) and one PDB (minAvailable equal to replicas). Fix all three with kubectl alone, and write down the command that revealed each fault. If you cannot finish in 30 minutes, that is your gap.</p>
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS (cloud and tool basics)</h4>
+<p class="meta">Every tool is covered every day. Today's recap follows the pitfalls stage of the cycle for every tool (recap counter 15), so each row names a trap rather than a definition. The table lists 19 rows because the daily list names 19 items (it says 18 in the header; I kept every named item rather than merge two). Deeper blocks rotate three tools a day; GCP, Ansible and Prometheus and Grafana are today's three.</p>
+
+<h5>(a) Quick-recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc link</th></tr>
+<tr><td>Linux and shell</td><td>Without pipefail, a failing command in a pipeline is hidden by the last command's success.</td><td><code>set -o pipefail; false | true; echo "exit=$?"</code> prints exit=1</td><td><a href="https://www.gnu.org/software/bash/manual/bash.html">GNU Bash manual</a></td></tr>
+<tr><td>Git and GitHub</td><td>--force overwrites teammates' pushes; --force-with-lease refuses if the remote has moved.</td><td><code>git push --force-with-lease origin feature/x</code></td><td><a href="https://git-scm.com/docs/git-push">git push</a></td></tr>
+<tr><td>Jenkins</td><td>Double-quoted Groovy strings put secrets into the script text; single quotes let the shell read the variable.</td><td><code>sh 'curl -H "Authorization: Bearer $TOKEN" https://api.example.com/health'</code></td><td><a href="https://www.jenkins.io/doc/book/pipeline/">Jenkins Pipeline book</a></td></tr>
+<tr><td>CI/CD (GitHub Actions and GitLab CI)</td><td>A cache key without a lockfile hash serves stale dependencies until someone deletes the cache.</td><td><code>key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}</code></td><td><a href="https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows">GitHub Actions caching</a></td></tr>
+<tr><td>Docker</td><td>Tags such as latest can be moved under you; deploy by digest so the image cannot change.</td><td><code>docker inspect --format '{{index .RepoDigests 0}}' nginx:1.27</code></td><td><a href="https://docs.docker.com/reference/cli/docker/image/inspect/">docker image inspect</a></td></tr>
+<tr><td>Kubernetes</td><td>A PDB with minAvailable equal to the replica count allows zero disruptions, so drains hang.</td><td><code>kubectl get pdb -A</code> and read the ALLOWED column</td><td><a href="https://kubernetes.io/docs/tasks/run-application/configure-pdb/">Configure a PodDisruptionBudget</a></td></tr>
+<tr><td>Terraform</td><td>Index-based count shifts resources when an item is removed from the middle; for_each keys stay stable.</td><td><code>terraform state list</code>, then search the plan for "replaced"</td><td><a href="https://developer.hashicorp.com/terraform/language/meta-arguments/for_each">Terraform for_each</a></td></tr>
+<tr><td><span class="og-aws"></span> AWS</td><td>An explicit Deny in any policy, including an SCP, beats every Allow.</td><td><code>aws iam simulate-principal-policy --policy-source-arn &lt;role-arn&gt; --action-names s3:GetObject</code></td><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">IAM policy evaluation logic</a></td></tr>
+<tr><td><span class="og-azure"></span> Azure</td><td>RBAC assignments inherit downward: an Owner grant at subscription scope reaches every resource group.</td><td><code>az role assignment list --all --assignee &lt;object-id&gt; -o table</code></td><td><a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/overview">Azure RBAC overview</a></td></tr>
+<tr><td>GCP</td><td>The default Compute Engine service account has the Editor role on the project unless you change it.</td><td><code>gcloud iam service-accounts list --project=PROJECT_ID</code></td><td><a href="https://cloud.google.com/iam/docs/service-account-types">Google Cloud service account types</a></td></tr>
+<tr><td>Ansible</td><td>shell and command tasks break idempotency and check mode; use a module that describes the desired state.</td><td><code>ansible-playbook site.yml --check --diff</code></td><td><a href="https://docs.ansible.com/ansible/latest/user_guide/playbooks_checkmode.html">Ansible check mode</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>A label holding user IDs or raw URLs creates a new series per value and inflates memory.</td><td><code>topk(10, count by (__name__)({__name__=~".+"}))</code></td><td><a href="https://prometheus.io/docs/practices/naming/">Prometheus naming practices</a></td></tr>
+<tr><td>ELK and OpenSearch</td><td>Thousands of tiny shards consume heap and slow searches; roll over by size, not by count.</td><td><code>curl -s localhost:9200/_cat/shards?v</code></td><td><a href="https://opensearch.org/docs/latest/">OpenSearch documentation</a></td></tr>
+<tr><td>Python for DevOps</td><td>requests without a timeout can wait forever on a stalled connection.</td><td><code>requests.get(url, timeout=(3.05, 10))</code></td><td><a href="https://requests.readthedocs.io/en/latest/user/quickstart/#timeouts">requests quickstart: timeouts</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Automated prune can delete live resources when a manifest disappears from Git by mistake.</td><td><code>argocd app diff &lt;app&gt;</code> before you sync</td><td><a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD documentation</a></td></tr>
+<tr><td>DevSecOps</td><td>Scanners flood you with CVEs; triage by fix availability and reachability before you block a build.</td><td><code>trivy image --ignore-unfixed --severity HIGH,CRITICAL myapp:1.4.2</code></td><td><a href="https://trivy.dev/">Trivy documentation</a></td></tr>
+<tr><td>SRE (SLI and SLO)</td><td>Averages hide tail latency; define SLIs on percentiles of successful requests.</td><td><code>histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))</code></td><td><a href="https://sre.google/workbook/implementing-slos/">Google SRE Workbook: SLOs</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>Untagged resources cannot be charged to a team; enforce tags at creation, not in a monthly clean-up.</td><td><code>aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 --granularity MONTHLY --metrics UnblendedCost --group-by Type=TAG,Key=team</code></td><td><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/cost-alloc-tags.html">AWS cost allocation tags</a></td></tr>
+<tr><td>AI in DevOps</td><td>Model output is a proposal that sounds certain; verify with a server-side dry run before anything applies.</td><td><code>kubectl apply --dry-run=server -f change.yaml</code></td><td><a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_apply/">kubectl apply</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks (today's rotation: GCP, Ansible, Prometheus and Grafana)</h5>
+
+<h5>GCP: regional quotas that fail a scale-up</h5>
+<p><strong>What it is.</strong> Google Cloud limits resources per region as well as per project, for example vCPUs, IP addresses and disks. <strong>Why it matters.</strong> A scale-out that works in staging fails in production when the regional CPU quota is reached, which usually happens at peak. <strong>How it works.</strong></p>
+<pre><code>autoscaler wants +40 vCPUs  -&gt;  regional CPUs: usage 380 / limit 400
+                             -&gt;  creates 20 vCPUs, then "quota exceeded"</code></pre>
+<p>Check the regional metrics before the event: <code>gcloud compute regions describe europe-west2 --format="table(quotas.metric,quotas.usage,quotas.limit)"</code>. <strong>AI prompt.</strong> "Here is the output of gcloud compute regions describe for our production region and the peak pod count from last quarter. Estimate which quota metric fails first and list the requests to raise this week."</p>
+
+<h5>Ansible: force_handlers after a failed play</h5>
+<p><strong>What it is.</strong> A handler is a task, such as a service restart, that runs only when a notifying task reports a change. <strong>Why it matters.</strong> If the play fails after the config changed, the pending handler is skipped. The new configuration sits on disk and the old process keeps running, which is a quiet, dangerous state. <strong>How it works.</strong></p>
+<pre><code>- hosts: web
+  force_handlers: true     # run pending handlers even when a later task fails
+  tasks:
+    - name: render nginx config
+      ansible.builtin.template: {src: nginx.conf.j2, dest: /etc/nginx/nginx.conf}
+      notify: restart nginx</code></pre>
+<p><strong>AI prompt.</strong> "Here is my playbook and the failed run's output. Explain which handlers were pending, which were skipped, and the smallest change that makes the restart happen even after a failure. Do not change any other task."</p>
+
+<h5>Prometheus and Grafana: rate() windows shorter than the scrape cycle</h5>
+<p><strong>What it is.</strong> <code>rate()</code> turns a counter into a per-second rate over a range vector, and the official functions page says it extrapolates to the ends of the range to allow for missed scrapes. <span class="tag ok">Confirmed</span> <a href="https://prometheus.io/docs/prometheus/latest/querying/functions/">Prometheus query functions</a>. <strong>Why it matters.</strong> With a 1-minute scrape interval and a <code>[1m]</code> window, the range holds one or two samples, so the graph is noisy or empty. <strong>How it works.</strong></p>
+<pre><code>scrapes:   t0     t1     t2     t3     t4
+window [1m]: |--------------|  holds 1 or 2 samples  -&gt;  noisy rate
+window [4m]: |-----------------------------------|  holds about 4 samples  -&gt;  stable</code></pre>
+<p>A working rule many teams use is a window of at least four scrape intervals. <span class="tag info">Direction</span>, not an official limit. Example: <code>rate(http_requests_total{job="checkout"}[4m])</code>. <strong>AI prompt.</strong> "This dashboard panel uses rate() with a 1-minute window on a 1-minute scrape. Explain what the graph shows at low traffic, propose a window, and state the trade-off in reaction time for an alert."</p>
+
+<h5>(c) Recap questions (answers in the details)</h5>
+<ol>
+<li><strong>Your GCP scale-up fails at 19:40 with "quota exceeded", but the console shows 10 percent free CPUs. Which quota do you check, and why did the console mislead you?</strong>
+<details><summary>Show answer</summary>
+Check the regional quota for the specific metric (vCPUs in that region), with <code>gcloud compute regions describe</code>. Project-wide totals or a different metric, such as IP addresses or disks, can show headroom while the regional CPU quota is full. Request the increase in advance, and do not rely on it during an event.
+</details></li>
+<li><strong>An Ansible handler did not restart nginx after a play failed halfway. What option fixes the design, and what do you still need to fix?</strong>
+<details><summary>Show answer</summary>
+<code>force_handlers: true</code> runs pending handlers even when a later task fails. You still need to fix the failing task, check that the notify was reached, and confirm the restarted service loads the new configuration.
+</details></li>
+<li><strong>A Prometheus panel built on a 1-minute scrape with <code>rate(...[1m])</code> is noisy at night. What do you change, and what is the cost?</strong>
+<details><summary>Show answer</summary>
+Widen the range to about four scrape intervals, for example <code>[4m]</code>. The cost is slower reaction: a spike takes longer to show. For alerts, match the window to the time you are willing to wait, and keep a shorter window only where you have measured the noise.
+</details></li>
+</ol>
+
+<h4>10. AI PRO (professional level): reliability for AI features (fallbacks, rate limits, retries and SLOs)</h4>
+<p><strong>Concepts.</strong> An AI feature fails in four different ways. It can be rejected by a rate limit (HTTP 429), refused because the whole API is overloaded (HTTP 529), time out, or return an answer that is well-formed but wrong. The official error reference says a 429 with the <code>rate_limit_error</code> type means the organisation hit a rate limit, and the SDK waits as long as a <code>retry-after</code> header says. A 429 caused by a monthly spend cap has no <code>retry-after</code> header, so retrying will not help. A 529 <code>overloaded_error</code> means the API is temporarily overloaded across all users. <span class="tag ok">Confirmed</span> <a href="https://platform.claude.com/docs/en/api/errors">Claude API errors</a>.</p>
+<p><strong>Design pattern.</strong> Use a budgeted retry, then a fallback tier, then a degraded path. Each step has a deadline, so the request fails inside the user's patience. The degraded path can be a cached answer, a rule-based result or "try again later" with the reason stated. Never retry a tool call that has side effects unless the tool is idempotent (see the tool-use design lesson).</p>
+<p><strong>Trade-offs.</strong> Retries during a real overload amplify the problem: thousands of clients retrying together are a self-inflicted storm, so add jitter and a global budget. A cheaper fallback model keeps the feature alive but changes quality, so it must pass the same evaluation set before it is enabled. A strict SLO on the AI feature (for example, 95 percent of requests return a schema-valid answer within 6 seconds) is separate from the platform's uptime, and you should measure it separately.</p>
+<pre><code>import time, anthropic
+
+PRIMARY, FALLBACK = "claude-sonnet-5-5", "claude-haiku-5-5"
+client = anthropic.Anthropic(max_retries=2, timeout=20.0)   # sketch, not production
+
+def ask(prompt: str, budget_s: float = 12.0):
+    deadline = time.monotonic() + budget_s
+    for model in (PRIMARY, FALLBACK):
+        try:
+            msg = client.messages.create(model=model, max_tokens=512,
+                    messages=[{"role": "user", "content": prompt}])
+            return model, msg.content[0].text
+        except anthropic.APIError:            # 429, 529, 5xx, timeouts
+            if time.monotonic() > deadline:
+                break
+    return "fallback", degraded_answer(prompt)  # cached or rule-based path</code></pre>
+<p><strong>Failure modes to rehearse.</strong> A retry storm after a 529 wave. A spend-cap 429 at 03:00 that looks like a code bug. A silent quality drop because the fallback model answered and nobody logged which model served the request. A fallback loop when both tiers are throttled. A queue that grows until every answer is late.</p>
+<p><strong>Evaluation, security and cost notes.</strong> Log the model ID, retry count, latency and fallback use for every request, so a post-incident review can see what happened. Keep a per-tenant spend budget and alert at 80 percent of it. Do not send secrets or personal data to the model for this path, and redact before logging. Add the fallback model to the golden evaluation set before you allow it in production.</p>
+<p><strong>Read next.</strong> <a href="https://docs.claude.com/en/api/rate-limits">Claude API rate limits</a> <span class="tag warn">Reported</span>: limits are published per model class and tier, and the figures change, so read them from the page on the day you size a system.</p>
+<h4>11. WEEKEND LEARNING AND ASSESSMENT (Saturday 5 Dec)</h4>
+<p class="meta">Weekend rule: revise before you assess, and do not look at an answer before you have tried the question. The revision covers 30 Nov to 4 Dec, the topics since the last weekend assessment (28 and 29 Nov).</p>
+
+<h5>Weekly revision summary (30 Nov to 4 Dec)</h5>
+<div class="tw"><table>
+<tr><th>Day</th><th>Class A</th><th>Class B</th><th>The one thing to keep</th></tr>
+<tr><td>Mon 30 Nov</td><td>FinOps and cost optimisation</td><td>Platform engineering and Internal Developer Platforms</td><td>A cost guardrail is a default in the golden path, not a monthly report.</td></tr>
+<tr><td>Tue 1 Dec</td><td>OpenTelemetry and distributed tracing</td><td>Secrets management (Vault, Infisical, cloud secret stores)</td><td>Trace context and short-lived secrets are both about knowing where a request or credential came from.</td></tr>
+<tr><td>Wed 2 Dec</td><td>systemd at production depth</td><td>Linux networking: conntrack exhaustion and NAT</td><td>Restart limits and journal caps protect the host; conntrack tables fill silently.</td></tr>
+<tr><td>Thu 3 Dec</td><td>Kubernetes node lifecycle (NotReady, cordon, drain)</td><td>Kubernetes RBAC at production depth</td><td>A node problem is a lifecycle problem; least privilege for people and workloads is a review habit.</td></tr>
+<tr><td>Fri 4 Dec</td><td>Jenkins in production (controllers, agents, shared libraries)</td><td>CI/CD design with GitHub Actions and GitLab CI</td><td>Pin shared libraries, use least-privilege tokens, and gate production with an environment.</td></tr>
+</table></div>
+
+<h5>Important interview questions (9), with detailed answers</h5>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q1. How does the Kubernetes scheduler decide where a pod runs, and what makes a pod stay Pending?</h4>
+<details><summary>Show answer</summary>
+<p>The scheduler first filters nodes: it removes nodes that cannot run the pod because of resource requests, taints without matching tolerations, node selectors or affinity rules, volume constraints and topology rules. It then scores the remaining nodes and binds the pod to the best one. A pod stays Pending when no node passes the filters, or when a required volume cannot be attached. Read the reason in the event, for example "0/24 nodes are available: 24 Insufficient cpu" or "1 node(s) had untolerated taint". The answer is about the event text, not guesswork.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q2. What do readiness, liveness and startup probes protect against, and how do they go wrong?</h4>
+<details><summary>Show answer</summary>
+<p><strong>Readiness</strong> decides whether a pod receives Service traffic. <strong>Liveness</strong> decides whether the kubelet restarts the container. <strong>Startup</strong> holds off the other two while a slow application starts. The usual failure is a liveness probe that is too aggressive: a slow dependency makes the probe time out, the container restarts, and the restart makes the dependency slower. Use a startup probe for slow starts, keep liveness to "is the process stuck", and let readiness answer "can I serve a request now".</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q3. Helm or Kustomize: how does a platform team choose?</h4>
+<details><summary>Show answer</summary>
+<p>Helm is a templating and packaging tool with releases, versioned charts and a dependency model. It suits third-party software and a catalogue of reusable services. Kustomize overlays plain YAML with patches and no templates. It suits a small number of in-house services with environment differences. Many teams use both: Helm to install vendor charts, Kustomize or Helm values for the company's own services. The decision criterion is who edits the file and how often, not which tool is fashionable.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q4. What does a Terraform state lock protect against, and what changed with newer backends?</h4>
+<details><summary>Show answer</summary>
+<p>A lock stops two applies from writing the same state at the same time, which can corrupt it or produce a plan that is out of date. Older S3 backends used a DynamoDB table for the lock. Newer Terraform versions can lock S3 state with a lock file in the bucket (the <code>use_lockfile</code> option), so a table is not always needed. Confirm the behaviour in the backend documentation for your Terraform version before you remove a table, and keep state versioning on either way.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q5. What is an error budget policy, and what happens when the budget is spent?</h4>
+<details><summary>Show answer</summary>
+<p>An SLO sets a target, for example 99.9 percent of successful requests over 30 days. The error budget is the allowed failure, here 0.1 percent. A policy written before the incident says what the team does when the budget is spent: freeze risky changes, put reliability work first, and escalate to the owners. The policy matters more than the number, because without it the budget is a graph nobody acts on. Agree the policy with product and leadership in advance.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q6. How do you rotate a database password with zero downtime?</h4>
+<details><summary>Show answer</summary>
+<p>Use two credentials at once. Create the new user or password, deploy the application so it can accept either, switch the application to the new credential, confirm that no connections use the old one, and then revoke it. Keep the secret in a secrets manager with versions, and make the rotation a pipeline job with a rollback step. The failure to avoid is changing the password in the database before the application's secret is updated, which causes a hard outage.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q7. How do you run CI for pull requests from untrusted contributors safely?</h4>
+<details><summary>Show answer</summary>
+<p>Run the pull request workflow with no secrets and a read-only token, so untrusted code cannot reach cloud accounts or deploy keys. Do not run the untrusted code in a workflow that has the base repository's secrets, such as a <code>pull_request_target</code> workflow that checks out the pull request. Gate anything that needs secrets behind a maintainer's approval, and run the untrusted build on an isolated, ephemeral runner. Check the platform's current defaults in its changelog, because they change between releases.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q8. What is the blast radius of a Terraform change, and how do you reduce it?</h4>
+<details><summary>Show answer</summary>
+<p>Blast radius is everything a single apply can change or destroy. Reduce it by splitting state by lifecycle and ownership (network, data, application), so a change to one layer cannot plan changes in another. Read the plan for "replace" and "destroy" lines before approval, pin provider versions, and use targeted applies only as an exception. Make the destroy path visible in review: a plan that deletes a database should need a second approver.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q9. What is the difference between cordon and drain, and when do you use each?</h4>
+<details><summary>Show answer</summary>
+<p><strong>Cordon</strong> marks a node unschedulable, so new pods do not land on it, and existing pods keep running. <strong>Drain</strong> cordons the node and then evicts its pods, respecting PodDisruptionBudgets. Use cordon when you want to investigate a node without moving workloads. Use drain before maintenance or an upgrade, and uncordon afterwards. A drain that hangs is usually a PDB with no allowed disruptions, which is the failure you rehearsed in Class B.</p>
+</details>
+</div>
+
+<h5>Two troubleshooting exercises (full solutions)</h5>
+
+<div class="box" style="--c:#0e7490">
+<h4>Exercise A: connection refused for about 25 seconds after every rollout</h4>
+<p><strong>Symptoms.</strong> Each deployment of <code>catalogue</code> produces a burst of "connection refused" for the first 20 to 30 seconds. Pods show READY 1/1 quickly. The endpoints list includes new pods immediately. The application logs "listening on :8080" only after about 25 seconds, because it warms a cache first.</p>
+<pre><code>$ kubectl -n shop get deploy catalogue -o yaml | grep -A6 readinessProbe
+#   (no output)
+$ kubectl -n shop get endpointslices -l kubernetes.io/service-name=catalogue -o wide
+#   new pod IPs appear within seconds of creation</code></pre>
+<details><summary>Show solution</summary>
+<p><strong>Step 1.</strong> The Deployment has no readiness probe. Kubernetes treats a running container as ready, so the Service sends traffic to a process that is not listening yet.</p>
+<p><strong>Step 2.</strong> Confirm the timing with the pod events and the application log: container start, then the "listening" line 25 seconds later. The gap is the window of errors.</p>
+<p><strong>Fix.</strong> Add a readiness probe that succeeds only after warm-up, and a startup probe so the slow start is not treated as a crash:</p>
+<pre><code>startupProbe:
+  httpGet: {path: /healthz, port: 8080}
+  periodSeconds: 5
+  failureThreshold: 24          # up to 120 s to start
+readinessProbe:
+  httpGet: {path: /ready, port: 8080}   # returns 200 only after the cache is warm
+  periodSeconds: 5
+  failureThreshold: 2
+lifecycle:
+  preStop:
+    exec: {command: ["sleep", "10"]}    # let kube-proxy remove the pod before shutdown</code></pre>
+<p><strong>Verify.</strong> Run a request loop against the Service while you run <code>kubectl -n shop rollout status deploy/catalogue</code>. The error count should be zero, and the endpoints should show a new pod only after its readiness probe passes.</p>
+<p><strong>Root cause.</strong> Missing readiness gating: the Service trusted process start, not application readiness. <strong>Prevention.</strong> Require a readiness probe in the chart's linting rules, and add a rollout test that counts errors during a deploy.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Exercise B: evictions on a node that looks fine on the dashboard</h4>
+<p><strong>Symptoms.</strong> Pods on <code>node-7</code> are Evicted with the message "The node was low on resource: memory". The node-level dashboard shows 40 percent free memory. The pods that were evicted have requests of 128Mi and limits of 2Gi.</p>
+<pre><code>$ kubectl describe node node-7 | grep -A6 Conditions
+  MemoryPressure   True    KubeletHasInsufficientMemory
+$ kubectl get pods -A --field-selector spec.nodeName=node-7 -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,QOS:.status.qosClass
+$ kubectl top pods -A --field-selector spec.nodeName=node-7 --sort-by=memory | head</code></pre>
+<details><summary>Show solution</summary>
+<p><strong>Step 1.</strong> The condition MemoryPressure is True, so the kubelet is evicting pods on purpose. The dashboard average hides the fact that the node's allocatable memory, after system reservations, was exhausted by working sets.</p>
+<p><strong>Step 2.</strong> The QoS column shows Burstable pods. Burstable pods are evicted before Guaranteed ones, and their requests are far below real use. The scheduler packed too many pods on the node because each request was 128Mi.</p>
+<p><strong>Step 3.</strong> Compare working sets with requests over a week. If the pods use 900 Mi on average, a 128Mi request is a lie that lets the scheduler overcommit the node.</p>
+<p><strong>Fix.</strong> Set requests near the real working set with headroom, keep limits for protection, and give critical services Guaranteed QoS (requests equal limits). Check the node's system reservations and eviction thresholds against its size. Add capacity to the pool if the packed workload is genuinely larger than the nodes.</p>
+<p><strong>Root cause.</strong> Requests were copied from a template rather than measured, which let the scheduler overcommit memory. <strong>Prevention.</strong> A right-sizing report from measured usage each month, and an alert on node MemoryPressure, not only on average memory.</p>
+</details>
+</div>
+
+<h5>Practical assignment (mini-project): a drain-safe upgrade rehearsal</h5>
+<p><strong>Goal.</strong> Rehearse a Kubernetes minor-version upgrade on a local cluster and produce the evidence an auditor would ask for.</p>
+<ol>
+<li>Create a kind cluster with one control plane and three workers (the config from Class B, with an extra worker).</li>
+<li>Deploy a three-replica service with a readiness probe, a PodDisruptionBudget of <code>minAvailable: 2</code>, and a rolling update strategy with <code>maxUnavailable: 0</code>.</li>
+<li>Run the preflight: versions, nodes, the deprecated-API metric, and the PDB listing. Save the output.</li>
+<li>Drain the three workers one at a time, uncordoning each before the next. Run a request loop against the Service throughout and save the error count.</li>
+<li>Write a one-page change record: order of operations, stop threshold, rollback step, and the measured results.</li>
+</ol>
+<p><strong>Acceptance checks.</strong> (1) The request loop shows zero failed requests during the drains. (2) No drain was forced: every drain completed normally. (3) The change record names the skew rule that set the order, and the rollback step has been run once in the rehearsal. (4) A deliberately wrong PDB (minAvailable equal to replicas) was tested and shown to block the drain, and the record explains why.</p>
+
+<h5>Three advanced questions (with answers)</h5>
+<div class="box" style="--c:#0e7490">
+<h4>A1. In cgroup v2, what is the difference between memory.high and memory.max, and why does it matter for Kubernetes?</h4>
+<details><summary>Show answer</summary>
+<p><code>memory.high</code> is a throttle: above it, the kernel reclaims memory and slows the process, but does not kill it. <code>memory.max</code> is a hard ceiling: above it, the kernel reclaims, and if reclaim fails, the OOM killer acts. Kubernetes memory limits map to the hard ceiling, so a pod that reaches its limit is OOM-killed rather than slowed. Some teams set a high-water mark below the limit to degrade gracefully, but that is an advanced choice that must be tested under load, and it depends on your kernel and runtime versions. Verify the file values on a node before you design around them.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>A2. Design a progressive delivery of one change to 30 clusters across three regions. How do you stop the same bug reaching all of them?</h4>
+<details><summary>Show answer</summary>
+<p>Use rings: one canary cluster, then one cluster per region, then the rest in batches. Each ring has a health gate based on SLO analysis (error rate and p99 latency compared with the previous version for a fixed soak time), not on the deploy finishing. Each ring has an automatic rollback trigger and a human approval to move to the next ring. Make the batch size smaller than your failure budget, so a bad change in one batch cannot exhaust the budget for the whole fleet. Keep the rings in Git, so a stop is one revert. The point is that the bug must fail in the smallest ring first, and the gate must be able to see it.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>A3. Argo CD or Flux: how do you decide, and what do you check before you commit?</h4>
+<details><summary>Show answer</summary>
+<p>Both implement GitOps: they reconcile the cluster to Git. Argo CD has a web UI, application objects and an app-of-apps pattern, which suits platform teams who want visibility for many developers. Flux is a set of controllers with a strong focus on composability, which suits teams that prefer code over a UI. Decide on what your teams will operate at 3 am: who can see the diff, how rollbacks work, how secrets are injected, and how upgrades of the controller itself are tested. Check the current project documentation and support policy before you commit, because release details change.</p>
+</details>
+</div>
+
+<h5>Self-assessment (10 questions, close your notes)</h5>
+<ol>
+<li>Which kernel namespace makes a container's first process appear as PID 1 inside the container?</li>
+<li>Under the Kubernetes version skew policy, how many minor versions may a kubelet lag behind the kube-apiserver in current releases?</li>
+<li>Which workflow setting keeps the default GitHub Actions token at least privilege?</li>
+<li>Which PromQL function gives the per-second rate of a counter over a range?</li>
+<li>What does <code>git push --force-with-lease</code> protect against that <code>--force</code> does not?</li>
+<li>A PodDisruptionBudget with minAvailable equal to the replica count does what to a node drain?</li>
+<li>Which Terraform meta-argument keeps resource addresses stable when an item is removed from the middle of a list?</li>
+<li>What is the difference between an SLO and an error budget?</li>
+<li>A subscription-level Owner role assignment in Azure reaches which resources?</li>
+<li>A 429 response from an AI API has no retry-after header. What is the most likely cause, and what should you do?</li>
+</ol>
+
+<details><summary>Show answer key</summary>
+<ol>
+<li>The PID namespace.</li>
+<li>Up to three minor versions older than the kube-apiserver (kubelets 1.25 and later).</li>
+<li>Set <code>permissions</code> at workflow level to read-only, and grant write only per job where needed.</li>
+<li><code>rate()</code>.</li>
+<li>It refuses to overwrite remote commits you have not fetched; plain <code>--force</code> overwrites them without checking.</li>
+<li>It blocks the drain, because zero disruptions are allowed.</li>
+<li><code>for_each</code>, which keys resources by a stable name, not an index.</li>
+<li>The SLO is the target (for example 99.9 percent); the error budget is the allowed failure that remains (0.1 percent).</li>
+<li>All resource groups and resources beneath the subscription, by inheritance.</li>
+<li>Most likely a monthly spend cap or account limit. Do not retry in a loop; check billing and limits, alert the owner, and fall back to a degraded path.</li>
+</ol>
+</details>
+
+<h5>Scoring guide</h5>
+<ul>
+<li><strong>0 to 4 correct:</strong> revisit the foundations. Repeat the Week 1 Linux labs and the Week 3 Class B lab before the next assessment. Focus on the namespaces, skew and drain topics.</li>
+<li><strong>5 to 7 correct:</strong> solid working knowledge with gaps. List the questions you missed, write one lab for each, and retake the questions in a week without notes.</li>
+<li><strong>8 to 10 correct:</strong> ready to design and review. Next, practise explaining the trade-offs out loud to a peer, and write a one-page design for one of the advanced questions.</li>
+</ul>
+
+<p class="meta">Next week (Monday 7 Dec): Kubernetes networking and the troubleshooting flow (Services, DNS, NetworkPolicy), then Terraform in production in Week 4.</p>
+</article>
+
 <article class="entry" id="career-2026-12-04">
 <h3>Study plan, Fri 4 Dec 2026 (Week 3, Day 2)</h3>
 <p class="meta">Teacher's note: today is about Jenkins and CI/CD design, which are the tools that move your changes to production. Read the two classes slowly. The labs matter more than the reading.</p>
