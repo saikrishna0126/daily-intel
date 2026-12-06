@@ -2878,7 +2878,7 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 3, Day 3)</h4>
+<h4>8-week roadmap (you are here: Week 3, Day 4)</h4>
 <div class="tw"><table>
 <tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
 <tr><td>1 (19 to 25 Nov)</td><td>Linux production troubleshooting, networking and shell scripting | Git and GitHub workflows</td><td>A written CPU, memory and disk diagnosis with an idempotent script; a repository with protected branches and a review checklist</td></tr>
@@ -2890,10 +2890,617 @@ print(msg.content[0].text)</code></pre>
 <tr><td>7 (31 Dec to 6 Jan)</td><td>DevSecOps and cloud security | SRE (SLI, SLO, incident response, DR), FinOps</td><td>An SBOM and policy-as-code gate in the pipeline; an SLO with an error budget; a disaster recovery drill report</td></tr>
 <tr><td>8 (7 to 13 Jan 2027)</td><td>Platform engineering, high-availability design, AIOps | Interview and leadership readiness, 90-day senior plan</td><td>An internal platform design document; a 90-day plan reviewed with your mentor</td></tr>
 </table></div>
-<p class="meta">Progress: 17 of 56 study days, today included. Tool classes completed: 32. Weekends carry revision and assessment.</p>
+<p class="meta">Progress: 18 of 56 study days, today included. Tool classes completed: 34. Weekends carry revision and assessment.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-06">
+<h3>Study plan, Sun 6 Dec 2026 (Week 3, Day 4, weekend)</h3>
+<p class="meta">Teacher's note: today is Sunday. Two classes, one layer deeper than the first pass, then the weekend revision and assessment at the end. Do the labs on a throwaway folder or sandbox account. Do not open a solution until you have written your own answer.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 3, Day 4 of 8</strong> (Sunday 6 Dec 2026, weekend). Week 3 runs 3 to 9 Dec.</p>
+<ul>
+<li><strong>Week 3 themes:</strong> Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades.</li>
+<li><strong>Covered this week:</strong> 1 Dec OpenTelemetry and Vault; 2 Dec systemd and Linux networking; 3 Dec Kubernetes node lifecycle and RBAC; 4 Dec Jenkins and CI/CD design; 5 Dec container runtime internals and Kubernetes upgrades.</li>
+<li><strong>Honest check:</strong> the class sequence has moved to Terraform and AWS, which the roadmap places in Weeks 4 and 5. Terraform and AWS were first covered earlier in the course, so today goes a layer deeper. Kubernetes networking, promised for Monday 7 Dec, may move back a day. Do the Kubernetes networking lab from the Week 3 plan yourself, so the thread is not lost.</li>
+<li><strong>Today's two classes:</strong> Terraform in production, one layer deeper (state, safe refactoring, plan review), and AWS multi-account guardrails (SCP, RCP, Identity Center, cross-account roles).</li>
+<li><strong>Weekend:</strong> revision, interview questions, two troubleshooting exercises, a mini-project and a self-assessment are in section 11 at the end.</li>
+<li><strong>Progress:</strong> 18 of 56 study days (today included). Tool classes: 32 before today, 34 after today's two.</li>
+</ul>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<div class="lesson">
+<h3>Class A (1 of 2): Terraform in production, one layer deeper: state, refactoring and plan review</h3>
+
+<p><strong>Objective.</strong> Change production infrastructure without destroying it by accident. Keep state locked and encrypted, refactor addresses with declarative blocks instead of manual state surgery, and treat the saved plan as the artifact that gets reviewed.</p>
+
+<p><strong>Theory.</strong> Terraform state maps the addresses in your code to real object IDs. Almost every surprise "destroy" in a plan is a mismatch between a code address and a state address. Three causes cover most incidents: a renamed resource or a changed <code>count</code> index, a state file edited by hand, and two stacks that both think they own the same object. The fix order is always the same: make the address match first with a declarative block, then plan, then apply.</p>
+
+<pre><code>  code address                     state address                               real object
+  aws_instance.web[0]  ──moved──▶  module.web.aws_instance.this["web-a"]  ──▶  i-0abc...
+  Correct plan:  "moved" lines, 0 to add, 0 to destroy
+  Wrong plan:    "destroy" + "create" for the same object  ──▶  stop, fix the address</code></pre>
+
+<p><strong>Declarative refactoring.</strong> Current Terraform and OpenTofu both support <code>moved</code>, <code>import</code> and <code>removed</code> blocks. They live in code, go through review, and show up in the plan. Prefer them to <code>terraform state mv</code>, which leaves no trace in Git.</p>
+
+<pre><code>moved {
+  from = aws_instance.web[0]
+  to   = module.web.aws_instance.this["web-a"]
+}
+
+terraform {
+  backend "s3" {
+    bucket       = "acme-tfstate-prod"
+    key          = "network/prod.tfstate"
+    region       = "ap-south-1"
+    encrypt      = true
+    use_lockfile = true   # S3-native state locking (Terraform 1.10 and later)
+  }
+}</code></pre>
+
+<p><strong>Real companies.</strong> One state per blast radius (network, data, application), not one giant state. Plans run in CI, are saved with <code>-out</code>, and the apply uses that saved file after review. Production applies happen only from the pipeline, behind an approval. Nobody applies production from a laptop. The provider lock file <code>.terraform.lock.hcl</code> is committed. Stateful resources such as databases and KMS keys carry <code>lifecycle { prevent_destroy = true }</code>.</p>
+
+<p><strong>Current-release check.</strong> HashiCorp's status page reported critical problems with Terraform 1.15.0 in certain configurations and advised retrying with 1.14.9, with fixes planned for 1.15.1. <span class="tag warn">Reported</span> <a href="https://discuss.hashicorp.com/t/terraform-v1-15-6-released/77489">HashiCorp Terraform 1.15.6 release thread</a> and <a href="https://hashicorp.com/en/blog/new-in-terraform-115-dynamic-sources-variable-deprecation-and-more">HashiCorp: new in Terraform 1.15</a>. Check the changelog for the patch you run before you upgrade production.</p>
+
+<p><strong>Pitfalls.</strong> Running <code>state rm</code> and then import as a habit. Using workspaces to separate production from staging when the two have different risk and different owners. Using <code>-target</code> to get around a failing plan, which leaves drift behind. Index-based <code>count</code> on a list that people reorder.</p>
+
+<p><strong>Lab (45 min, no cloud account needed).</strong></p>
+<ol>
+<li>In an empty folder, write three <code>terraform_data</code> resources using <code>count = 2</code>, then <code>terraform init</code> and <code>terraform apply</code>. This built-in resource needs no cloud provider.</li>
+<li>Change it to <code>for_each</code> with stable keys such as <code>web-a</code> and <code>web-b</code>. Add a <code>moved</code> block for each old address.</li>
+<li>Run <code>terraform plan</code>. Success means <code>moved</code> lines and zero adds and zero destroys.</li>
+<li>Run <code>terraform plan -out=tfplan</code>, then <code>terraform show -json tfplan</code> and list each <code>address</code> with its <code>actions</code>.</li>
+</ol>
+<p><strong>What success looks like.</strong> The plan moves three objects and changes nothing else. You can say which line of code prevented the destroy.</p>
+
+<p><strong>Assignment (small).</strong> Write a <code>moved</code> set for a three-resource refactor, a pull request description containing the plan summary, and a rollback step (revert the commit, then re-plan). Acceptance check: the plan shows zero destroys, and <code>terraform state list</code> shows the new addresses.</p>
+</div>
+
+<div class="lesson">
+<h3>Class B (2 of 2): AWS multi-account guardrails: SCP, RCP, Identity Center and cross-account roles</h3>
+
+<p><strong>Objective.</strong> Design guardrails so that one mistake in one account does not become a company incident. Deny at the organisation level, give people short-lived access, and let workloads assume roles across accounts only under conditions you wrote down.</p>
+
+<p><strong>Theory.</strong> Access in AWS is the intersection of several layers. An identity-based policy grants permissions. A service control policy (SCP) sets the most a principal in a member account may do. A resource control policy (RCP) sets the most that can touch your resources, including requests from outside the organisation. Neither SCPs nor RCPs ever grant anything. An explicit deny anywhere wins. The AWS documentation describes effective permissions as the logical intersection of these policies. <span class="tag ok">Confirmed</span> <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html">AWS Organizations: resource control policies</a>.</p>
+
+<pre><code>  Organization root (management account: no workloads)
+  ├── OU Security        log archive and audit accounts (org CloudTrail lands here)
+  ├── OU Infrastructure  network hub, shared services
+  ├── OU Workloads-Prod  SCP: deny regions other than ap-south-1; deny StopLogging
+  │      └── checkout-prod
+  └── OU Sandbox         SCP: deny expensive instance types; budget guard
+
+  RCP on OU Workloads-Prod: deny s3:* when aws:PrincipalOrgID does not match
+  Effective access = identity policy ∩ SCP ∩ RCP ∩ resource policy (for the request)</code></pre>
+
+<p><strong>Enable and inspect.</strong> The RCP policy type must be enabled on the root first. An AWS announcement in July 2026 doubled the RCP quota to 2,000 per organisation. <span class="tag ok">Confirmed</span> <a href="https://aws.amazon.com/about-aws/whats-new/2026/07/aws-organizations-resource-control-policy-limit-increase-2000">AWS: RCP limit increase</a>.</p>
+<pre><code>aws organizations enable-policy-type --root-id r-xxxx --policy-type RESOURCE_CONTROL_POLICY
+aws organizations list-policies --filter RESOURCE_CONTROL_POLICY
+aws organizations list-organizational-units-for-parent --parent-id ou-xxxx-workloads</code></pre>
+
+<p><strong>An RCP sketch.</strong> Check the key names and the exceptions for AWS service principals on the official examples page before you use it. Deny-based RCPs can block services you rely on, which AWS warns about.</p>
+<pre><code>{"Version":"2012-10-17","Statement":[{"Sid":"DenyS3FromOutsideOrg","Effect":"Deny",
+ "Principal":"*","Action":"s3:*","Resource":"*",
+ "Condition":{"StringNotEqualsIfExists":{"aws:PrincipalOrgID":"o-exampleorgid"}}}]}</code></pre>
+
+<p><strong>Humans and workloads.</strong> People use IAM Identity Center permission sets with short sessions, and nobody holds long-lived IAM user keys. CI assumes a role through OIDC, and the trust policy restricts the token's <code>sub</code> claim to one repository and one environment, for example <code>repo:acme/checkout:environment:production</code>. Cross-account roles for third parties need an external ID, taken from a secret store and never pasted into a ticket.</p>
+
+<p><strong>Real companies.</strong> A landing zone (AWS Control Tower or your own Terraform equivalent) creates accounts from a template called account vending. The management account runs no workloads. An organisation-wide CloudTrail writes to the Security account. A break-glass role exists, is tested every quarter, and raises an alert on every use.</p>
+
+<p><strong>Pitfalls.</strong> An SCP that denies everything except a list of services and forgets the break-glass role. An RCP that locks out an AWS service you depend on. Workloads in the management account, where an SCP cannot protect them. A cross-account role with no condition at all.</p>
+
+<p><strong>Lab (45 min, read-only is enough).</strong></p>
+<ol>
+<li>Run <code>aws organizations describe-organization</code> and list the OUs under your root. If you have no organisation, read the AWS documentation page and write the same tree for your own company.</li>
+<li>Write the GitHub OIDC trust condition for a production role. It must accept only the production environment of one repository. Use <code>aws iam simulate-principal-policy</code> to test the permissions the role receives, then explain why a pull request from a fork cannot assume it.</li>
+<li>In a sandbox account only, attach an SCP that denies <code>cloudtrail:StopLogging</code>, then try the action with a sandbox role. Expect AccessDenied. Remove the SCP afterwards.</li>
+</ol>
+<p><strong>What success looks like.</strong> You can name which layer denied the request, and you can say which condition keeps a fork's pull request out of production.</p>
+
+<p><strong>Assignment (small).</strong> Write a guardrail matrix with five rows: control, layer (SCP, RCP, permission boundary or identity policy), what it prevents, the test command, and the owner. Acceptance check: every row has a test that can be run and a documented rollback.</p>
+</div>
+<h4>3. SCENARIO PRACTICE</h4>
+<p class="meta">Two training cases. Both are composite scenarios written for practice; the names, numbers and timings are invented. Try to solve each before you open the solution.</p>
+
+<div class="box" style="--c:#0e7490">
+<h4>Scenario 13 (today's tools: Terraform and Kubernetes): pods fail after a reviewed IAM refactor</h4>
+<p><strong>Setting.</strong> At 14:10 the platform team applied a reviewed Terraform change to the production account. It moved the node IAM policy and the database secret into a module. At 14:22 the checkout service rolls to a new node group. Thirty minutes later the dashboards show a rollout that is stuck.</p>
+<pre><code>kubectl -n checkout get pods
+  checkout-api-7f9c-x2k   0/1   ImagePullBackOff   0   14m
+  checkout-api-7f9c-q8m   0/1   ImagePullBackOff   0   14m
+  orders-worker-5d4-jz9   0/1   CrashLoopBackOff   6   9m
+
+kubectl -n checkout describe pod checkout-api-7f9c-x2k | grep -A3 Events
+  Failed to pull image "...dkr.ecr.ap-south-1.amazonaws.com/checkout:2.14.0":
+  ... 403 Forbidden
+
+kubectl -n checkout logs orders-worker-5d4-jz9 --previous
+  FATAL: env DB_SECRET_ARN resolved to arn:...:secret:/checkout/prod/db-v2 ... ResourceNotFoundException
+
+Dashboards: 5xx at checkout 0.0 percent (old pods still serve); pending pods 6; error budget: fine for now.</code></pre>
+<p><strong>Constraints.</strong> Production applies need approval from the release manager, who is reachable in 15 minutes. The old pods still serve traffic, so the customer impact is a stalled release and a degraded worker, not an outage. You may use the pipeline's rollback job.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Which of the three errors comes from the image pull path, which from the application, and which from a secret reference? How do you separate them without guessing?</li>
+<li>What in the Terraform change could remove an ECR permission and rename a secret path while the plan looked clean?</li>
+<li>What do you do in the next 15 minutes, and what waits for the approver?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: separate the three symptoms.</strong> The Events section names the cause of the pull failure: a 403 from ECR means the node role lacks permission, not that the image is missing. The worker's log names a secret that does not exist. These are two independent faults, and both began after the same apply.</p>
+<pre><code>aws eks describe-nodegroup --cluster-name prod --nodegroup-name ng-new --query 'nodegroup.nodeRole'
+aws iam simulate-principal-policy \
+  --policy-source-arn arn:aws:iam::111122223333:role/ng-new-node \
+  --action-names ecr:BatchGetImage ecr:GetDownloadUrlForLayer \
+  --resource-arns arn:aws:ecr:ap-south-1:111122223333:repository/checkout
+aws secretsmanager list-secrets --filters Key=name,Values=/checkout/prod/db</code></pre>
+<p>The simulator reports an implicit deny for both actions. The secret list shows only <code>/checkout/prod/db</code>, not <code>db-v2</code>.</p>
+
+<p><strong>Step 2: find the change in the code, not only the state.</strong> The saved plan from the pipeline is the record of what was applied. Read it for removed actions and changed names.</p>
+<pre><code>terraform show -json tfplan | jq -r '.resource_changes[] | select(.change.actions|join(",")!="no-op") | "\(.address) \(.change.actions|join(","))"'
+git log --oneline -5 -- infra/iam/ infra/secrets/
+git diff HEAD~1 -- infra/iam/node_policy.tf | grep -E '^[-+].*ecr:'</code></pre>
+<p>The diff shows the node policy list lost two ECR actions when the document was rebuilt inside the module. The module output that feeds the worker changed the secret path to <code>db-v2</code>, which does not exist, because the old secret was never created under the new name.</p>
+
+<p><strong>Step 3: act within your authority.</strong> The old pods keep serving, so do not touch them. Use the pipeline's rollback job to revert the commit. This is a Git-driven change and needs the release manager's approval, which you request in the incident channel with the diff attached. While you wait, prepare the revert pull request and test it in staging, so that approval unblocks one command, not a debate. If the approver is unreachable and orders are failing, the emergency path is <code>helm rollback</code> or a manual scale-down of the failing worker, followed at once by the pipeline revert.</p>
+
+<p><strong>Root cause.</strong> A module refactor rebuilt an IAM policy from a list and dropped two ECR actions, and it changed a secret name that the worker reads at start-up. The plan looked clean because it showed updates, not destroys, and no check compared the effective permissions or the secret names with the previous release.</p>
+
+<p><strong>Long-term prevention.</strong> (1) Use <code>moved</code> and <code>removed</code> blocks for refactors. (2) Add a pipeline check that fails when a policy loses an action or a secret reference changes without a matching resource. (3) Run an ECR pull and a secret read in the canary stage before the full rollout. (4) Alert on pods stuck in ImagePullBackOff longer than five minutes.</p>
+
+<h5>Incident report (sample, one page)</h5>
+<table>
+<tr><th>Field</th><th>Content</th></tr>
+<tr><td>Incident</td><td>INC-2026-1206-01: checkout rollout stalled after IAM and secret refactor</td></tr>
+<tr><td>Severity</td><td>SEV-3 (degraded release, no customer-facing errors, old pods serving)</td></tr>
+<tr><td>Owner</td><td>On-call SRE (incident commander); platform team (module fix); release manager (approval)</td></tr>
+</table>
+<h5>Summary</h5>
+<p>A production apply at 14:10 removed two ECR actions from the node role and changed the database secret path. New pods could not pull the image, and the orders worker could not read its secret. The rollout stopped with the old version still serving.</p>
+<h5>Impact</h5>
+<p>No measured customer error. The release was delayed about 90 minutes, and the orders worker ran at reduced capacity for 25 minutes. No data changed.</p>
+<h5>Timeline (IST)</h5>
+<table>
+<tr><th>Time</th><th>Event</th></tr>
+<tr><td>14:10</td><td>Reviewed Terraform apply to production IAM and secrets module</td></tr>
+<tr><td>14:22</td><td>Rollout to new node group starts; first ImagePullBackOff</td></tr>
+<tr><td>14:35</td><td>On-call declares SEV-3, freezes further rollouts</td></tr>
+<tr><td>14:50</td><td>Policy simulator and secret list confirm both faults</td></tr>
+<tr><td>15:10</td><td>Revert pull request prepared and tested in staging</td></tr>
+<tr><td>15:25</td><td>Release manager approves; pipeline rollback applied</td></tr>
+<tr><td>15:40</td><td>Pods Running; worker healthy; incident closed</td></tr>
+</table>
+<h5>Root cause</h5>
+<p>The module rebuilt the node policy and dropped two ECR actions. The secret name was changed without a matching secret, and the review checked updates but not effective permissions.</p>
+<h5>Resolution</h5>
+<p>Revert through the pipeline. The secret and the policy were restored from the previous release, and the module fix is pending.</p>
+<h5>Action items</h5>
+<table>
+<tr><th>Action</th><th>Owner</th><th>Due</th></tr>
+<tr><td>Add the policy-action-loss check to the pipeline</td><td>Platform team</td><td>11 Dec 2026</td></tr>
+<tr><td>Convert the refactor to moved blocks and re-plan</td><td>Platform engineer on the module</td><td>10 Dec 2026</td></tr>
+<tr><td>Add a canary ECR pull and secret read before full rollout</td><td>Checkout service owner</td><td>18 Dec 2026</td></tr>
+<tr><td>Alert on ImagePullBackOff longer than five minutes</td><td>On-call SRE</td><td>9 Dec 2026</td></tr>
+</table>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Scenario 14 (senior): a regional failover that did not fail over</h4>
+<p><strong>Setting.</strong> Your public API <code>api.example.in</code> runs in ap-south-1 with a warm standby in ap-south-2. The Route 53 failover record should move traffic when the primary is unhealthy. At 09:02 the primary's ALB returns 503 for most requests, but traffic does not move for 40 minutes.</p>
+<pre><code>aws route53 get-health-check-status --health-check-id 9f2c-primary
+  HealthCheckObservations: 6 of 6 Success (checked from 15 regions)
+
+dig +short api.example.in @8.8.8.8     ;  203.0.113.10  (primary, 09:20)
+dig +short api.example.in @1.1.1.1     ;  198.51.100.20 (standby, 09:20)
+
+Primary ALB 5xx rate: 62 percent since 09:02.   Standby: healthy, idle at 3 percent of traffic.
+Database: async replica lag 40 seconds at 09:10.   Record TTL: 300 seconds.</code></pre>
+<p><strong>Constraints.</strong> The business accepts up to five minutes of data loss (RPO). A DNS change must go through the change calendar, which needs an emergency approval. Promoting the database replica is a separate decision for the database owner and the CTO. Customers are seeing errors now.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Why is the health check green while the API is failing, and what does the check actually measure?</li>
+<li>Resolvers disagree about the answer. Why does that happen, and how long must you wait for the change to reach every user?</li>
+<li>Should you promote the database replica now? What must be true before you decide?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Step 1: find what the health check measures.</strong> Inspect the check's path and the response it accepts.</p>
+<pre><code>aws route53 get-health-check --health-check-id 9f2c-primary \
+  --query 'HealthCheckConfig.{Path:ResourcePath,Fqdn:FullyQualifiedDomainName,Port:Port,Interval:RequestInterval}'
+curl -sI https://api.example.in/ | head -3
+curl -sI -H 'Host: api.example.in' https://alb-prod.example.internal/healthz | head -1</code></pre>
+<p>The check requests <code>/</code>. The edge answers <code>/</code> from a cached static page with HTTP 200, even while the origin returns 503 for everything else. The check is healthy because it is measuring the cache, not the service.</p>
+
+<p><strong>Step 2: explain the resolvers.</strong> Route 53 changed the answer, but resolvers keep it until the TTL expires. With a 300-second TTL, a well-behaved resolver can serve the old answer for up to five minutes after a change, and some resolvers ignore the TTL. Confirm with a query to the authoritative name servers: <code>dig +short api.example.in @ns-xxx.awsdns-xx.com</code>.</p>
+
+<p><strong>Step 3: decide the database separately.</strong> Lag of 40 seconds is inside the five-minute RPO, so promotion would not exceed the agreed loss. Promotion is still a one-way decision. Before you ask for it, check that the old primary is fenced so it cannot accept writes, and that the application can point at the new primary. The database owner and the CTO decide.</p>
+
+<pre><code># Emergency DNS change, through the change calendar, after approval
+aws route53 change-resource-record-sets --hosted-zone-id Z123 --change-batch file://failover-to-standby.json
+# and the same change in Terraform, in the same pull request, so drift detection stays clean</code></pre>
+
+<p><strong>Root cause.</strong> The failover trigger checked a path that a cache answers. The health check reported success for the edge, not the origin, so Route 53 had no reason to fail over. The TTL then delayed the spread of the manual change.</p>
+
+<p><strong>Long-term prevention.</strong> (1) Health checks on a dependency-aware endpoint, for example <code>/healthz/deep</code>, that proves the origin and database are reachable. (2) An alarm on the health check status itself, not only on the application. (3) A failover record with a 60-second TTL for the API, weighed against the extra DNS query load. (4) A quarterly failover drill that measures the real time to traffic movement.</p>
+
+<h5>Incident report (sample, one page)</h5>
+<table>
+<tr><th>Field</th><th>Content</th></tr>
+<tr><td>Incident</td><td>INC-2026-1206-02: API regional failover delayed 40 minutes</td></tr>
+<tr><td>Severity</td><td>SEV-1 (customer-facing API errors, primary region)</td></tr>
+<tr><td>Owner</td><td>On-call SRE (incident commander); network and edge owner (health check); DBA and CTO (database decision)</td></tr>
+</table>
+<h5>Summary</h5>
+<p>The primary region failed at 09:02. Route 53 did not fail over because its health check was measuring a cached static page. The manual DNS change at 09:45 took effect over the next five minutes for most users.</p>
+<h5>Impact</h5>
+<p>About 40 minutes of failed API requests, roughly 60 percent of traffic at the peak. The database was not promoted, so no data was lost.</p>
+<h5>Timeline (IST)</h5>
+<table>
+<tr><th>Time</th><th>Event</th></tr>
+<tr><td>09:02</td><td>Primary ALB 5xx rate rises</td></tr>
+<tr><td>09:10</td><td>Health check reported healthy; failover not triggered</td></tr>
+<tr><td>09:25</td><td>Path cause found: check requests a cached page</td></tr>
+<tr><td>09:45</td><td>Emergency DNS change approved and applied</td></tr>
+<tr><td>09:52</td><td>Most resolvers return the standby address</td></tr>
+<tr><td>10:05</td><td>Error rate back to baseline; incident closed</td></tr>
+</table>
+<h5>Root cause</h5>
+<p>The health check path was served by the CDN cache, so it could not detect an origin failure. The failover had never been tested end to end.</p>
+<h5>Resolution</h5>
+<p>Manual failover to standby through the change calendar, with the same change added to Terraform. The database remains on the primary.</p>
+<h5>Action items</h5>
+<table>
+<tr><th>Action</th><th>Owner</th><th>Due</th></tr>
+<tr><td>Replace the health check path with a deep health endpoint</td><td>Edge owner</td><td>11 Dec 2026</td></tr>
+<tr><td>Alarm on health check status and on the 5xx ratio</td><td>On-call SRE</td><td>9 Dec 2026</td></tr>
+<tr><td>Lower the failover record TTL to 60 seconds after load test</td><td>Platform team</td><td>18 Dec 2026</td></tr>
+<tr><td>Run a measured failover drill and record the time to traffic movement</td><td>Platform SRE lead</td><td>Next quarterly drill</td></tr>
+</table>
+</details>
+</div>
+
+<h4>4. INTERVIEW PRACTICE (basic DevOps, at a 2 to 3 year level)</h4>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q1. Your pipeline is green, but the release broke production. What do you change first?</h4>
+<details><summary>Show answer</summary>
+<p><strong>Step by step.</strong> First stabilise: roll back or fix forward through the pipeline, and tell the incident channel what you are doing. Second, find the gap: which check passed that should have failed. A green pipeline proves only what it tests. Compare the release against the last good one (the image digest, the rendered configuration and the environment variables) rather than the code diff alone. Third, add the missing check to the pipeline, not to a wiki page: a smoke test after deploy, a canary with an SLO gate, or a config diff stage. Fourth, note the change in the runbook.</p>
+<p><strong>How real teams work.</strong> Teams keep the pipeline honest with a post-deploy verification, and they measure change failure rate. They do not add more manual approvals to fix a gap in tests.</p>
+<p><em>What the interviewer is checking:</em> that you stabilise first, that you look for the missing signal, and that you change the system, not only the person.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q2. A teammate force-pushed to main, and the production deploy now comes from a different commit than the one reviewed. What do you do?</h4>
+<details><summary>Show answer</summary>
+<p><strong>Step by step.</strong> Do not rewrite history again. Find what changed: <code>git reflog</code> on the server copy, or the branch protection audit log, shows the old and new heads. Decide with the team whether the new head is correct, and rebuild the release from the reviewed commit by digest if it is not. Enable branch protection on main that forbids force pushes and requires reviews. Check whether the pipeline deploys from a branch name or from a commit SHA, because a branch name can change under you. Talk to the teammate in private: this is a process gap, not a character gap.</p>
+<p><strong>How real teams work.</strong> Teams protect main, and the release job takes an immutable commit or digest as its input.</p>
+<p><em>What the interviewer is checking:</em> whether you know that the deploy source must be immutable, and whether you handle the person with care.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Q3. A Terraform plan in CI wants to destroy a production database. What do you do?</h4>
+<details><summary>Show answer</summary>
+<p><strong>Step by step.</strong> Stop the apply. Do not run <code>-target</code> to get around it. Read why the plan wants to destroy: a changed resource name or a <code>count</code> index shift usually shows up as destroy plus create. The fix is a <code>moved</code> block in the same pull request, then a new plan that shows zero destroys. If the destroy is intended, for example a retired database, take a snapshot first, record the owner's approval, and remove <code>prevent_destroy</code> only in that change. Check that backups restore before the destroy, not after.</p>
+<p><strong>How real teams work.</strong> Stateful resources carry <code>prevent_destroy</code>, and the pipeline fails on any destroy of them unless an approved label is present.</p>
+<p><em>What the interviewer is checking:</em> that you read the plan, that you refuse to bypass the safety, and that you know a snapshot and a restore test come before a destroy.</p>
+</details>
+</div>
+
+<h4>5. INDUSTRY PULSE: two real production incidents</h4>
+
+<div class="box" style="--c:#b45309">
+<h4>Incident 1: Cloudflare BYOIP prefix withdrawal, 20 Feb 2026</h4>
+<ul>
+<li><strong>What happened.</strong> A subset of customers using Bring Your Own IP prefixes saw their routes withdrawn from the internet. Secondary trackers report about a quarter of 4,306 prefixes withdrawn, with around 300 needing manual restoration.</li>
+<li><strong>Root cause (secondary account).</strong> A bug in an internal cleanup task, interacting with the Addressing API, introduced during an automated sub-task deployment. <span class="tag warn">Reported</span> Cloudflare's own write-up is the source to read; I could not open it in this run.</li>
+<li><strong>Impact.</strong> Reported as several hours of degraded reachability for affected prefixes.</li>
+<li><strong>Prevention.</strong> Automated cleanup needs a dry run, a blast-radius limit per run, and a route-withdrawal alarm. Reachability checks from outside the network catch this earlier than internal metrics do.</li>
+<li><strong>Lesson.</strong> Control-plane automation can change routing. Treat it as production code, with a rollback and a limit.</li>
+<li><strong>Sources.</strong> <a href="https://blog.cloudflare.com/cloudflare-outage-february-20-2026/">Cloudflare: outage on 20 February 2026</a> (primary; read it for the official root cause) · <a href="https://www.ilert.com/postmortems/cloudflare-byoip-bgp-route-withdrawal-outage-feb-2026">iLert postmortem summary</a> (secondary).</li>
+</ul>
+</div>
+
+<div class="box" style="--c:#b45309">
+<h4>Incident 2: AWS US-EAST-1 DynamoDB DNS race condition, 19 to 20 Oct 2025</h4>
+<ul>
+<li><strong>What happened.</strong> Customers could not reach DynamoDB endpoints in US-EAST-1, and many AWS services that depend on it were impaired. Event time: 11:48 PM PDT on 19 Oct to 2:20 PM PDT on 20 Oct 2025. Publication of the summary followed the event.</li>
+<li><strong>Root cause (primary source).</strong> A latent race condition in DynamoDB's automated DNS management left an empty DNS record for the regional endpoint. <span class="tag ok">Confirmed</span> <a href="https://aws.amazon.com/message/101925">AWS post-event summary, 101925</a>.</li>
+<li><strong>Impact.</strong> Broad impact on services that call DynamoDB in the region, which is why a single DNS fault spread so widely.</li>
+<li><strong>Prevention.</strong> AWS's summary describes changes to the DNS automation and to its safety checks. Read the summary for the exact remediation list.</li>
+<li><strong>Lesson for you.</strong> Automation that writes DNS is a single point of failure. Your failover design must not depend on the same DNS path that failed.</li>
+<li><strong>Dated note.</strong> This is from 2025, not 2026. I kept it because the primary summary is the best public root-cause write-up for this failure class.</li>
+</ul>
+</div>
+
+<div class="box" style="--c:#b45309">
+<h4>What companies expect from DevOps engineers now</h4>
+<ul>
+<li><span class="tag info">Direction</span> Own the whole path to the user, including DNS, certificates, routing and the pipeline, not only the application container.</li>
+<li><span class="tag info">Direction</span> Write infrastructure changes that a reviewer can prove safe, with plan checks, <code>moved</code> blocks and rollback steps, rather than changes that work only on the day.</li>
+<li><span class="tag info">Direction</span> Track reliability, cost and security together. An SLO, a budget and a policy check that all show on one dashboard are expected at senior level.</li>
+</ul>
+</div>
+<h4>6. AIOPS: self-healing infrastructure, with guardrails</h4>
+<p><strong>How AI helps.</strong> Kubernetes already self-heals by reconciliation: a Deployment restarts a missing pod, and a controller replaces a failed node. AI adds the step after that: it reads the events, the logs and the recent change, proposes the repair, and explains the evidence. It should never run the repair alone.</p>
+<pre><code>Prompt (read-only, redacted input):
+"Here is the describe output of a CrashLooping pod, the last 50 log lines, and the last two
+Git commits to infra/. Return: (1) the most likely cause with the line that proves it,
+(2) what would change your mind, (3) one read-only command to confirm, (4) the smallest
+fix as a pull request, not a command. Do not suggest deleting data."</code></pre>
+<p><strong>Risks and guardrails.</strong></p>
+<ul>
+<li><strong>Blast radius.</strong> Limit any automated action to one workload, one namespace and one region, with a maximum number of actions per hour.</li>
+<li><strong>Human approval.</strong> Automated repairs in production go through a pull request or an approval, except a pre-approved rollback.</li>
+<li><strong>Audit.</strong> Record the prompt, the evidence and the action, so the post-incident review can show who decided what.</li>
+<li><strong>Redaction.</strong> Strip tokens and personal data from logs before they reach any model.</li>
+</ul>
+
+<h4>7. LAB CHECKLIST (tick in your own notes)</h4>
+<ul style="list-style:none;padding-left:0">
+<li>[ ] Class A lab: run the three <code>terraform_data</code> steps, convert to <code>for_each</code> with <code>moved</code> blocks, and confirm zero destroys in the plan</li>
+<li>[ ] Class A: save a plan with <code>-out</code> and list each address and action with <code>terraform show -json</code></li>
+<li>[ ] Class A assignment: a three-resource <code>moved</code> refactor with a plan summary and a rollback step</li>
+<li>[ ] Class B lab: run <code>aws organizations describe-organization</code> and list the OUs, or write the same tree for your own company</li>
+<li>[ ] Class B: write the GitHub OIDC trust condition that accepts only the production environment, and test the permissions with the policy simulator</li>
+<li>[ ] Class B assignment: a five-row guardrail matrix with a test and a rollback for each row</li>
+<li>[ ] Scenario 13: write the one-line check that would have caught the dropped ECR actions</li>
+<li>[ ] Scenario 14: write the health-check path you would use instead of <code>/</code>, and say why</li>
+<li>[ ] Interview: answer Q1 to Q3 aloud, two minutes each, and say the "what the interviewer is checking" line first</li>
+<li>[ ] Industry: read the Cloudflare 20 Feb 2026 write-up, and the AWS 101925 summary, and note one control each would have prevented</li>
+<li>[ ] AIOps: run the self-healing prompt on a redacted describe output you own, and check one "what would change my mind" line</li>
+<li>[ ] Career: say the "Say it like this" sentence to your lead, or in front of a mirror</li>
+<li>[ ] Weekend: complete the self-assessment in section 11 without notes, then score it</li>
+</ul>
+
+<h4>8. CAREER: mentoring and being on-call well</h4>
+<p>At 2 years and 3 months, you are on the rota, and people now ask you what to do at 3 am. That is the first sign of senior work, and it is a skill you can learn on purpose. On-call is not about heroics. It is about making the next person's night easier, which means your runbooks, your alerts and your handover notes matter more than your speed.</p>
+<p>Mentoring is the same skill pointed at others. When a junior engineer asks how to fix a broken pipeline, do not hand over the fix. Ask what they checked first, which signal they trusted, and what would change their mind. The habit makes you faster at reviews, and it makes you visible to the people who decide promotions. Write the answer down in the runbook so that the next person does not need you.</p>
+<p>The trap is becoming the only person who knows how the system works. If an alert fires and only you can resolve it, the team has a single point of failure, and you have a permanent interruption tax. Pair with a second engineer on each runbook, rotate the incident-commander role, and measure how many pages are answered without you.</p>
+<p><strong>Say it like this (to your lead):</strong> "I want to take the on-call rotation from firefighting to prevention. I will pair with one engineer on each runbook this month, and we will track how many pages a teammate resolves without me."</p>
+<p><strong>One skill-gap action for today.</strong> Take your three most-used runbooks and check each one with a colleague who did not write it. Time them. Where they stall, add the missing command and the expected output. Keep the page short: symptom, check, fix, who to call.</p>
+
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS (cloud and tool basics)</h4>
+<p class="meta">Every tool is covered every day. Today's recap follows the security stage of the cycle for every tool (recap counter 16), so each row names a control rather than a definition. The table lists 19 rows because the daily list names 19 items. Deeper blocks rotate three tools a day; ELK and OpenSearch, Python and GitOps are today's three.</p>
+
+<h5>(a) Quick-recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc link</th></tr>
+<tr><td>Linux and shell</td><td>Add -u so an unset variable stops the script instead of expanding to an empty path.</td><td><code>set -euo pipefail</code></td><td><a href="https://www.gnu.org/software/bash/manual/bash.html">GNU Bash manual</a></td></tr>
+<tr><td>Git and GitHub</td><td>A secret deleted in a later commit still lives in history; rotate it, then clean history.</td><td><code>git log --all --oneline -S "AKIA"</code></td><td><a href="https://git-scm.com/docs/git-log">git log</a></td></tr>
+<tr><td>Jenkins</td><td>Scope credentials to a folder or job, not the global store, so one pipeline cannot read another's secret.</td><td><code>withCredentials([string(credentialsId: 'deploy-token', variable: 'TOKEN')])</code></td><td><a href="https://www.jenkins.io/doc/book/using/using-credentials/">Jenkins: using credentials</a></td></tr>
+<tr><td>CI/CD (GitHub Actions and GitLab CI)</td><td>Pin third-party actions to a full commit SHA, because a tag can be moved.</td><td><code>uses: actions/checkout@&lt;full-sha&gt;</code></td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions">GitHub Actions security hardening</a></td></tr>
+<tr><td>Docker</td><td>Drop capabilities and block privilege gain for every production container.</td><td><code>docker run --cap-drop ALL --security-opt no-new-privileges myapp:1.4.3</code></td><td><a href="https://docs.docker.com/engine/security/">Docker security</a></td></tr>
+<tr><td>Kubernetes</td><td>Pod Security admission enforces a level per namespace; set it to restricted where you can.</td><td><code>kubectl label ns checkout pod-security.kubernetes.io/enforce=restricted</code></td><td><a href="https://kubernetes.io/docs/concepts/security/pod-security-admission/">Pod Security admission</a></td></tr>
+<tr><td>Terraform</td><td>State holds secret values in plain text, so encrypt the backend and restrict who can read it.</td><td><code>encrypt = true</code> in the backend block</td><td><a href="https://developer.hashicorp.com/terraform/language/state/sensitive-data">Terraform: sensitive data in state</a></td></tr>
+<tr><td><span class="og-aws"></span> AWS</td><td>Use OIDC federation for CI, so no long-lived access key exists to leak.</td><td><code>"token.actions.githubusercontent.com:sub": "repo:acme/checkout:environment:production"</code></td><td><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html">IAM: create an OIDC provider</a></td></tr>
+<tr><td><span class="og-azure"></span> Azure</td><td>Grant Key Vault access by RBAC to a managed identity, not by legacy access policies.</td><td><code>az role assignment create --role "Key Vault Secrets User" --assignee &lt;principal-id&gt; --scope &lt;vault-id&gt;</code></td><td><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide">Key Vault RBAC guide</a></td></tr>
+<tr><td>GCP</td><td>Downloaded service account keys are the risk; use Workload Identity Federation for CI instead.</td><td><code>gcloud iam workload-identity-pools list --location=global</code></td><td><a href="https://cloud.google.com/iam/docs/workload-identity-federation">Workload Identity Federation</a></td></tr>
+<tr><td>Ansible</td><td>Vault encrypts variables at rest; the vault password file must never enter Git.</td><td><code>ansible-vault encrypt_string 'value' --name db_password</code></td><td><a href="https://docs.ansible.com/ansible/latest/vault_guide/index.html">Ansible Vault guide</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>Labels and dashboards can carry tokens or user data; keep secrets out of label values.</td><td><code>count by (__name__) ({__name__=~".+"})</code> to spot unexpected series</td><td><a href="https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/">Grafana: configure security</a></td></tr>
+<tr><td>ELK and OpenSearch</td><td>Turn on the security plugin with TLS and no anonymous access before you expose any dashboard.</td><td><code>plugins.security.allow_unsafe_democertificates: false</code> in opensearch.yml</td><td><a href="https://opensearch.org/docs/latest/security/">OpenSearch security</a></td></tr>
+<tr><td>Python for DevOps</td><td>Check dependencies for known vulnerabilities before you run a DevOps script on a server.</td><td><code>pip-audit -r requirements.txt</code></td><td><a href="https://pypi.org/project/pip-audit/">pip-audit</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>An AppProject limits which repositories and clusters an application may use; set one for each team.</td><td><code>argocd proj list</code> then check the destinations</td><td><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/projects/">Argo CD projects</a></td></tr>
+<tr><td>DevSecOps</td><td>Sign images and verify the signature before you deploy the digest.</td><td><code>cosign verify --key cosign.pub registry/app@sha256:&lt;digest&gt;</code></td><td><a href="https://docs.sigstore.dev/cosign/">Sigstore cosign</a></td></tr>
+<tr><td>SRE (SLI and SLO)</td><td>Security signals are SLIs too: an auth failure rate has an SLO, not only a dashboard.</td><td><code>sum(rate(auth_failures_total[5m])) / sum(rate(auth_attempts_total[5m]))</code></td><td><a href="https://sre.google/sre-book/postmortem-culture/">Google SRE book: postmortem culture</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>A public storage bucket is a cost and a breach; block public access by policy at creation.</td><td><code>az policy assignment list -o table</code></td><td><a href="https://learn.microsoft.com/en-us/azure/governance/policy/overview">Azure Policy overview</a></td></tr>
+<tr><td>AI in DevOps</td><td>Scan for secrets before any text leaves your machine, including logs you paste into a model.</td><td><code>gitleaks detect --source . --no-git</code></td><td><a href="https://github.com/gitleaks/gitleaks">gitleaks</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks (today's rotation: ELK and OpenSearch, Python, GitOps)</h5>
+
+<h5>ELK and OpenSearch: mask secrets before they are indexed</h5>
+<p><strong>What it is.</strong> An ingest pipeline runs processors on each document before it is stored, for example to drop or hash fields. <strong>Why it matters.</strong> A log line with a bearer token is copied to every replica and every backup, and it is searchable by anyone with dashboard access. <strong>How it works.</strong></p>
+<pre><code>app log ──▶ ingest pipeline (redact processor) ──▶ index: logs-checkout
+            "Authorization: Bearer eyJ..."  →  "Authorization: Bearer [redacted]"</code></pre>
+<p><strong>AI prompt.</strong> "Here is a sample log line and our current ingest pipeline JSON. Write a redact processor that masks bearer tokens and card-like numbers, and list the log formats it would miss."</p>
+
+<h5>Python: read secrets from the environment, never from source</h5>
+<p><strong>What it is.</strong> A short script that automates a cloud or cluster task. <strong>Why it matters.</strong> A script with a hard-coded key is a leak waiting for a commit. boto3 already reads credentials from the default chain: environment variables, a profile, or an assumed role. <strong>How it works.</strong></p>
+<pre><code>import boto3
+session = boto3.Session()          # uses the default chain, no key in code
+sts = session.client("sts", config=boto3.session.Config(connect_timeout=3, read_timeout=10))
+print(sts.get_caller_identity()["Arn"])   # log the identity, never the secret</code></pre>
+<p><strong>AI prompt.</strong> "Review this script for secrets, missing timeouts and log lines that could leak a value. Return the diff only."</p>
+
+<h5>GitOps: an AppProject is the blast-radius limit</h5>
+<p><strong>What it is.</strong> An Argo CD AppProject lists the repositories, destination clusters and namespaces that applications in it may use. <strong>Why it matters.</strong> Without one, any application can point at any repository and deploy into any namespace, including the one that runs production. <strong>How it works.</strong></p>
+<pre><code>AppProject "checkout"
+  sourceRepos:  [github.com/acme/checkout-deploy]
+  destinations: [{server: prod-cluster, namespace: checkout}]
+  → an app pointing at kube-system is refused</code></pre>
+<p><strong>AI prompt.</strong> "Here is our AppProject YAML and the list of applications using it. Find any destination or repository that is wider than the team needs, and propose the narrower version."</p>
+
+<h5>(c) Recap questions (answers in the details)</h5>
+<ol>
+<li><strong>Your pipeline uses <code>uses: actions/checkout@v4</code> and a security review asks why that is risky. What do you change, and what do you still need to check?</strong>
+<details><summary>Show answer</summary>
+Pin to the full commit SHA of the release you tested, because a tag can be moved to a different commit. Then update the pin through a pull request, and check the action's permissions and its maintainers. Pinning does not prove the code is safe, so review what the action runs.
+</details></li>
+<li><strong>An ingest pipeline masks bearer tokens, but a teammate reports that a key still appears in the index. Where do you look first?</strong>
+<details><summary>Show answer</summary>
+Check the path the document took. The key may come from a second source that bypasses the pipeline, such as a different index template or a log shipper that sends raw lines. Also check whether the pipeline is attached to that index. Then find the documents already indexed and delete or reindex them, and rotate the key.
+</details></li>
+<li><strong>An Argo CD application deploys to a namespace that a different team owns. Which control stops it, and why did the sync still work?</strong>
+<details><summary>Show answer</summary>
+An AppProject with a destinations list that excludes that namespace stops the sync. The sync worked because the application was in a project with no destination limit, or in the default project, which is too wide. Fix the project, then check each application belongs to the right one.
+</details></li>
+</ol>
+
+<h4>10. AI PRO (professional level): AI governance and compliance basics (EU AI Act, India DPDP)</h4>
+<p><strong>Concepts.</strong> Governance for an AI feature asks four questions: what personal data it uses, who it affects, what decisions it makes, and whether a person can override it. In India, the Digital Personal Data Protection Act, 2023 is now operating through the DPDP Rules, 2025. Reporting describes a phased schedule: some rules apply from November 2025, consent-manager rules from 13 November 2026, and most obligations from 13 May 2027. <span class="tag warn">Reported</span> I could not read the gazette text in this run, so verify the dates against it. <a href="https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf">PIB document on the DPDP Rules (Nov 2025)</a>.</p>
+<p><strong>Regulation in Europe.</strong> The EU AI Act set August 2026 for high-risk obligations. A provisional agreement reported in May 2026 moves standalone high-risk obligations to 2 December 2027 and embedded systems to 2 August 2028. <span class="tag bad">Unverified</span> Formal adoption was not confirmed in my search, so check the Official Journal before you plan. <a href="https://data.consilium.europa.eu/doc/document/WK-3257-2026-INIT/en/pdf">Council of the EU document WK-3257-2026</a>.</p>
+<p><strong>Design pattern.</strong> Keep an AI system register: one record per model or feature, with its purpose, data sources, risk tier, owner, human-override point and retention period. Deployment checks the record. No record, no release.</p>
+<pre><code># ai-register/support-summariser.yaml  (sketch)
+system: support-summariser
+purpose: summarise customer tickets for agents, no automated decisions
+personal_data: [name, phone]            # minimised: phone masked before the model
+data_sources: [ticketing-db, consent-flag]
+risk_tier: limited                      # set by the governance review, not by the engineer
+human_override: agent edits the summary before sending
+retention_days: 30
+owner: support-platform</code></pre>
+<p><strong>Trade-offs.</strong> Logs help audits and also create personal data. Keep the decision trail and mask the content. Region choice limits data movement but may limit model choice. A human-review step lowers risk and raises cost.</p>
+<p><strong>Failure modes.</strong> A model upgrade silently changes outputs. A prompt includes personal data that nobody masked. A feature is reused for a purpose its consent did not cover. Each needs a test or a check in the pipeline.</p>
+<p><strong>Evaluation, security and cost.</strong> Evaluate with a golden set that includes personal-data and bias cases. Test for prompt injection from ticket text. Track the cost of stored prompts and logs, because retention is a line item.</p>
+
+<h4>11. Weekend learning and assessment</h4>
+
+<h5>A. Weekly revision: what was covered since the last weekend (1 to 5 Dec)</h5>
+<ul>
+<li><strong>1 Dec:</strong> OpenTelemetry for tracing and Vault for secrets. Key idea: trace context propagation and short-lived secret leases.</li>
+<li><strong>2 Dec:</strong> systemd units and Linux networking, including conntrack. Key idea: a stuck service and a full connection table look alike from outside.</li>
+<li><strong>3 Dec:</strong> Kubernetes node lifecycle and RBAC. Key idea: a node is drained, not deleted, and RBAC is additive.</li>
+<li><strong>4 Dec:</strong> Jenkins controller and agents, shared-library pinning, and GitHub Actions and GitLab CI trust boundaries. Key idea: pin, scope and gate production.</li>
+<li><strong>5 Dec:</strong> container runtime internals (namespaces, cgroups v2, rootless Docker), Kubernetes version skew and PodDisruptionBudgets; scenarios on the checkout pool regression and the DR drill that restored objects but not data.</li>
+<li><strong>Carry-forward:</strong> Terraform and AWS production today, which go one layer deeper than the first pass.</li>
+</ul>
+
+<h5>B. Important interview questions (new this weekend)</h5>
+<ol>
+<li><strong>Why does a rolling update sometimes drop requests even with readiness probes?</strong>
+<details><summary>Show answer</summary>
+The readiness probe marks a pod ready, but the endpoint update reaches kube-proxy or the load balancer with a delay. Old pods can still receive traffic after they start terminating. Fix it with a preStop sleep so connections drain, a terminationGracePeriodSeconds that covers the drain, and a readiness check that tests the real dependency. Verify with a load test during a rollout.
+</details></li>
+<li><strong>What does a terraform plan that shows "update in-place" for a database password mean?</strong>
+<details><summary>Show answer</summary>
+Some providers update the password in place, and others force replacement. Check the provider's documentation for that attribute. Do not assume an in-place update is safe for a stateful resource. Confirm with a staging run, and check whether the application needs a restart to read the new value.
+</details></li>
+<li><strong>How do you size an HPA without guessing?</strong>
+<details><summary>Show answer</summary>
+Measure the per-pod throughput at the target CPU and latency SLO with a load test. Divide the expected peak by that throughput, add headroom for pod start time, and set minReplicas to cover the first minute of a spike. Set the HPA metric to a signal that tracks load, such as requests per second, if CPU lags the real limit.
+</details></li>
+<li><strong>What is the difference between a canary and a blue/green release, and when do you choose each?</strong>
+<details><summary>Show answer</summary>
+A canary shifts a small share of traffic to the new version and watches a metric gate. A blue/green switch moves all traffic at once between two full environments. Choose canary when you need evidence under real load with a small blast radius. Choose blue/green when the change touches shared state that cannot run in two versions at once, and you need an instant rollback.
+</details></li>
+<li><strong>A Helm upgrade changed a ConfigMap, but the pods did not restart. Why, and what do you do?</strong>
+<details><summary>Show answer</summary>
+Pods read a ConfigMap at start-up when used as environment variables, and they do not restart when it changes. Mounted volumes update, but the application may not reload. Use a checksum annotation on the pod template, so the Deployment rolls when the ConfigMap content changes, or a reloader, and verify the application re-reads the file.
+</details></li>
+<li><strong>Your Prometheus has high memory. What do you check first?</strong>
+<details><summary>Show answer</summary>
+Count active series with a high-cardinality query, then find the labels that grow: user IDs, raw URLs or pod hashes. Drop or relabel those labels at scrape time. Check the retention and the scrape interval. Do not add memory before you find the label.
+</details></li>
+<li><strong>What does a cost anomaly alert need before it is useful?</strong>
+<details><summary>Show answer</summary>
+Tags on every resource that map to a team, a baseline per service, and a threshold based on the baseline rather than a fixed number. Without the tag, the alert tells you money is spent but not whose. Route the alert to the owner, with the last change attached.
+</details></li>
+<li><strong>How do you rotate a database password used by a running application without downtime?</strong>
+<details><summary>Show answer</summary>
+Use two valid credentials at once. Create the new user or password, deploy the application with support for both, switch, then revoke the old one after all instances use the new value. Measure the window with a dual-login test before you revoke.
+</details></li>
+<li><strong>What should a runbook contain that most teams leave out?</strong>
+<details><summary>Show answer</summary>
+The expected output of each check, not only the command. The rollback, with its own check. The owner and the escalation path with a time limit. The condition that means "stop and call the incident commander". Without these, a tired engineer cannot tell a good result from a bad one.
+</details></li>
+<li><strong>When should you choose a managed service over running it yourself?</strong>
+<details><summary>Show answer</summary>
+When the operational cost and the risk of running it yourself exceed the price and the lock-in, and when a managed service meets your compliance needs. Compare the total cost, the time to recover and the skills you would need to build. Keep an exit plan.
+</details></li>
+</ol>
+
+<h5>C. Scenario-based troubleshooting exercises (full solutions)</h5>
+
+<div class="box" style="--c:#0e7490">
+<h4>Exercise 1: a pull request workflow fails with "Resource not accessible by integration"</h4>
+<p><strong>Symptoms.</strong> A workflow runs on pull requests and tries to comment on the pull request. It works for internal branches and fails for a contributor's fork with <code>Resource not accessible by integration</code>. A second workflow for the same repository deploys preview environments on <code>pull_request_target</code> and has a secret in its environment.</p>
+<p><strong>Constraints.</strong> You cannot widen the default token for forks, and the preview deploy must not run untrusted code with secrets.</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong> A <code>pull_request</code> run from a fork gets a read-only token and no secrets, by design. The comment step needs <code>pull-requests: write</code>, which a fork cannot grant. Confirm by reading the run's permissions block in the log.</p>
+<pre><code>gh run view RUN_ID --log | grep -i "permissions\|token" | head
+grep -n "permissions\|pull_request" .github/workflows/*.yml</code></pre>
+<p><strong>Root cause.</strong> The comment job assumes a write token, and the preview job uses <code>pull_request_target</code> with a checkout of the pull request head, which is the pattern that exposes secrets to untrusted code.</p>
+<p><strong>Fix.</strong> Split the work. Keep the comment job on <code>pull_request</code> with <code>pull-requests: write</code> only where needed. For the preview deploy, check out the base branch only, and never run code from the pull request head with secrets. Require a maintainer label before any step that uses secrets.</p>
+<p><strong>Prevention.</strong> Use the workflow-permissions default of read, review every <code>pull_request_target</code> workflow in a quarterly audit, and add an actionlint check to the pipeline.</p>
+</details>
+</div>
+
+<div class="box" style="--c:#0e7490">
+<h4>Exercise 2: a Prometheus alert flaps every ten minutes after a Helm upgrade</h4>
+<p><strong>Symptoms.</strong> The alert "CheckoutLatencyHigh" fires and resolves every ten minutes since the upgrade. The graph looks noisy at night. The team increased the scrape interval last week to save storage. The alert rule has no <code>for:</code> clause.</p>
+<p><strong>Constraints.</strong> Dashboards must keep one-minute resolution for the on-call engineer. You may change alert rules through the normal review.</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong> Check the scrape health and the rule's window.</p>
+<pre><code>up{job="checkout"}                                  # is every target scraped?
+scrape_duration_seconds{job="checkout"}             # close to the interval?
+rate(http_request_duration_seconds_count{job="checkout"}[1m])   # window vs interval</code></pre>
+<p>The scrape interval is now 60 seconds, so a one-minute range holds one or two samples and the rate is unstable. The rule has no <code>for:</code>, so one bad sample fires it.</p>
+<p><strong>Root cause.</strong> The window was shorter than four scrape intervals, and the alert had no duration condition, so noise became a page.</p>
+<p><strong>Fix.</strong> Widen the alert's rate window to <code>[5m]</code> (more than four intervals). Add <code>for: 5m</code> so the condition must hold for five minutes before it fires. Keep the dashboard at <code>[2m]</code> for the one-minute view the on-call engineer needs. Check the alert in staging with a replayed traffic pattern.</p>
+<p><strong>Prevention.</strong> A rule review checklist: window at least four scrape intervals, a <code>for:</code> clause on every page, and a link to the runbook. Track alert flapping as a metric.</p>
+</details>
+</div>
+
+<h5>D. Practical assignment (mini-project): a plan-only Terraform pipeline with OIDC and a drift check</h5>
+<ol>
+<li><strong>Build.</strong> In a test repository, write a small Terraform stack that creates one S3 bucket with encryption and public access blocked. Use a remote backend with locking.</li>
+<li><strong>Pipeline.</strong> Write a GitHub Actions workflow that runs <code>terraform fmt -check</code>, <code>terraform validate</code> and <code>terraform plan -out=tfplan</code> on each pull request. Use an OIDC role with read-only permissions for the plan. Upload the plan as an artifact.</li>
+<li><strong>Protect.</strong> Require the plan job for merge. Pin every third-party action to a commit SHA.</li>
+<li><strong>Drift.</strong> Add a scheduled job that runs <code>terraform plan -detailed-exitcode</code> once a day. Exit code 2 means drift; the job opens an issue.</li>
+<li><strong>Document.</strong> Write a one-page README with the steps, the rollback and the owner.</li>
+</ol>
+<p><strong>Acceptance checks.</strong> (a) A pull request that removes encryption shows a plan change, and the check fails on your policy rule or your review. (b) The workflow token has read-only permissions and no long-lived key exists in the repository. (c) A manual change in the console makes the scheduled job exit with code 2 within one run. (d) <code>grep -R "uses:" .github/workflows</code> shows no tag-only pins.</p>
+
+<h5>E. Advanced questions (with answers)</h5>
+<ol>
+<li><strong>A product team wants to ship during a period when its error budget is almost gone. What do you recommend?</strong>
+<details><summary>Show answer</summary>
+Apply the error-budget policy you agreed in advance. If the budget is nearly spent, allow only reliability work and fixes, unless the release reduces risk. For a feature, offer a canary with a tight gate and a rollback, and require the owner to accept the risk in writing. Do not change the SLO to make the number look better. The decision is a business trade-off, and it should be visible.
+</details></li>
+<li><strong>How do you move a Terraform state from one backend to another without downtime?</strong>
+<details><summary>Show answer</summary>
+Freeze applies for the stack. Update the backend block to the new bucket and lock table, then run <code>terraform init -migrate-state</code> and confirm the migration. Run <code>terraform plan</code> and expect zero changes. Keep the old state as a copy for a defined period, and record the migration in the pull request. Test the migration on a copy first.
+</details></li>
+<li><strong>Your API needs five minutes or less of data loss, but a regional failure must not wait for a human. What design do you propose?</strong>
+<details><summary>Show answer</summary>
+Use asynchronous replication with lag monitoring, which fits a five-minute RPO only while the lag stays below it. Automate the detection (a deep health check, an alarm on lag), but keep the promotion decision behind a pre-approved runbook with a fence on the old primary. Test the failover quarterly and measure the time to traffic movement. State clearly that the automatic part is detection and the human part is the database promotion, and why.
+</details></li>
+</ol>
+
+<h5>F. Self-assessment (10 questions, close your notes)</h5>
+<ol>
+<li>Which Dockerfile instruction sets the default user for the container process?</li>
+<li>What does <code>kubectl rollout undo deployment/checkout</code> change, and what does it leave alone?</li>
+<li>What does a <code>moved</code> block tell Terraform?</li>
+<li>Does a service control policy grant permissions? Answer yes or no, and explain.</li>
+<li>What does <code>terraform plan -refresh-only</code> do?</li>
+<li>Which PromQL function computes a percentile from a histogram?</li>
+<li>What does <code>kubectl apply --dry-run=server</code> check that the client-side dry run does not?</li>
+<li>What is a canary analysis gate?</li>
+<li>Why does a Python script need a timeout on each network call?</li>
+<li>What is the difference between a region-level and a zone-level failure for a stateful service?</li>
+</ol>
+
+<details><summary>Show answer key</summary>
+<ol>
+<li><code>USER</code>. A container running as root gives an attacker more room if they break out of the application.</li>
+<li>It reverts the Deployment's pod template to the previous ReplicaSet. It does not revert ConfigMaps, Secrets or database schema changes, and it does not change the rest of the cluster.</li>
+<li>That an object has moved to a new address, so Terraform keeps the existing object rather than destroying and creating it.</li>
+<li>No. SCPs only limit what is allowed; permissions come from identity and resource policies.</li>
+<li>It reads the real infrastructure and updates the state with the results, without proposing any changes to the configuration.</li>
+<li><code>histogram_quantile()</code>, used with <code>rate()</code> on the <code>_bucket</code> series and <code>sum by (le)</code>.</li>
+<li>It sends the request to the API server, which runs admission controllers and validation, so it catches errors that the client cannot see.</li>
+<li>A metric check on the new version against a baseline, which stops the rollout if the metric is worse than the threshold.</li>
+<li>A call with no timeout can wait forever on a stalled connection, which hangs the job and blocks the pipeline.</li>
+<li>A zone failure loses one data centre in a region. A region failure loses every zone in it. A stateful service that replicates only inside a region survives a zone failure but not a region failure.</li>
+</ol>
+</details>
+
+<h5>Scoring guide</h5>
+<ul>
+<li><strong>0 to 4 correct:</strong> return to the Docker, Kubernetes and Terraform classes this week. Repeat the labs, and write the answer to each missed question in your own words.</li>
+<li><strong>5 to 7 correct:</strong> solid working knowledge with gaps. List the questions you missed, write one lab for each, and retake the questions in a week without notes.</li>
+<li><strong>8 to 10 correct:</strong> ready to design and review. Next, explain the trade-offs out loud to a peer, and write a one-page design for one advanced question.</li>
+</ul>
+
+<p class="meta">Next week (Monday 7 Dec): Kubernetes networking and the troubleshooting flow (Services, DNS, NetworkPolicy), unless the class order changes. Week 4 then covers Terraform at scale and AWS core services.</p>
+</article>
+
 <article class="entry" id="career-2026-12-05">
 <h3>Study plan, Sat 5 Dec 2026 (Week 3, Day 3, weekend)</h3>
 <p class="meta">Teacher's note: today is Saturday. Read the two classes slowly, do the labs on a throwaway cluster or VM, and finish with the weekend assessment at the end. Do not open a solution until you have written your own answer.</p>
