@@ -3037,7 +3037,7 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 3, Day 4)</h4>
+<h4>8-week roadmap (you are here: Week 3, Day 5)</h4>
 <div class="tw"><table>
 <tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
 <tr><td>1 (19 to 25 Nov)</td><td>Linux production troubleshooting, networking and shell scripting | Git and GitHub workflows</td><td>A written CPU, memory and disk diagnosis with an idempotent script; a repository with protected branches and a review checklist</td></tr>
@@ -3049,10 +3049,410 @@ print(msg.content[0].text)</code></pre>
 <tr><td>7 (31 Dec to 6 Jan)</td><td>DevSecOps and cloud security | SRE (SLI, SLO, incident response, DR), FinOps</td><td>An SBOM and policy-as-code gate in the pipeline; an SLO with an error budget; a disaster recovery drill report</td></tr>
 <tr><td>8 (7 to 13 Jan 2027)</td><td>Platform engineering, high-availability design, AIOps | Interview and leadership readiness, 90-day senior plan</td><td>An internal platform design document; a 90-day plan reviewed with your mentor</td></tr>
 </table></div>
-<p class="meta">Progress: 18 of 56 study days, today included. Tool classes completed: 34. Weekends carry revision and assessment.</p>
+<p class="meta">Progress: 19 of 56 study days, today included. Tool classes completed: 36. Weekends carry revision and assessment.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-07">
+<h3>Study plan, Mon 7 Dec 2026 (Week 3, Day 5)</h3>
+<p class="meta">Teacher's note: Monday. Two classes, a senior-level scenario set, interview practice, industry incidents, AIOps, a lab checklist, a career lesson and the daily recap. Do the labs in a sandbox or a throwaway folder. Write your own answer before you open any solution.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 3, Day 5 of 8</strong> (Monday 7 Dec 2026). Week 3 runs 3 to 9 Dec.</p>
+<ul>
+<li><strong>Week 3 themes:</strong> Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades.</li>
+<li><strong>Covered this week so far:</strong> 3 Dec Kubernetes node lifecycle and RBAC; 4 Dec Jenkins and CI/CD design; 5 Dec container runtime internals and Kubernetes upgrades; 6 Dec Terraform state and AWS guardrails.</li>
+<li><strong>Honest check:</strong> the class sequence has moved to Azure and GCP, which the roadmap places in Week 5. Today goes a layer deeper on both. Kubernetes networking, which Week 3 needs, is still open. Do the networking lab in section 7 so the Week 3 thread is not lost.</li>
+<li><strong>Today's two classes:</strong> Azure landing zones and policy in production (management groups, inheritance, guardrails), and GCP resource hierarchy and IAM for DevOps (projects, folders, inheritance, workload identity).</li>
+<li><strong>Progress:</strong> 19 of 56 study days (today included). Tool classes: 34 before today, 36 after today's two.</li>
+</ul>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<div class="lesson">
+<h3>Class A (1 of 2): Azure landing zones and policy in production</h3>
+
+<p><strong>Objective.</strong> Build an Azure estate where a new subscription is safe by default. You should be able to explain why a policy sits at one management group and not another, and how a team gets a subscription without a ticket queue.</p>
+
+<p><strong>Theory.</strong> An Azure landing zone is the platform you build before any application lands. Microsoft's Cloud Adoption Framework splits the design into design areas that you settle in order: billing and Entra tenant, identity and access, resource organisation (management groups and subscriptions), network topology, security, management, governance, and platform automation. <span class="tag ok">Confirmed</span> <a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/">Cloud Adoption Framework: Azure landing zones</a>.</p>
+
+<p>Three rules matter at your level. First, management groups are the unit of governance. Azure Policy and RBAC assignments made at a management group are inherited by every subscription below it. Second, placement decides what a subscription inherits, so a subscription moved to another group changes its effective policy on the same day. Third, the tree has a depth limit of six levels, not counting the tenant root and the subscription level. <span class="tag ok">Confirmed</span> <a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/organize-subscriptions">CAF: organize subscriptions</a>.</p>
+
+<pre><code>  Tenant root group
+  ├── Platform              identity, management, connectivity subscriptions
+  │     └── Policy: diagnostics to Log Analytics, Defender plans on
+  ├── Landing zones
+  │     ├── Corp            private-network application subscriptions
+  │     │     └── Policy: deny public IP on NICs, require tags (Modify or Deny)
+  │     └── Online          internet-facing application subscriptions
+  ├── Sandbox               budget cap, auto-clean
+  └── Decommissioned        read-only, waiting for deletion
+
+  Effective policy on sub-checkout-prod = Tenant root + Landing zones + Corp
+  + anything assigned on sub-checkout-prod itself</code></pre>
+
+<p><strong>Real companies.</strong> Most enterprises start from the Microsoft reference architecture, then tailor it. Microsoft's own guidance says not every customer can use DeployIfNotExists or Modify policies, and that a few assignments at the root are easier to debug than many. Teams that skip the design and create management groups per region end up with a tree nobody can explain. Do not create management groups just to model regions.</p>
+
+<p><strong>Pitfalls.</strong> Assigning a policy at the root and then debugging a deny in a child subscription at 2 am. Using Deny effects before you have run the policy in Audit mode and checked the compliance report. Putting a policy assignment on a subscription by hand, so it is not in code and nobody else knows it exists. Giving Owner at subscription scope to a pipeline identity.</p>
+
+<p><strong>Lab (45 min, Azure free account or a sandbox subscription).</strong></p>
+<ol>
+<li>Create a management group <code>lab-landing</code> with a child <code>lab-corp</code>. Move one sandbox subscription under <code>lab-corp</code>.</li>
+<li>Assign the built-in policy that requires a tag, in <strong>Audit</strong> mode, at <code>lab-corp</code>. Create a resource group without the tag, then check compliance after the evaluation cycle.</li>
+<li>Run <code>az policy state summarize --management-group lab-corp</code> and read the non-compliant count.</li>
+</ol>
+<p><strong>What success looks like.</strong> The non-compliant resource appears under the assignment, and you can name the scope where the assignment lives and the one subscription it applies to. You changed nothing in the child subscription.</p>
+
+<p><strong>Assignment (small).</strong> Write a one-page placement design for three subscriptions: a payments app that needs private networking, a data-science sandbox with a budget cap, and a shared network hub. Name the management group for each, the policy you put at each level, and the one policy you deliberately left out, with a reason. Acceptance check: no policy is assigned at the root that only one child needs.</p>
+</div>
+
+<div class="lesson">
+<h3>Class B (2 of 2): GCP resource hierarchy and IAM for DevOps</h3>
+
+<p><strong>Objective.</strong> Explain GCP access the way you would explain AWS accounts and SCPs, then design a project layout where a service account has only the roles it needs, and CI never holds a long-lived key.</p>
+
+<p><strong>Theory.</strong> GCP's resource hierarchy has four levels: organisation, folders, projects, and resources inside projects. An IAM role granted on a folder or the organisation is inherited by every project below it. Allow policies are additive, so there is no deny unless you add deny policies separately. Google's documentation describes the effective policy of a resource as the union of its own bindings and those inherited from every ancestor. <span class="tag ok">Confirmed</span> <a href="https://docs.cloud.google.com/resource-manager/docs/overview">Google Cloud: resource hierarchy overview</a> and <a href="https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control">IAM: using the resource hierarchy for access control</a>.</p>
+
+<pre><code>  Organization (example.com)
+  ├── Folder: platform
+  │     ├── Project: net-hub-prod          Shared VPC host
+  │     └── Project: logging-prod
+  └── Folder: workloads
+        ├── Folder: prod
+        │     └── Project: checkout-prod   GKE cluster, Cloud SQL
+        └── Folder: nonprod
+              └── Project: checkout-dev
+
+  Binding on folder "prod" (roles/container.developer) is inherited by checkout-prod.
+  Effective access on checkout-prod = bindings(org) + bindings(folder) + bindings(project)</code></pre>
+
+<p><strong>Least privilege in practice.</strong> Bind roles to the project, not the organisation. Give CI a dedicated service account per environment. Use Workload Identity Federation so GitHub Actions or GitLab CI exchanges its OIDC token for short-lived credentials, instead of a downloaded JSON key. Google's own documentation calls downloaded service-account keys the highest-risk option. <span class="tag ok">Confirmed</span> <a href="https://cloud.google.com/iam/docs/workload-identity-federation">Workload Identity Federation</a>.</p>
+
+<pre><code>gcloud iam service-accounts create ci-deployer --project=checkout-prod
+gcloud projects add-iam-policy-binding checkout-prod \
+  --member="serviceAccount:ci-deployer@checkout-prod.iam.gserviceaccount.com" \
+  --role="roles/container.developer"
+gcloud projects get-iam-policy checkout-prod --format=json | head -40</code></pre>
+
+<p><strong>GKE in one paragraph.</strong> Use a regional GKE cluster for production so the control plane spans zones. Enable Workload Identity on the cluster so pods use service accounts rather than node credentials. Keep node pools on a release channel and plan upgrades around it. The Kubernetes concepts from Week 3 apply directly; what changes is who grants the cloud side.</p>
+
+<p><strong>Real companies.</strong> A common pattern is a Shared VPC host project in the platform folder, with service projects in the workload folders, and organisation policies that block service account key creation. Teams that skip the folder layer end up granting roles per project by hand, and the audit trail becomes a spreadsheet.</p>
+
+<p><strong>Pitfalls.</strong> Granting roles/owner to a CI service account to make a deploy pass. Creating JSON keys because the Workload Identity setup failed once and nobody went back. Binding a role at the organisation to fix one project. Forgetting that you cannot view inherited policy without permission on each parent.</p>
+
+<p><strong>Lab (40 min, sandbox project or free tier).</strong></p>
+<ol>
+<li>In a sandbox project, create a service account <code>lab-deployer</code> with no roles. Run <code>gcloud projects get-iam-policy</code> and confirm it does not appear.</li>
+<li>Grant <code>roles/viewer</code> on the project, then run <code>gcloud projects get-iam-policy --flatten="bindings[].members" --filter="bindings.members:lab-deployer"</code>.</li>
+<li>Run <code>gcloud iam service-accounts keys list --iam-account=lab-deployer@PROJECT.iam.gserviceaccount.com</code>. Success means the list is empty. If you find a key, delete it and write down who created it.</li>
+</ol>
+<p><strong>What success looks like.</strong> You can show the one binding that grants access, and you can explain why the same binding on a parent folder would reach every project under it.</p>
+
+<p><strong>Assignment (small).</strong> Draw the hierarchy for a company with one production and one non-production workload, a shared network, and a logging project. For each service account, write the role and the level it is bound at. Acceptance check: no role is bound at the organisation level unless every project needs it.</p>
+</div>
+
+<h4>3. SCENARIO PRACTICE (two scenarios: one on today's tools, one senior)</h4>
+
+<div class="lesson">
+<h3>Scenario 1 (today's tools): the certificate that expired on a Monday morning</h3>
+<p><strong>Symptoms.</strong> At 07:40 IST, the checkout web app returns "NET::ERR_CERT_DATE_INVALID" to customers in India. The API calls from mobile apps fail with TLS handshake errors. The on-call channel has 40 messages in 10 minutes.</p>
+<p><strong>Environment.</strong> An AKS cluster in Central India. Ingress is NGINX ingress controller, with TLS certificates issued by cert-manager from an internal ACME issuer, and the public hostname is also fronted by Azure Front Door. A separate Key Vault holds an imported certificate for the payment partner's mutual-TLS callback. The partner's certificate was renewed by a manual process last year.</p>
+<p><strong>Dashboard snippet (Prometheus, certificate exporter).</strong></p>
+<pre><code>x509_cert_not_after{name="checkout-tls"}   1765062000   # Unix time, 07 Dec 2026 00:00 UTC
+x509_cert_not_after{name="partner-mtls"}   1765065600   # 07 Dec 2026 01:00 UTC
+kube_certificate_expiration_timestamp_seconds{namespace="checkout"}  1765062000</code></pre>
+<p><strong>Constraints.</strong> No downtime window is available until the fix is in. The partner's team is on leave until Wednesday. Change freeze applies to production this week except for incident fixes.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Which certificate is the customer-facing failure, and which one is a silent time bomb that will fail next?</li>
+<li>Why did cert-manager not renew the checkout certificate, and what evidence do you collect before you change anything?</li>
+<li>What single change prevents this from recurring for every certificate in the company, not only these two?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre><code># 1. Confirm what the customers see, and which certificate is served
+echo | openssl s_client -connect checkout.example.in:443 -servername checkout.example.in 2>/dev/null | openssl x509 -noout -subject -enddate
+
+# 2. Check cert-manager status for the namespace
+kubectl -n checkout get certificate,certificaterequest,order,challenge
+kubectl -n checkout describe certificate checkout-tls | sed -n '/Status/,$p'
+kubectl -n cert-manager logs deploy/cert-manager --since=72h | grep -i "checkout-tls" | tail -20
+
+# 3. Check the ACME issuer and its secret
+kubectl get clusterissuer -o wide
+kubectl -n checkout get secret checkout-tls -o jsonpath='{.metadata.annotations}'</code></pre>
+<p>The output shows that the Certificate object's renewal was blocked: the <code>Issuing</code> condition was False with reason <code>Failed</code>, and the last CertificateRequest was denied by a webhook. The webhook was an admission policy added to block wildcard certificates, and the internal issuer's name was changed the week before. cert-manager kept the old issuer reference, so renewals failed quietly for 21 days.</p>
+<p><strong>Partner certificate.</strong> Check Key Vault directly, and confirm the expiry matches the exporter:</p>
+<pre><code>az keyvault certificate show --vault-name kv-checkout-prod --name partner-mtls --query "attributes.expires" -o tsv</code></pre>
+<p>It expires in one hour, so it is the next outage. It is not in cert-manager at all, which is why the dashboard missed it.</p>
+
+<p><strong>Root cause.</strong> The internal issuer was renamed without updating the Certificate resources. The admission policy then rejected the renewal request, and no alert watched certificate expiry in Kubernetes or Key Vault. The partner certificate was tracked in a spreadsheet.</p>
+<p><strong>Resolution (in order).</strong></p>
+<ol>
+<li>Issue a temporary certificate for the checkout hostname from the public issuer, and attach it to the ingress. Verify with the <code>openssl</code> command above.</li>
+<li>Fix the issuer reference in the Certificate, delete the failed CertificateRequest, and let cert-manager issue a fresh certificate. Confirm <code>Ready=True</code>.</li>
+<li>Import the renewed partner certificate into Key Vault in the agreed format, and ask the partner to pin the new chain. If they cannot do it before the expiry, agree a short extension in writing with their team lead.</li>
+</ol>
+<p><strong>Long-term prevention.</strong> Add an alert on <code>x509_cert_not_after</code> minus <code>time()</code> at 21 days and 7 days, for every certificate source. Add a periodic job that checks Key Vault certificates with <code>az keyvault certificate list</code>. Put the issuer name in one place (a Helm value) and test the renewal path in staging every month.</p>
+
+<p><strong>The finished record (what a good write-up looks like):</strong></p>
+<div class="box">
+<h4>Incident report: checkout TLS certificate expiry, 07 Dec 2026</h4>
+<p><strong>Summary.</strong> The checkout ingress certificate expired at 00:00 UTC, and mobile clients saw TLS failures for 53 minutes. A temporary certificate was attached at 01:33 UTC. The partner mutual-TLS certificate was renewed before its expiry at 01:00 UTC.</p>
+<p><strong>Impact.</strong> About 3,400 failed checkout attempts (source: API gateway logs, to be confirmed by the payments team). No payment was double-charged. Duration of customer-visible impact: 53 minutes.</p>
+<p><strong>Timeline (IST).</strong> 05:30 cert expiry window passed for the checkout hostname. 07:40 first customer reports. 07:52 incident declared, Sev 2. 08:20 root cause identified (issuer renamed, admission webhook rejected renewals). 08:35 temporary certificate attached. 09:05 cert-manager reissued; traffic verified.</p>
+<p><strong>Root cause.</strong> The cluster issuer was renamed in a platform release. Certificate objects kept the old reference. The admission policy rejected the renewal request, and no monitoring covered certificate expiry in Kubernetes or Key Vault.</p>
+<p><strong>Resolution.</strong> Issuer reference corrected; certificate reissued; temporary certificate removed after verification.</p>
+<p><strong>Action items.</strong> (1) Expiry alerts at 21 and 7 days for all certificate sources, owner: platform SRE lead, due 18 Dec. (2) Rename-safe issuer reference via one Helm value, owner: platform engineer, due 22 Dec. (3) Monthly renewal drill in staging, owner: checkout team, first run 14 Jan. (4) Move the partner certificate into the same inventory, owner: payments integration lead, due 11 Dec.</p>
+<p><strong>Review.</strong> Blameless. The admission policy did its job; the gap was that nobody tested a renewal after the rename.</p>
+</div>
+</details>
+</div>
+
+<div class="lesson">
+<h3>Scenario 2 (senior): the regional failover that replicated a lie</h3>
+<p><strong>Symptoms.</strong> A regional degradation in ap-south-1 triggers the DR runbook. The application team fails over the orders database to the standby in ap-south-2. Within 10 minutes, customers see orders they placed twenty minutes ago as "not found", and some orders are shown twice.</p>
+<p><strong>Environment.</strong> Aurora PostgreSQL-compatible cluster for orders, with one writer and two readers in ap-south-1. A cross-region replica in ap-south-2 is kept warm for DR. Read traffic uses a read-replica endpoint. The app caches order lookups for 60 seconds in Redis. The DR runbook promises an RPO of 5 minutes and an RTO of 15 minutes.</p>
+<p><strong>Dashboard snippet.</strong></p>
+<pre><code>AuroraGlobalDBReplicationLag (ap-south-2, seconds)   p50 0.8    p99 412    last 30m trend: rising
+Orders writes per minute (ap-south-1)               p50 920    last 10m: 0 (region impaired)
+Redis cache hit ratio (orders)                      97%        last 10m: 99%
+App 404 rate on /orders/{id}                        0.1%       last 10m: 6.4%</code></pre>
+<p><strong>Constraints.</strong> The business cannot accept a double-charge, and cannot accept a rollback that loses orders. The primary region is partly reachable, so the old writer may still accept writes. Finance has asked for a reconciliation within 24 hours.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Why would a healthy-looking replica return "not found" for orders that exist, and what does lag do to the RPO promise?</li>
+<li>What must happen to the old writer in ap-south-1 before any write happens in ap-south-2, and who decides?</li>
+<li>How do you reconcile duplicates and missing orders without a blind replay, and what do you change in the runbook?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre><code># 1. Global cluster state and lag (run from the management account, read-only)
+aws rds describe-global-clusters --global-cluster-identifier orders-global --query "GlobalClusters[0].GlobalClusterMembers"
+aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name AuroraGlobalDBReplicationLag \
+  --dimensions Name=DBClusterIdentifier,Value=orders-ap-south-2 --start-time 2026-12-07T01:00:00Z \
+  --end-time 2026-12-07T02:00:00Z --period 60 --statistics Maximum
+
+# 2. Which writer is alive? Check the old primary's status, do not write to it
+aws rds describe-db-clusters --db-cluster-identifier orders-ap-south-1 --query "DBClusters[0].[Status,DBClusterMembers]"
+
+# 3. Duplicate check on the application side (read-only query on the new primary)
+#    SELECT order_ref, count(*) FROM orders GROUP BY order_ref HAVING count(*) > 1;</code></pre>
+<p>The output shows lag of 412 seconds at p99 before the failover, so the replica was about seven minutes behind when the team promoted it. That breaks the 5-minute RPO. Orders written in the last seven minutes on the old primary were never copied. The old writer was still accepting some writes through a stale connection pool, which explains the duplicates: the application retried a timed-out checkout against the new writer while the old one had already committed it. The "not found" errors came from the Redis cache, which had cached a miss during the replication gap for 60 seconds, and from readers pointing at the replica that was behind.</p>
+
+<p><strong>Root cause.</strong> The runbook treated "replica is healthy" as "replica is current". No gate checked lag before promotion. The old writer was not fenced, so two writers accepted orders for several minutes. The application retry policy was not idempotent for order creation.</p>
+<p><strong>Resolution (in order).</strong></p>
+<ol>
+<li>Fence the old writer first: revoke its application credentials and set the cluster to read-only, using the change owner's approval. Do not reboot it, because the logs may be needed.</li>
+<li>Freeze new order creation for a short period, or route it to a queue. Flush the order-lookup cache keys for the affected range.</li>
+<li>Export the missing orders from the old primary's binary or logical log once it is readable, and load them into the new primary with an idempotency key (the order reference). Reconcile the duplicates with payments, and refund only from the reconciled list. Finance signs the report.</li>
+</ol>
+<p><strong>Long-term prevention.</strong> Add a promotion gate: the runbook requires lag under the RPO before promotion, or an explicit, logged decision to accept data loss. Add writer fencing as a step with an owner. Make order creation idempotent with a client-supplied key and a unique constraint. Drill the failover quarterly with a lag injection, and measure the actual RPO.</p>
+
+<p><strong>The finished record:</strong></p>
+<div class="box">
+<h4>Incident report: orders DR failover, data loss and duplicates, 07 Dec 2026</h4>
+<p><strong>Summary.</strong> Failover of the orders database to ap-south-2 lost about seven minutes of committed orders and created duplicate orders because the old writer was not fenced. Customer-visible impact ran for 46 minutes.</p>
+<p><strong>Impact.</strong> Estimated 310 orders missing from the new primary until reconciliation; 74 duplicate orders created; no duplicate charge confirmed at the time of writing (payments team reconciliation in progress).</p>
+<p><strong>Timeline (IST).</strong> 06:50 ap-south-1 degradation alert. 07:05 failover decision by incident commander. 07:12 promotion of ap-south-2. 07:14 first "not found" reports. 07:22 old writer fenced. 07:40 cache flush. 08:30 reconciliation began.</p>
+<p><strong>Root cause.</strong> Promotion occurred with replication lag above the RPO. The old writer kept accepting writes. The retry policy was not idempotent for order creation.</p>
+<p><strong>Resolution.</strong> Writer fenced; cache flushed; orders reconciled with idempotent load; duplicates refunded only after payment confirmation.</p>
+<p><strong>Action items.</strong> (1) Lag gate in the DR runbook, owner: SRE lead, due 14 Dec. (2) Writer fencing as a named runbook step, owner: database platform lead, due 14 Dec. (3) Idempotency key and unique constraint on order creation, owner: orders team lead, due 21 Dec. (4) Quarterly DR drill with lag injection, owner: SRE, first run in January. (5) Reconciliation report to finance, owner: payments lead, due 8 Dec.</p>
+<p><strong>Review.</strong> Blameless. The runbook was followed; it was wrong about what healthy means.</p>
+</div>
+</details>
+</div>
+
+<h4>4. INTERVIEW PRACTICE (intermediate DevOps, scenario-based)</h4>
+
+<div class="lesson">
+<p><strong>Q1. Your canary release passed the pipeline and looks healthy at 5 percent, then error rate climbs to 2 percent at 25 percent. What do you do?</strong></p>
+<details><summary>Show answer</summary>
+<p>Stop the rollout first. Most canary tools will hold at 25 percent until a person decides, so use that. Compare the canary and stable error rates on the same dashboard, using the same time window and the same endpoints. Check whether the difference is in the new code or in the traffic mix: a new cohort of users or a batch job can move the numbers. Look at logs for the top error signatures, and check the dependency the release touched.</p>
+<p>If the error is caused by the release, roll back to the previous version. Do not fix forward in production unless the fix is a one-line config change that you can verify in minutes. Then write down the evidence and the threshold you used, so the pipeline can enforce it next time.</p>
+<p><strong>What the interviewer is checking.</strong> Whether you stop the blast radius first, whether you compare like with like, and whether you turn the decision into an automated gate.</p>
+</details>
+</div>
+
+<div class="lesson">
+<p><strong>Q2. A developer asks you to add the database password as an environment variable in the Dockerfile so the build works. How do you respond?</strong></p>
+<details><summary>Show answer</summary>
+<p>Decline the approach, and offer a working path in the same reply. A value in a Dockerfile is stored in the image history, so anyone who can pull the image can read it, even after the variable is removed in a later layer. Explain this with one command they can run: <code>docker history --no-trunc myapp:1.4.3</code> shows the instruction.</p>
+<p>Then unblock them. For local work, use a secret mount or a runtime environment file that is not committed. In the cluster, reference a Kubernetes Secret, or better, an External Secrets Operator pulling from the cloud secret store. For the build step itself, use BuildKit secret mounts, which do not persist into a layer. Ask them to rotate the password if it was ever committed, and check Git history for it.</p>
+<p><strong>What the interviewer is checking.</strong> That you know how image layers keep secrets, that you give an alternative rather than only a refusal, and that you treat a leaked credential as a rotation task, not a cleanup task.</p>
+</details>
+</div>
+
+<div class="lesson">
+<p><strong>Q3. After a dependency update, your pipeline went from 9 minutes to 31 minutes. Where do you start?</strong></p>
+<details><summary>Show answer</summary>
+<p>Start with data, not guesses. Pull the per-step timings for the last 20 runs, before and after the change. In most cases the cause is one of four things: a cache that stopped hitting (the lock file changed, or the cache key includes the wrong files), a test suite that now downloads something on each run, a new step that runs serially, or a runner that is slower or queued.</p>
+<p>Check the cache hit log first, then the step that grew. If the cache key is wrong, fix the key so it depends on the lock file only. If the new dependency pulls a large set of transitive packages, pin it or move the install into the image. Set a timing budget as an alert, so the next regression is caught the day it happens.</p>
+<p><strong>What the interviewer is checking.</strong> Whether you measure before changing, whether you know how caches are keyed, and whether you protect the result with an alert rather than a memory.</p>
+</details>
+</div>
+
+<h4>5. INDUSTRY PULSE (two real production incidents)</h4>
+
+<div class="lesson">
+<h3>Incident 1: AWS us-east-1, DynamoDB DNS race condition (19 to 20 Oct 2025)</h3>
+<p><strong>What happened.</strong> The DynamoDB regional endpoint in us-east-1 lost its DNS record. AWS said automation had two DNS Enactors, and an older plan overwrote a newer one. A clean-up step then deleted the record. Customers could not reach DynamoDB, and the impact spread to EC2 instance launches, NLB connections, Lambda, container services, and IAM sign-in in that region. <span class="tag ok">Confirmed</span></p>
+<p><strong>Impact.</strong> About 14.5 hours in us-east-1 in total. Some Redshift clusters stayed impaired until the next morning. <span class="tag ok">Confirmed</span></p>
+<p><strong>Root cause (AWS's words).</strong> "a latent race condition in the DynamoDB DNS management system", which left an empty DNS record for the regional endpoint. <span class="tag ok">Confirmed</span></p>
+<p><strong>Prevention (as published).</strong> The DNS Planner and Enactor automation was disabled worldwide until the race condition is fixed and more protections exist. NLB got a velocity control on capacity removed during health-check failover. EC2 got a new recovery test suite and throttling based on queue size. <span class="tag ok">Confirmed</span></p>
+<p><strong>Lesson for you.</strong> The fault was in automation that looked correct in each step. Every change you automate needs a guard on how fast and how much it can change, and a dependency you cannot resolve is a single point of failure even if the service behind it is healthy.</p>
+<p><strong>Source (primary):</strong> <a href="https://aws.amazon.com/message/101925/">AWS: Summary of the Amazon DynamoDB service disruption in the us-east-1 Region</a>.</p>
+</div>
+
+<div class="lesson">
+<h3>Incident 2: Cloudflare BYOIP prefix withdrawal (20 Feb 2026)</h3>
+<p><strong>What happened.</strong> A change to automate removal of customer prefixes had a clean-up sub-task that called the prefix API without a required value. The API then returned every BYOIP prefix as eligible for deletion, and the system withdrew routes for them. <span class="tag ok">Confirmed</span></p>
+<p><strong>Impact.</strong> Starting 17:56 UTC, about 1,100 of 6,500 advertised prefixes were withdrawn, including 25 percent of BYOIP prefixes. Affected services included CDN and security, Spectrum, Dedicated Egress and Magic Transit. Total duration: 6 hours 7 minutes. <span class="tag ok">Confirmed</span></p>
+<p><strong>Root cause (Cloudflare's words, paraphrased).</strong> An empty filter parameter in an internal API call turned a targeted clean-up into a bulk delete, and nothing stopped the change once it started. <span class="tag ok">Confirmed</span></p>
+<p><strong>Prevention (as published).</strong> Standardised API schemas, separation of operational state from configured state, health-mediated snapshot rollouts, and a circuit breaker that halts a change when withdrawals or deletions happen too fast or too broadly. The work sits under the "Code Orange: Fail Small" programme. <span class="tag ok">Confirmed</span></p>
+<p><strong>Lesson for you.</strong> A bulk operation must fail closed on an empty filter, and it needs a circuit breaker and a blast-radius limit. This is the same lesson as the DynamoDB incident, from a different angle.</p>
+<p><strong>Source (primary):</strong> <a href="https://blog.cloudflare.com/cloudflare-outage-february-20-2026/">Cloudflare blog: outage on February 20, 2026</a>.</p>
+</div>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> Automation with guardrails: every bulk change you write has a rate limit, a dry run, and a stop condition. Interviewers now ask how a script fails, not only how it works.</li>
+<li><span class="tag info">Direction</span> Evidence over opinion: an RCA that names the control that failed, and an alert or policy that prevents the next occurrence, counts more than a fast fix.</li>
+<li><span class="tag info">Direction</span> Supply and identity hygiene: short-lived credentials, signed artefacts and certificate lifecycle ownership are expected at the 2 to 3 year level, not only at senior level.</li>
+</ul>
+
+<h4>6. AIOPS: AI-assisted CI/CD pipeline optimisation</h4>
+<p>A slow pipeline is a cost and a delay, and most of the time is spent in the same three places: waiting for runners, re-downloading dependencies, and re-running tests that never fail. An AI model is useful for reading the evidence quickly: timings, logs and cache statistics. It is not a reason to change the pipeline without a measurement.</p>
+<pre><code>Prompt (paste only redacted data; no tokens, no internal hostnames):
+"Here are step timings for the last 20 runs of checkout-ci, before and after the
+lock-file change on 3 Dec. Columns: step, median seconds, cache hit (y/n).
+Identify the three steps with the largest increase, the likely cause of each,
+and the one change you would test first. Do not suggest removing tests."</code></pre>
+<p><strong>Risks and guardrails.</strong></p>
+<ul>
+<li>Never paste secrets, customer data or full logs without redaction. Scan the text first with a secret scanner.</li>
+<li>Treat the answer as a hypothesis. Require a before-and-after timing run on a branch before any merge.</li>
+<li>Do not let an AI tool edit the pipeline on the main branch. Changes go through the same review as any other change, with a named human approver.</li>
+<li>Keep a record of the prompt, the output and the decision, so the audit trail shows who decided and why.</li>
+</ul>
+
+<h4>7. LAB CHECKLIST (tick in your own notes)</h4>
+<ul>
+<li>[ ] Azure class lab: create lab-landing and lab-corp management groups, move one sandbox subscription</li>
+<li>[ ] Azure class lab: assign the tag policy in Audit mode and read the compliance summary</li>
+<li>[ ] Azure assignment: one-page placement design for three subscriptions with the policy at each level</li>
+<li>[ ] GCP class lab: create a service account with no roles and confirm it is absent from the project policy</li>
+<li>[ ] GCP class lab: grant roles/viewer and filter the policy for the account; list its keys (should be none)</li>
+<li>[ ] GCP assignment: hierarchy drawing for a company with production, non-production, network and logging</li>
+<li>[ ] Scenario 1: write the cert expiry triage in your own words, then compare with the solution</li>
+<li>[ ] Scenario 2: write the promotion gate you would add to a DR runbook, then compare</li>
+<li>[ ] Interview: answer the three scenario questions aloud in under 2 minutes each</li>
+<li>[ ] Kubernetes networking lab (carried over from Week 3): deploy two services, test a NetworkPolicy with kubectl exec and curl</li>
+<li>[ ] Industry: read the AWS DynamoDB and Cloudflare primary posts; write one control you would add to your team's automation</li>
+<li>[ ] AIOps: run the redacted-timings prompt on a real pipeline's last 20 runs (not production data)</li>
+<li>[ ] Career: complete the skill-gap self-audit below, and book one 30-minute review with a senior engineer</li>
+</ul>
+
+<h4>8. CAREER: Skill-gap self-audit and your 90-day plan</h4>
+<div class="lesson">
+<p>At two years and three months, the question is no longer "can I do the task?" It is "which parts of this job can I own end to end without a senior engineer checking my work?" A skill-gap audit answers that honestly. Write down the ten things you did in the last month that a senior engineer would have done differently. Group them into three sets: technical depth (for example, cloud IAM design or cluster upgrades), operational ownership (incident command, runbooks, on-call), and influence (writing design docs, convincing a team to change a practice). Your gap is almost always in the second and third sets, because technical skill grows through daily work and the others do not.</p>
+<p>Turn the audit into a 90-day plan with three commitments you can measure. One technical: a production change you design, review and deliver alone. One operational: a runbook you wrote that a teammate used during a real page. One influence: one design document or RFC that is accepted, even if it is small. Review the plan with your lead every two weeks. Senior engineers are not the ones who know the most tools; they are the ones whose decisions the team trusts.</p>
+<p><strong>Say it like this (to your manager or CTO):</strong> "I have done a skill-gap review. My gaps are design ownership and writing for decisions, not tools. For the next 90 days I will own one cloud change end to end, write one design record, and run one runbook review with a teammate. I will show you the evidence at each checkpoint."</p>
+<p><strong>One skill-gap action for today.</strong> Write your ten-item list from the last month and mark each item as technical, operational or influence. Count them. Share the count with your lead in your next one-to-one.</p>
+</div>
+
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS (cloud and tool basics)</h4>
+<p class="meta">Every tool is covered every day. Today's recap follows the cost stage of the cycle (recap counter 17), so each row names a cost control rather than a definition. The table lists 19 rows: the 18 named tools plus AI in DevOps. Deeper blocks rotate three tools a day; DevSecOps, SRE and FinOps/Platform are today's three.</p>
+
+<h5>(a) Quick-recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc link</th></tr>
+<tr><td>Linux and shell</td><td>Find what fills a disk before you buy more storage; the largest directories usually explain it.</td><td><code>du -xh --max-depth=1 /var | sort -h | tail</code></td><td><a href="https://man7.org/linux/man-pages/man1/du.1.html">du man page</a></td></tr>
+<tr><td>Git and GitHub</td><td>A shallow clone fetches only the latest commit, which cuts CI time and runner minutes.</td><td><code>git clone --depth 1 https://github.com/acme/checkout.git</code></td><td><a href="https://git-scm.com/docs/git-clone">git clone</a></td></tr>
+<tr><td>Jenkins</td><td>A pipeline without a timeout can hold an expensive agent for hours; set one on every stage.</td><td><code>options { timeout(time: 30, unit: 'MINUTES') }</code></td><td><a href="https://www.jenkins.io/doc/book/pipeline/syntax/">Jenkins pipeline syntax</a></td></tr>
+<tr><td>CI/CD (GitHub Actions and GitLab CI)</td><td>Cancel superseded runs on the same branch, so you pay only for the newest commit.</td><td><code>concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }</code></td><td><a href="https://docs.github.com/en/actions/using-jobs/using-concurrency">GitHub Actions concurrency</a></td></tr>
+<tr><td>Docker</td><td>Multi-stage builds drop compilers from the final image, so pulls are faster and storage is smaller.</td><td><code>docker image ls --format "{{.Repository}}:{{.Tag}} {{.Size}}"</code></td><td><a href="https://docs.docker.com/build/building/multi-stage/">Docker multi-stage builds</a></td></tr>
+<tr><td>Kubernetes</td><td>Requests decide scheduling and therefore how many nodes you pay for; measure before you set them.</td><td><code>kubectl top pods -n checkout --sort-by=memory</code></td><td><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Managing resources for containers</a></td></tr>
+<tr><td>Terraform</td><td>Set default tags on the provider so every resource carries an owner and a cost centre.</td><td><code>default_tags { tags = { CostCenter = "checkout" } }</code></td><td><a href="https://developer.hashicorp.com/terraform/language/block/provider">Terraform provider blocks</a></td></tr>
+<tr><td><span class="og-aws"></span> AWS</td><td>Cost Explorer shows spend by service and tag; check it monthly before you buy any commitment.</td><td><code>aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 --granularity MONTHLY --metrics UnblendedCost</code></td><td><a href="https://docs.aws.amazon.com/cli/latest/reference/ce/">AWS CLI: ce</a></td></tr>
+<tr><td><span class="og-azure"></span> Azure</td><td>A budget with alert thresholds is a control only if someone is named to receive the alert.</td><td><code>az consumption budget list --query "[].name" -o table</code></td><td><a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets">Azure: create budgets</a></td></tr>
+<tr><td>GCP</td><td>A billing budget tells you when spend crosses a threshold, but it does not stop spend by itself.</td><td><code>gcloud billing budgets list --billing-account=ACCOUNT_ID</code></td><td><a href="https://cloud.google.com/billing/docs/how-to/budgets">Cloud Billing budgets</a></td></tr>
+<tr><td>Ansible</td><td>Check mode with diff shows the change before it runs; use it for every change window.</td><td><code>ansible-playbook site.yml --check --diff</code></td><td><a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html">Ansible check mode</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>High-cardinality labels multiply storage cost; find the metric names with the most series first.</td><td><code>topk(10, count by (__name__)({__name__=~".+"}))</code></td><td><a href="https://prometheus.io/docs/prometheus/latest/querying/basics/">Prometheus querying basics</a></td></tr>
+<tr><td>ELK and OpenSearch</td><td>Index lifecycle policies move old logs to cheaper tiers or delete them; without one, storage grows forever.</td><td><code>GET _ilm/policy</code> in Kibana Dev Tools</td><td><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/index-lifecycle-management.html">Elasticsearch ILM</a></td></tr>
+<tr><td>Python for DevOps</td><td>Use paginators so a cloud inventory script reads every page once instead of looping on API calls.</td><td><code>client.get_paginator("list_objects_v2")</code></td><td><a href="https://boto3.amazonaws.com/v1/documentation/api/latest/guide/paginators.html">boto3 paginators</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Pruning removes resources deleted from Git; without it, orphaned cloud resources keep billing.</td><td><code>syncPolicy: { automated: { prune: true } }</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/">Argo CD auto-sync</a></td></tr>
+<tr><td>DevSecOps</td><td>Rank vulnerabilities by severity and reachability; fixing the HIGH findings in code you ship beats fixing every finding.</td><td><code>trivy image --severity HIGH,CRITICAL myapp:1.4.3</code></td><td><a href="https://trivy.dev/">Trivy documentation</a></td></tr>
+<tr><td>SRE (SLI and SLO)</td><td>An error budget is a spending limit: when it is gone, risky change waits until it recovers.</td><td><code>1 - sum(rate(http_requests_total{code!~"5.."}[30d])) / sum(rate(http_requests_total[30d]))</code></td><td><a href="https://sre.google/workbook/error-budget-policy/">Google SRE workbook: error budget policy</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>Untagged spend cannot be charged back to a team; find it before the invoice arrives.</td><td><code>aws resourcegroupstaggingapi get-resources --tag-filters Key=CostCenter</code></td><td><a href="https://www.finops.org/">FinOps Foundation</a></td></tr>
+<tr><td>AI in DevOps</td><td>Token spend is a cost line: set output limits and keep prompts short and reusable.</td><td><code>max_tokens=800</code> in every API call from a pipeline script</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude context windows</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks (today's rotation: DevSecOps, SRE, FinOps and platform engineering)</h5>
+
+<h5>DevSecOps: fix what ships, not everything you found</h5>
+<p><strong>What it is.</strong> A practice of finding security issues in code, dependencies and images, and deciding which ones block a release. <strong>Why it matters.</strong> A scanner that reports 4,000 findings gets ignored; a scanner that blocks on five reachable critical findings gets fixed. <strong>How it works.</strong></p>
+<pre><code>build ──▶ scan image (severity HIGH, CRITICAL; fixable only)
+            ├── clean ──▶ sign digest ──▶ deploy
+            └── findings ──▶ ticket with owner and due date, exception needs approver</code></pre>
+<p><strong>AI prompt.</strong> "Here is the Trivy JSON for our checkout image. Group the findings by package and by whether a fixed version exists. Propose the smallest set of upgrades that clears all fixable CRITICAL findings, and list which findings need a waiver and why."</p>
+
+<h5>SRE: an error budget is a decision tool</h5>
+<p><strong>What it is.</strong> An SLO sets a reliability target, and the error budget is the amount of failure the target allows over the window. <strong>Why it matters.</strong> It turns the argument "ship or stabilise" into arithmetic that the product owner agrees to in advance. <strong>How it works.</strong></p>
+<pre><code>SLO 99.9% over 30 days  →  budget 0.1% of requests
+budget consumed 80%     →  freeze risky changes, allow fixes
+budget consumed 100%    →  freeze all non-fix releases until recovery</code></pre>
+<p><strong>AI prompt.</strong> "Here are 30 days of request counts split by status code for the checkout API, and our SLO target of 99.9 percent. Compute the budget consumed, show the top three burn events by hour, and draft a one-paragraph freeze recommendation for the product lead."</p>
+
+<h5>FinOps and platform engineering: cost is a property of the platform</h5>
+<p><strong>What it is.</strong> FinOps is the practice of making engineering teams see and own their cloud cost. Platform engineering provides the paved road that makes cost visible by default. <strong>Why it matters.</strong> Untagged resources cannot be charged back, and a team that cannot see its cost cannot change it. <strong>How it works.</strong></p>
+<pre><code>template (required tags: owner, cost-centre, env)
+   ├── deploy ──▶ policy checks tags ──▶ resource created
+   └── monthly report: spend by cost-centre ──▶ team review ──▶ action
+untagged spend ──▶ owner unknown ──▶ held for review</code></pre>
+<p><strong>AI prompt.</strong> "Here is an export of last month's untagged resources with service, region and cost. Group them by likely owner from the naming pattern, flag any that look like orphaned resources, and draft a message to each owner asking for a tag or a deletion decision by Friday."</p>
+
+<h5>(c) Recap questions for today's tools</h5>
+<ol>
+<li>Which two commands show you what is consuming disk and which pods are consuming memory, and what is the cost reason to check each one?
+<details><summary>Show answer</summary>
+<p>Use <code>du -xh --max-depth=1 /var | sort -h | tail</code> for disk, and <code>kubectl top pods -n checkout --sort-by=memory</code> for memory. Disk is a cost when you resize storage; memory requests are a cost when the scheduler reserves nodes for them. Both need a measurement before a change.</p>
+</details></li>
+<li>Your error budget is at 100 percent consumed. What does your SRE policy say you do with a planned release?
+<details><summary>Show answer</summary>
+<p>Freeze all non-fix releases until the budget recovers, as the policy agreed in advance. Fixes that reduce the burn can proceed. The decision is written down with the product owner, not made in the moment.</p>
+</details></li>
+<li>Why is a billing budget alone not a cost control, and what would you add?
+<details><summary>Show answer</summary>
+<p>A budget sends an alert when spend crosses a threshold; it does not stop the spend. Add a named owner who receives the alert, a response time, and for sandboxes, an automated action such as stopping non-production resources or limiting their quota. Tags are needed so the spend can be assigned to an owner at all.</p>
+</details></li>
+</ol>
+
+<h4>10. AI PRO: Transformers, attention and the context window</h4>
+<div class="lesson">
+<p><strong>Concepts.</strong> A transformer is a neural network that builds each output token from a weighted mix of the other tokens in its input. The weights come from attention: every token produces a query and a key, and the score between two tokens decides how much one contributes to the other. The original design paper describes a model built "based solely on attention mechanisms", with no recurrence. <span class="tag ok">Confirmed</span> <a href="https://arxiv.org/abs/1706.03762">Vaswani et al., Attention Is All You Need</a>.</p>
+<p><strong>Context window.</strong> The context window is the maximum number of tokens the model can consider in one request, counting the system prompt, the conversation, tool results and the answer. Attention cost grows with the square of the input length in the basic design, so long contexts are slower and more expensive as well as bigger. Anthropic's guidance is blunt: more context is not automatically better. Put only the evidence the model needs. <span class="tag ok">Confirmed</span> <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Claude documentation: context windows</a>.</p>
+<p><strong>Architecture and design pattern.</strong> For an ops assistant, use a fixed prompt, a retrieved set of log lines or runbook sections with a hard budget, and a small output. Keep a budget check in code before the request.</p>
+<pre><code># budget.py: keep the request under a token budget before calling the model
+MAX_INPUT_TOKENS = 12000           # decide this from the model's documented limit
+def fit(system, chunks, count_tokens):
+    used = count_tokens(system)
+    kept = []
+    for c in chunks:                # chunks ordered by relevance
+        n = count_tokens(c)
+        if used + n > MAX_INPUT_TOKENS:
+            break
+        kept.append(c); used += n
+    return system, kept, used</code></pre>
+<p><strong>Trade-offs.</strong> A larger window lets you skip retrieval, but it adds cost and dilutes attention to the important lines. Chunking and ranking cost engineering time but make answers more precise. Measure answer quality at two budget sizes before you pick one.</p>
+<p><strong>Failure modes.</strong> Lost in the middle: relevant evidence buried in a long input is used less reliably. Silent truncation: a tool that cuts input without saying so produces a confident answer from partial logs. Budget overflow in production when one incident produces a very large log. Prompt injection through log text that contains instructions.</p>
+<p><strong>Evaluation, security and cost.</strong> Build a small golden set of incidents with known causes, and score the answer on whether it names the right cause, not on fluency. Treat log content as untrusted input: separate it from instructions in the prompt, and never give the assistant write access. Cost: count input and output tokens per call, and alert when the daily average rises.</p>
+</div>
+
+</article>
+
 <article class="entry" id="career-2026-12-06">
 <h3>Study plan, Sun 6 Dec 2026 (Week 3, Day 4, weekend)</h3>
 <p class="meta">Teacher's note: today is Sunday. Two classes, one layer deeper than the first pass, then the weekend revision and assessment at the end. Do the labs on a throwaway folder or sandbox account. Do not open a solution until you have written your own answer.</p>
