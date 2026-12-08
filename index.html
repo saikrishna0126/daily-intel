@@ -3142,22 +3142,439 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 3, Day 5)</h4>
+<h4>8-week roadmap (you are here: Week 3, Day 6)</h4>
 <div class="tw"><table>
 <tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
-<tr><td>1 (19 to 25 Nov)</td><td>Linux production troubleshooting, networking and shell scripting | Git and GitHub workflows</td><td>A written CPU, memory and disk diagnosis with an idempotent script; a repository with protected branches and a review checklist</td></tr>
-<tr><td>2 (26 Nov to 2 Dec)</td><td>Jenkins and CI/CD design | Docker in production and image security</td><td>A Jenkins pipeline that loads a pinned shared library; a hardened Dockerfile with a digest-pinned, scanned image</td></tr>
-<tr style="font-weight:700;border-left:6px solid #b45309"><td>3 (3 to 9 Dec) &larr; you are here</td><td>Kubernetes core and production operations | Kubernetes troubleshooting, networking, RBAC and upgrades</td><td>A pod troubleshooting write-up; requests, limits and a PodDisruptionBudget for one service; a tested upgrade plan</td></tr>
-<tr><td>4 (10 to 16 Dec)</td><td>Terraform and infrastructure as code at scale | AWS core (VPC, IAM, EC2 and Auto Scaling, ELB, RDS, S3)</td><td>A Terraform module with remote state and locking; a reviewed three-tier VPC plan</td></tr>
-<tr><td>5 (17 to 23 Dec)</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy) | GCP basics and Ansible</td><td>A landing-zone outline with policy guardrails; an idempotent Ansible role with a test</td></tr>
-<tr><td>6 (24 to 30 Dec)</td><td>Observability: Prometheus, Grafana, OpenTelemetry, ELK and OpenSearch | Python automation and GitOps (Argo CD, Helm)</td><td>An alert with a runbook link; a dashboard for one SLI; one application synced from Git through Argo CD</td></tr>
-<tr><td>7 (31 Dec to 6 Jan)</td><td>DevSecOps and cloud security | SRE (SLI, SLO, incident response, DR), FinOps</td><td>An SBOM and policy-as-code gate in the pipeline; an SLO with an error budget; a disaster recovery drill report</td></tr>
-<tr><td>8 (7 to 13 Jan 2027)</td><td>Platform engineering, high-availability design, AIOps | Interview and leadership readiness, 90-day senior plan</td><td>An internal platform design document; a 90-day plan reviewed with your mentor</td></tr>
+<tr><td>W1</td><td>Linux production troubleshooting, networking and shell scripting; Git/GitHub workflows</td><td>A production-safe shell script and a clean branching and PR workflow</td></tr>
+<tr><td>W2</td><td>Jenkins and CI/CD design (GitHub Actions, GitLab CI); Docker in production and image security</td><td>A pipeline that builds, scans and publishes a hardened image</td></tr>
+<tr style="background:#fef3c7"><td><strong>W3 (you are here)</strong></td><td><strong>Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades</strong></td><td><strong>A cluster running an app with probes, limits, RBAC and a tested upgrade plan</strong></td></tr>
+<tr><td>W4</td><td>Terraform and IaC at scale; AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3)</td><td>A Terraform-built VPC and app tier with remote state</td></tr>
+<tr><td>W5</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy); GCP basics and Ansible</td><td>A multi-cloud comparison sheet and an Ansible role</td></tr>
+<tr><td>W6</td><td>Observability (Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch); Python automation and GitOps (Argo CD, Helm)</td><td>A dashboard with SLO alerts and a GitOps-deployed app</td></tr>
+<tr><td>W7</td><td>DevSecOps and cloud security; SRE (SLI/SLO, incident response, DR) and FinOps</td><td>A secured pipeline, an SLO document and a cost review</td></tr>
+<tr><td>W8</td><td>Platform engineering, HA system design and AIOps; interview and leadership readiness, 90-day senior plan</td><td>A system design write-up and your 90-day senior plan</td></tr>
 </table></div>
-<p class="meta">Progress: 19 of 56 study days, today included. Tool classes completed: 36. Weekends carry revision and assessment.</p>
+<p class="meta">Note: the daily class sequence has run ahead of this plan (Ansible and Prometheus were taught in Week 3), so revisit those in Weeks 5 and 6 as depth, not first contact.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-08">
+<h3>Study plan, Tue 8 Dec 2026 (Week 3, Day 6)</h3>
+<p class="meta">Teacher's note: Tuesday. Two classes (Ansible and Prometheus with Grafana), two scenarios, interview practice on Linux and networking, two real incidents, AIOps on cost, a career lesson on your roadmap, the daily recap and an AI Pro lesson on prompt caching. Do the labs in a sandbox. Write your own answer before you open any solution.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 3, Day 6 of 8 weeks</strong> (Tuesday 8 Dec 2026). Week 3 runs 3 to 9 Dec. Overall: study day 20 of 56.</p>
+<ul>
+<li><strong>Week 3 themes:</strong> Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades.</li>
+<li><strong>Covered this week:</strong> 3 Dec node lifecycle and RBAC; 4 Dec Jenkins and CI/CD design; 5 Dec container runtime internals and cluster upgrades; 6 Dec Terraform state and AWS guardrails; 7 Dec Azure landing zones and GCP hierarchy.</li>
+<li><strong>Honest check:</strong> the class sequence is running ahead of the roadmap (Ansible is Week 5, Prometheus is Week 6). Today you get both, and the Week 3 Kubernetes networking lab from yesterday's checklist is still open. Do it this week; Prometheus will be far easier to read once Services and NetworkPolicy are clear.</li>
+<li><strong>Today's classes:</strong> Ansible in production (idempotency, check mode, rolling runs, Vault) and Prometheus plus Grafana (PromQL, recording rules, alerting that does not wake you for nothing).</li>
+<li><strong>Next:</strong> ELK/OpenSearch and Python automation, then GitOps.</li>
+<li><strong>Progress:</strong> tool classes 36 before today, 38 after.</li>
+</ul>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<div class="lesson">
+<h3>Class A (1 of 2): Ansible in production: idempotency, check mode and rolling changes</h3>
+
+<p><strong>Objective.</strong> Run a configuration change across 200 servers so that you can preview it, apply it in batches, stop it when it goes wrong, and re-run it safely.</p>
+
+<p><strong>Theory.</strong> Ansible is agentless: the control node connects over SSH (WinRM for Windows), copies a small module, runs it, and removes it. A playbook describes the desired state; a module checks the current state and changes only what differs. That property is idempotency, and it is the reason Ansible is safe to re-run. The exception is <code>command</code>, <code>shell</code> and <code>raw</code>, which have no idea of state unless you add <code>creates:</code>, <code>changed_when</code> or <code>when</code>. <span class="tag ok">Confirmed</span> <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html">Ansible playbook guide</a>.</p>
+
+<pre><code>  control node                          managed hosts (inventory groups)
+  ┌──────────────┐   SSH, module push   ┌────────────┐
+  │ playbook     │ ───────────────────▶ │ web-01..40 │  group: web
+  │ roles        │   run, return JSON   ├────────────┤
+  │ vault, vars  │ ◀─────────────────── │ db-01..03  │  group: db
+  └──────────────┘                      └────────────┘
+  facts gathered per host ──▶ variables ──▶ tasks ──▶ handlers (run once, at end of play)</code></pre>
+
+<p><strong>Three ideas that separate a junior from a senior playbook.</strong> First, <em>check mode</em>: <code>--check --diff</code> predicts changes without making them. It is reliable for modules that support it, and unreliable for <code>command</code> and <code>shell</code> tasks, which are skipped. Second, <em>rolling execution</em>: <code>serial</code> limits how many hosts a play touches at once, and <code>max_fail_percentage</code> or <code>any_errors_fatal</code> stops the run when too many fail. Third, <em>handlers</em>: a restart is a handler notified by a config change, so the service restarts only when the file really changed. <span class="tag ok">Confirmed</span> <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html">Controlling playbook execution</a>.</p>
+
+<pre><code># site.yml: rolling nginx config change
+- hosts: web
+  serial: [1, 5, "25%"]          # canary host, then 5, then quarter batches
+  max_fail_percentage: 10
+  become: true
+  tasks:
+    - name: Deploy nginx config
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        validate: "nginx -t -c %s"   # never write a config that fails its own test
+      notify: Reload nginx
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service: { name: nginx, state: reloaded }
+
+# run it
+ansible-playbook -i inventory/prod site.yml --check --diff --limit web-01
+ansible-playbook -i inventory/prod site.yml --limit web
+ansible-lint site.yml</code></pre>
+
+<p><strong>Secrets.</strong> <code>ansible-vault encrypt_string</code> keeps a value encrypted in Git; the vault password comes from your CI secret store, never from the repo. Add <code>no_log: true</code> on tasks that handle secrets, or they appear in job output. <span class="tag ok">Confirmed</span> <a href="https://docs.ansible.com/ansible/latest/vault_guide/index.html">Ansible Vault guide</a>.</p>
+
+<p><strong>Real companies.</strong> Ansible is used where machines live a long time: VMs, bare metal, network devices, and the OS layer under Kubernetes nodes. Teams keep roles in a Git repo, run <code>ansible-lint</code> and a Molecule or container test in CI, and run playbooks from a pipeline or AWX rather than a laptop. Dynamic inventory (AWS, Azure, GCP plugins) replaces hand-edited host files.</p>
+
+<p><strong>Pitfalls.</strong> A <code>shell</code> task that reports "changed" every run, hiding real drift. Running against <code>all</code> because <code>--limit</code> was forgotten. Facts gathered on 500 hosts slowing every run (use <code>gather_facts: false</code> where you do not need them). A restart as a normal task, not a handler, which bounces the service on every run. Vault password in the same repo as the vaulted file.</p>
+
+<p><strong>Lab (45 min, two containers or two VMs).</strong></p>
+<ol>
+<li>Create an inventory with two hosts and run <code>ansible all -m ping -i inventory.ini</code> (this is an SSH connectivity test, not ICMP).</li>
+<li>Write a play that installs nginx and templates a config. Run it twice. The second run must show <code>changed=0</code>.</li>
+<li>Change one line in the template. Run with <code>--check --diff</code> and read the diff, then apply with <code>serial: 1</code>.</li>
+<li>Add a shell task with no <code>changed_when</code> and watch it report changed every run. Fix it.</li>
+</ol>
+<p><strong>What success looks like.</strong> A clean second run, a diff you could paste into a change ticket, and a rolling apply that touched one host before the other.</p>
+<p><strong>Assignment (small).</strong> Write a rolling-restart play for a three-tier service with a health check between batches and a stop rule. Acceptance check: if the canary host fails its health check, the play stops before the second host is touched.</p>
+</div>
+
+<div class="lesson">
+<h3>Class B (2 of 2): Prometheus and Grafana: PromQL, recording rules and alerts that matter</h3>
+
+<p><strong>Objective.</strong> Read a metric like an SRE: know what Prometheus stores, write the five PromQL patterns you will use daily, and build an alert that fires on user pain with a runbook link.</p>
+
+<p><strong>Theory.</strong> Prometheus pulls (scrapes) text metrics over HTTP from targets at an interval, stores them in a local time-series database, and evaluates rules. A series is a metric name plus a unique set of labels. Four metric types matter: counter (only goes up, use <code>rate()</code>), gauge (goes up and down), histogram (buckets, use <code>histogram_quantile()</code>), summary (client-side quantiles, cannot be aggregated across instances). Alerts are evaluated by Prometheus and routed by Alertmanager, which groups, silences, inhibits and sends notifications. <span class="tag ok">Confirmed</span> <a href="https://prometheus.io/docs/concepts/metric_types/">Prometheus metric types</a> and <a href="https://prometheus.io/docs/alerting/latest/alertmanager/">Alertmanager</a>.</p>
+
+<pre><code>  targets (/metrics)         Prometheus                        Alertmanager ──▶ Slack / pager
+  app, node_exporter  ◀─scrape─ TSDB + rules ──fires──▶ group, inhibit, silence
+  kube-state-metrics            │
+                                └──▶ Grafana (PromQL datasource) ──▶ dashboards</code></pre>
+
+<pre><code># 1. Is it up?                         up{job="checkout"} == 0
+# 2. Request rate per route            sum by (route) (rate(http_requests_total[5m]))
+# 3. Error ratio (user pain)           sum(rate(http_requests_total{code=~"5.."}[5m]))
+#                                      / sum(rate(http_requests_total[5m]))
+# 4. p99 latency from a histogram      histogram_quantile(0.99,
+#                                        sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+# 5. Disk full in 4 hours (predictive) predict_linear(node_filesystem_avail_bytes[1h], 4*3600) &lt; 0</code></pre>
+
+<pre><code># rules.yml
+groups:
+- name: checkout
+  rules:
+  - record: job:http_error_ratio:rate5m           # recording rule: compute once, reuse everywhere
+    expr: sum by (job) (rate(http_requests_total{code=~"5.."}[5m])) / sum by (job) (rate(http_requests_total[5m]))
+  - alert: CheckoutHighErrorRatio
+    expr: job:http_error_ratio:rate5m{job="checkout"} &gt; 0.02
+    for: 10m                                       # must stay bad for 10 minutes
+    labels: { severity: page }
+    annotations:
+      summary: "Checkout 5xx ratio above 2 percent"
+      runbook_url: "https://wiki.example.com/runbooks/checkout-5xx"</code></pre>
+<p>Validate before deploying: <code>promtool check rules rules.yml</code>. <span class="tag ok">Confirmed</span> <a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/">Alerting rules</a>.</p>
+
+<p><strong>Real companies.</strong> One Prometheus per cluster or per team, with long-term storage (Thanos, Mimir or a managed service) when retention beyond weeks is needed. Dashboards come from code (Grafana provisioning or Terraform), not clicks. Alerts follow symptoms (error ratio, latency, saturation) and send causes (disk, CPU) to tickets, not pagers. The most expensive mistake is label cardinality: a label such as <code>user_id</code> or full URL creates millions of series and exhausts memory. <span class="tag ok">Confirmed</span> <a href="https://prometheus.io/docs/practices/naming/">Naming and label practices</a>.</p>
+
+<p><strong>Pitfalls.</strong> <code>rate()</code> over a window shorter than four scrapes. Averaging percentiles. An alert without <code>for</code>, which flaps. Alerting on CPU above 80 percent when no user is hurt. Using <code>irate</code> in alerts. Dashboards nobody owns.</p>
+
+<p><strong>Lab (40 min, Docker).</strong></p>
+<ol>
+<li>Run <code>docker run -d -p 9100:9100 prom/node-exporter</code> and <code>docker run -d -p 9090:9090 -v $PWD/prometheus.yml:/etc/prometheus/prometheus.yml prom/prometheus</code> with a scrape job for <code>host.docker.internal:9100</code> (or the host IP).</li>
+<li>In the UI, run <code>up</code>, then <code>rate(node_cpu_seconds_total{mode!="idle"}[5m])</code>.</li>
+<li>Add the recording rule and the alert above for a metric that exists (use <code>node_load1 &gt; 4</code>), and run <code>promtool check rules</code>.</li>
+<li>Add Grafana, connect Prometheus, and build one panel from the recording rule.</li>
+</ol>
+<p><strong>What success looks like.</strong> <code>up</code> is 1, the rule file passes <code>promtool</code>, the alert shows <em>pending</em> then <em>firing</em> when you stress the host with <code>yes &gt; /dev/null</code>, and you can say why the <code>for</code> exists.</p>
+<p><strong>Assignment (small).</strong> Choose three alerts for a web service (one symptom, one saturation, one dependency). For each write the expression, the <code>for</code>, the severity, and the first command in its runbook. Acceptance check: every paging alert names a user-visible symptom.</p>
+</div>
+
+<h4>3. SCENARIO PRACTICE (two scenarios: one on today's tools, one senior)</h4>
+
+<div class="lesson">
+<h3>Scenario 1 (today's tools): the deploy queue that stopped moving</h3>
+<p><strong>Symptoms.</strong> At 10:15 IST, 60 builds are queued in Jenkins and developers cannot merge. All 8 agents show "busy". Nobody has deployed anything in 90 minutes. A hotfix for a payments bug is waiting in the queue.</p>
+<p><strong>Environment.</strong> Jenkins controller with 8 permanent Linux agents. A nightly Ansible job (<code>patch-all</code>) runs on the same agents. Prometheus scrapes the Jenkins metrics endpoint and node_exporter on the agents.</p>
+<pre><code>jenkins_queue_size_value                               61     (normally under 5)
+jenkins_executor_in_use_value  / count_value          8 / 8
+node_load1{instance="agent-03"}                        0.04   (idle)
+Jenkins job "patch-all" #412: started 02:00, stage "apply" running 8h 14m, no output since 02:07
+Last log line: TASK [Upgrade packages] ******* fatal: [db-07]: UNREACHABLE? (retrying) ...</code></pre>
+<p><strong>Constraints.</strong> The payments hotfix must ship today. You cannot kill production database hosts' patching halfway without knowing their state. No one has Jenkins admin except you and one lead.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Why are the agents busy but idle (load 0.04), and what is holding the executors?</li>
+<li>How do you unblock the hotfix in minutes without making the patch state worse?</li>
+<li>Which three controls stop one hung job from starving the whole queue next time?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre><code># 1. What is holding executors? (Jenkins script console is read-only here: list busy executors)
+#    Manage Jenkins > Nodes shows the job name per executor; or use the API
+curl -s -u "$USER:$TOKEN" "https://jenkins.example.com/computer/api/json?tree=computer[displayName,executors[currentExecutable[displayName]]]" | head -50
+
+# 2. On the agent, find what the job is doing
+ssh agent-03 'ps -eo pid,etime,stat,cmd --sort=-etime | grep -E "ansible|ssh" | head'
+
+# 3. Check the target that hangs
+ssh db-07 uptime        # connection stalls
+ping -c3 db-07; nc -zv db-07 22</code></pre>
+<p>Four of the eight executors belong to <code>patch-all</code>: the play uses <code>forks: 20</code> but the pipeline runs it as four parallel stages, one per region. <code>db-07</code> lost its network after an earlier kernel update, so SSH stalls, and Ansible waits on the default connection timeout with retries. The other four executors wait for a lock on a shared inventory file held by the same job. The job has no pipeline timeout, so it held every executor for 8 hours. Load is near zero because the agents are waiting, not working.</p>
+<p><strong>Root cause.</strong> A pipeline with no timeout and no limit on parallel stages, running a mass change against a host that had become unreachable, on the same agents that serve developers.</p>
+<p><strong>Resolution (in order).</strong></p>
+<ol>
+<li>Record the state first: save the console log and the list of hosts already patched (the log shows each host's <code>ok</code> or <code>changed</code>).</li>
+<li>Abort build #412 from the UI. Ansible is idempotent, so a later re-run only completes the unpatched hosts. Confirm with the lead that db-07 is out of rotation.</li>
+<li>The queue drains; promote the payments hotfix to the front using the priority sorter or by cancelling lower-priority queued builds with the owners' approval.</li>
+<li>Open a ticket for db-07's network and exclude it with <code>--limit '!db-07'</code> until fixed.</li>
+</ol>
+<p><strong>Long-term prevention.</strong> (1) <code>options { timeout(time: 90, unit: 'MINUTES') }</code> on every pipeline and <code>timeout:</code> plus <code>ansible_ssh_common_args='-o ConnectTimeout=10'</code> in Ansible. (2) Dedicated agents (label <code>ops</code>) for maintenance jobs; a concurrency cap with the Lockable Resources or throttle plugin. (3) Alert on <code>jenkins_queue_size_value &gt; 20 for 15m</code> and on any build older than its p95 duration, with a runbook link. (4) <code>serial</code> and <code>max_fail_percentage</code> in the play.</p>
+
+<p><strong>The finished record:</strong></p>
+<div class="box">
+<h4>Incident report: CI queue stall caused by hung patch job, 08 Dec 2026</h4>
+<p><strong>Summary.</strong> The nightly patch-all pipeline hung on an unreachable database host and held all Jenkins executors for 8 hours, blocking merges and deployments for about 2 hours of the working day.</p>
+<p><strong>Impact.</strong> 61 queued builds; no deployments from 08:45 to 10:50 IST; payments hotfix delayed by about 2 hours (no customer-facing outage). Source: Jenkins queue metrics.</p>
+<p><strong>Timeline (IST).</strong> 02:00 patch-all starts. 02:07 last log line from db-07. 08:45 queue exceeds 20 (no alert existed). 10:15 developers report; incident opened. 10:30 hung process identified. 10:38 build aborted. 10:50 queue draining; hotfix deployed 11:20.</p>
+<p><strong>Root cause.</strong> No pipeline timeout; maintenance jobs shared agents with developer builds; Ansible connection timeout left at default with an unreachable host; no queue alert.</p>
+<p><strong>Resolution.</strong> Build aborted; db-07 excluded; patch run re-started for remaining hosts after the queue cleared.</p>
+<p><strong>Action items.</strong> (1) Timeouts on all pipelines, owner: CI platform engineer, due 11 Dec. (2) Dedicated ops agents, owner: platform lead, due 15 Dec. (3) Queue and build-age alerts, owner: SRE, due 11 Dec. (4) Ansible connection timeout and serial limits in patch-all, owner: infra engineer, due 10 Dec. (5) db-07 network fault, owner: network team, due 9 Dec.</p>
+<p><strong>Review.</strong> Blameless. Nothing was misconfigured by one person; the system had no limit on how long one job could hold shared capacity.</p>
+</div>
+</details>
+</div>
+
+<div class="lesson">
+<h3>Scenario 2 (senior): the AWS key in a public repository</h3>
+<p><strong>Symptoms.</strong> At 14:05 IST a GitHub secret-scanning alert and an email from AWS ("your access key may be exposed") arrive within minutes. The key belongs to <code>svc-reporting</code>, committed 3 days ago in <code>config/dev.env</code> of a repository that was made public last week for an open-source release.</p>
+<p><strong>Environment.</strong> One AWS Organization, 12 accounts. The key was created 14 months ago and is not rotated. CloudTrail is on in all accounts, delivered to a central log archive bucket. The service account has <code>s3:*</code> on reporting buckets and <code>ec2:Describe*</code>, and it was later given <code>iam:PassRole</code> for a batch job.</p>
+<pre><code>CloudTrail (last 72h, access key AKIA...REDACTED)
+  2026-12-07 03:11Z  GetCallerIdentity       from 185.x.x.x (unknown ASN)   NEW source IP
+  2026-12-07 03:12Z  ListBuckets             from 185.x.x.x
+  2026-12-07 03:14Z  GetObject x 412         reporting-prod-exports
+  2026-12-08 07:50Z  RunInstances            denied (UnauthorizedOperation) from 185.x.x.x</code></pre>
+<p><strong>Constraints.</strong> The nightly reporting job uses the same key and feeds finance. Legal wants to know if customer data left. Do not rewrite public Git history before evidence is preserved.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>What do you do in the first 15 minutes, and in what order (contain, preserve, investigate)?</li>
+<li>How do you prove what the key did, and what does the <code>RunInstances</code> denial tell you?</li>
+<li>What replaces long-lived keys so this class of incident cannot recur?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Investigation and containment.</strong> Rule one: rotating is not cleaning. Assume the key is already copied.</p>
+<pre><code># 1. Contain: deactivate (do not delete yet; you need the key id for the evidence trail)
+aws iam update-access-key --user-name svc-reporting --access-key-id AKIA...REDACTED --status Inactive
+# optional immediate belt-and-braces: attach a deny-all inline policy to the user
+# 2. Preserve: export the repo state and CloudTrail window before anything changes
+git clone --mirror https://github.com/acme/reporting.git evidence/reporting.git
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIA...REDACTED \
+  --start-time 2026-12-05T00:00:00Z --max-results 50
+# 3. Scope: what was read? Use Athena over the central CloudTrail bucket for the full window,
+#    and S3 server access logs / data events for reporting-prod-exports
+# 4. Check persistence: new users, keys, roles, trust policies, EC2, Lambda created by this key
+aws iam list-access-keys --user-name svc-reporting; aws iam get-account-authorization-details --filter User Role | head</code></pre>
+<p>Findings: the actor listed buckets, read 412 objects from one export bucket (data events show them), tried to launch instances and was denied. There was no IAM change: the key had no <code>iam:Create*</code> rights, and <code>PassRole</code> was useless without <code>ec2:RunInstances</code>. Customer data in the export bucket is therefore in scope; legal and the DPO are told at 14:30 with the object list.</p>
+<p><strong>Root cause.</strong> A long-lived access key was committed to a repository that was then made public without a secret scan or an access review. Detection came from GitHub and AWS, not from our own controls, about 36 hours after first misuse.</p>
+<p><strong>Resolution (in order).</strong></p>
+<ol>
+<li>Deactivate the key (14:12). Move the nightly job to an IAM role with a trust policy, and run it manually to protect the finance deadline.</li>
+<li>Preserve evidence (mirror clone, CloudTrail export), then rotate: delete the key, and remove the file. History rewrite (<code>git filter-repo</code>) is cosmetic once the key is dead; do it later and tell all forks' owners that the old history was public.</li>
+<li>Investigate persistence and data access; hand the object list to legal. Notify according to the company's incident and data-protection process.</li>
+</ol>
+<p><strong>Long-term prevention.</strong> Roles instead of keys (EC2/ECS/EKS roles, GitHub OIDC for CI, IAM Roles Anywhere for outside AWS). An SCP that denies <code>iam:CreateAccessKey</code> except for a break-glass role. Pre-commit and CI secret scanning (gitleaks or push protection). A "make public" checklist that includes a history scan. CloudWatch/EventBridge alert on first use of a key from a new IP. Credential report review monthly for keys older than 90 days.</p>
+<p><strong>The finished record:</strong></p>
+<div class="box">
+<h4>Incident report: exposed AWS access key (svc-reporting), 08 Dec 2026</h4>
+<p><strong>Summary.</strong> An IAM access key for svc-reporting was committed to a repository that became public. An unknown party used the key from 07 Dec 03:11 UTC to list buckets and read 412 objects from reporting-prod-exports. A launch attempt was denied. The key was disabled at 14:12 IST on 08 Dec.</p>
+<p><strong>Impact.</strong> Possible disclosure of reporting exports (contents under review by data protection; object list attached). No infrastructure change, no resource creation, no financial charge. Nightly reporting delayed by 40 minutes.</p>
+<p><strong>Timeline (IST).</strong> 01 Dec key committed (history). 02 Dec repository made public. 07 Dec 08:41 first unknown-IP use. 08 Dec 14:05 GitHub and AWS alerts. 14:12 key deactivated. 14:30 legal and DPO informed. 15:10 evidence exported. 16:00 reporting job moved to an IAM role. 17:30 key deleted.</p>
+<p><strong>Root cause.</strong> Long-lived credential stored in Git; no secret scanning on the repository; making the repository public did not require a security review; no alert on credential use from a new source.</p>
+<p><strong>Resolution.</strong> Key disabled and deleted; job migrated to a role; persistence checks found none; evidence preserved.</p>
+<p><strong>Action items.</strong> (1) Remove all IAM user keys older than 90 days, owner: cloud security lead, due 18 Dec. (2) SCP blocking CreateAccessKey outside break-glass, owner: platform lead, due 22 Dec. (3) Secret scanning and push protection on all repositories, owner: DevSecOps engineer, due 15 Dec. (4) Public-release checklist with history scan, owner: engineering manager, due 18 Dec. (5) New-IP key usage alert, owner: SRE, due 15 Dec. (6) Data-protection assessment, owner: DPO, due 11 Dec.</p>
+<p><strong>Review.</strong> Blameless. The commit was an honest mistake; the process allowed a credential to exist for 14 months and a repository to go public unchecked.</p>
+</div>
+</details>
+</div>
+
+<h4>4. INTERVIEW PRACTICE (Linux and networking, scenario-based)</h4>
+
+<div class="lesson">
+<p><strong>Q1. A Linux server shows load average 38 on 4 cores, but top shows the CPU 95 percent idle. What do you do?</strong></p>
+<details><summary>Show answer</summary>
+<p>Load average counts runnable tasks and tasks in uninterruptible sleep (state D), which usually means waiting for disk or a network filesystem. So high load with idle CPU points to IO. Check <code>vmstat 1</code> (column <code>wa</code> and <code>b</code>), <code>iostat -x 1</code> (await, %util), and list the stuck processes with <code>ps -eo pid,stat,wchan:30,cmd | awk '$2 ~ /D/'</code>. Read <code>/proc/pressure/io</code> for real stall time. Then identify the device or mount: a slow EBS volume that hit its IOPS limit, an NFS server that went away, or a runaway backup. Fix by throttling the offender, raising volume performance, or fixing the mount (soft or timeout options for NFS).</p>
+<p><strong>What the interviewer is checking.</strong> That you know load average is not CPU usage, and that you move from symptom to the specific device and process.</p>
+</details>
+</div>
+
+<div class="lesson">
+<p><strong>Q2. Service A can reach service B by IP but not by name, and only from some pods or hosts. How do you debug?</strong></p>
+<details><summary>Show answer</summary>
+<p>Split the problem: name resolution or connectivity. From a failing host run <code>dig b.internal +short</code> and <code>dig @10.0.0.2 b.internal</code> (the resolver you expect), compare with <code>getent hosts b.internal</code>, which uses the same path as applications (nsswitch, search domains). Read <code>/etc/resolv.conf</code>: a wrong nameserver, too many search domains, or <code>ndots:5</code> in Kubernetes causes slow or failed lookups. Check systemd-resolved with <code>resolvectl status</code>. If only some hosts fail, compare their resolver config and any DNS cache (nscd, node-local-dns). Check that UDP and TCP 53 are allowed and that responses are not truncated. Fix at the source (DHCP options, CoreDNS config) and add a synthetic DNS check.</p>
+<p><strong>What the interviewer is checking.</strong> Layered thinking, knowledge that <code>dig</code> and applications can use different resolution paths, and a monitoring follow-up.</p>
+</details>
+</div>
+
+<div class="lesson">
+<p><strong>Q3. Intermittent connection timeouts between two services appear only at peak traffic, and CPU and bandwidth are fine. What could it be?</strong></p>
+<details><summary>Show answer</summary>
+<p>Look for exhausted tables and queues. Check the connection tracking table: <code>sysctl net.netfilter.nf_conntrack_count net.netfilter.nf_conntrack_max</code> and <code>dmesg | grep conntrack</code> ("table full, dropping packet"). Check ephemeral port exhaustion with <code>ss -s</code> and many <code>TIME_WAIT</code> sockets to one destination, the listen backlog (<code>ss -ltn</code> shows Recv-Q), and <code>nstat -az | grep -i -E "ListenDrops|Overflow"</code>. Use <code>tcpdump</code> on both ends to see where SYNs disappear. Fixes: raise <code>nf_conntrack_max</code> (and memory), reuse connections with keep-alive or a pool, widen the port range, raise <code>somaxconn</code>, and add the counters to Prometheus.</p>
+<p><strong>What the interviewer is checking.</strong> That you know silent kernel limits exist, you have exact commands for each, and you propose measurement before changing sysctls.</p>
+</details>
+</div>
+
+<h4>5. INDUSTRY PULSE (two real production incidents)</h4>
+<p class="meta">Neither incident was in earlier entries of this page. Both are from late 2025, but their post-incident reports are still the best-documented examples of the two failure patterns you met today: a generated file nobody validated, and a change that bypassed its own safety checks. I did not find a December 2026 provider post-mortem worth teaching in today's search; I will not invent one.</p>
+
+<div class="box" style="--c:#b91c1c">
+<h4>Incident 1: Cloudflare, oversized Bot Management feature file crashed the proxy (event 18 Nov 2025, post-mortem the same day)</h4>
+<p><strong>What happened.</strong> A permissions change on a ClickHouse database cluster altered the result of a query that builds the Bot Management "feature file". The query started returning duplicate rows, so the file roughly doubled in size. The core proxy (FL2) had a hard-coded limit on the number of features; when it loaded the oversized file it crashed, and because the file is refreshed every few minutes, good and bad versions alternated and made the failure look intermittent. Failure began at 11:20 UTC. <span class="tag ok">Confirmed</span> (Cloudflare's own post).</p>
+<p><strong>Impact.</strong> A large share of sites behind Cloudflare returned 5xx errors for roughly six hours in total; Cloudflare called it its worst outage since 2019. Cloudflare first suspected a large DDoS attack, which turned out to be wrong. <span class="tag ok">Confirmed</span> (impact duration as summarised in coverage of the post; read the post for the exact timeline).</p>
+<p><strong>Root cause.</strong> Not an attack. A change to database access in one system produced an unexpected output in another, and the consumer trusted its input and had no graceful fallback to the last good file.</p>
+<p><strong>Prevention (as published).</strong> Treat internally generated configuration files with the same validation as user input; add global kill switches for features; stop error reporting from consuming excessive resources during failures; review failure modes across proxy modules. <span class="tag ok">Confirmed</span></p>
+<p><strong>Lesson for you.</strong> Every generated config needs a size and sanity check before it is published and a "keep last known good" path when loading fails. And when two things look like an attack and a bug, check what changed in the last hour before you assume the attack.</p>
+<p><strong>Source (primary):</strong> <a href="https://blog.cloudflare.com/18-november-2025-outage/">Cloudflare blog: Cloudflare outage on November 18, 2025</a>.</p>
+</div>
+
+<div class="box" style="--c:#b45309">
+<h4>Incident 2: Microsoft Azure Front Door, configuration change bypassed validation (29 to 30 Oct 2025; preliminary PIR published soon after)</h4>
+<p><strong>What happened.</strong> An inadvertent tenant-level configuration change in Azure Front Door was able to bypass normal safety checks because of a software defect in the deployment system. Customers of Front Door and services behind it saw latency, timeouts and errors. <span class="tag warn">Reported</span> (I read the preliminary review through search results and secondary copies, not Microsoft's status page itself; the final review was promised separately).</p>
+<p><strong>Impact.</strong> Per the preliminary review as summarised: from about 15:45 UTC on 29 Oct to 00:05 UTC on 30 Oct 2025, and service-management operations on Front Door and CDN were restricted for days afterwards (restrictions reported lifted on 5 Nov). <span class="tag warn">Reported</span></p>
+<p><strong>Root cause.</strong> A bad configuration propagated globally because the validation gate failed open, not because anyone skipped a process. Microsoft's follow-up series describes work on slower, safer rollouts and faster recovery.</p>
+<p><strong>Prevention (direction).</strong> Staged rollouts with health checks between stages, validation that cannot be bypassed by a software defect, and the ability to roll back the control plane quickly. <span class="tag info">Direction</span></p>
+<p><strong>Lesson for you.</strong> A CDN or global front door is a shared dependency: have a documented way to route around it (DNS failover to origin, a second CDN for critical paths), and test it. Also test your own deployment gates by deliberately submitting a bad change in staging.</p>
+<p><strong>Sources:</strong> <a href="https://techcommunity.microsoft.com/blog/azurenetworkingblog/-/4479416">Microsoft Azure Networking blog (Front Door resiliency lessons)</a> (primary) · <a href="https://www.thousandeyes.com/blog/microsoft-azure-front-door-outage-analysis-october-29-2025">ThousandEyes analysis</a> (secondary).</p>
+</div>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> Safe change as a skill: staged rollouts, validation gates and "keep last known good" are asked about in interviews because the biggest public outages of the last year were bad configuration, not hardware.</li>
+<li><span class="tag info">Direction</span> Observability you can act on: engineers who can write a symptom-based alert with a runbook link, and prune noisy ones, are valued over those who add more dashboards.</li>
+<li><span class="tag info">Direction</span> Identity over keys: short-lived credentials (OIDC, roles) and secret-scanning in every repository are now baseline at 2 to 3 years, as Scenario 2 shows.</li>
+</ul>
+
+<h4>6. AIOPS: AI-driven cloud cost optimisation</h4>
+<p>AI is good at reading a large billing export and grouping spend into explanations a human can check: which service grew, which tag is missing, which resource looks orphaned. It is poor at knowing which resource is safe to delete.</p>
+<pre><code>Prompt (use an exported CSV with account ids and names removed):
+"Here is last month's cost by service, usage type and tag (CSV below), plus the
+previous month. 1) List the five largest increases with percentage and likely cause.
+2) List resources with no CostCenter tag over 100 USD. 3) For each of the top three
+increases give one read-only command I can run to verify your cause. Do not propose
+deletions; propose questions for the owner."</code></pre>
+<p><strong>Risks and guardrails.</strong></p>
+<ul>
+<li>Never let a model delete or resize resources directly; it proposes, a named owner approves, and the change goes through your normal pipeline.</li>
+<li>Check every claimed cause with a command or the cost tool before acting; models invent plausible explanations.</li>
+<li>Strip account ids, names and any customer data before pasting; keep the export in an approved tool.</li>
+<li>Savings from commitments depend on real usage patterns; have FinOps review before buying anything.</li>
+</ul>
+
+<h4>7. LAB CHECKLIST (tick in your own notes)</h4>
+<ul>
+<li>[ ] Ansible lab: ping, nginx install, second run shows changed=0</li>
+<li>[ ] Ansible lab: --check --diff on a template change, then apply with serial: 1</li>
+<li>[ ] Ansible lab: fix a shell task that always reports changed</li>
+<li>[ ] Ansible assignment: rolling restart play with health check and stop rule</li>
+<li>[ ] Prometheus lab: node_exporter + Prometheus up; run up and a rate() query</li>
+<li>[ ] Prometheus lab: recording rule + alert, promtool check rules, trigger the alert</li>
+<li>[ ] Prometheus assignment: three alerts (symptom, saturation, dependency) with runbook first command</li>
+<li>[ ] Scenario 1: write the executor-starvation triage before opening the solution</li>
+<li>[ ] Scenario 2: write your first 15 minutes for an exposed key, then compare</li>
+<li>[ ] Interview: answer the three Linux and networking questions aloud in 2 minutes each</li>
+<li>[ ] Industry: read the Cloudflare 18 Nov 2025 post; write one validation you would add to a generated config in your team</li>
+<li>[ ] Carried over: Kubernetes NetworkPolicy lab with kubectl exec and curl</li>
+<li>[ ] Career: write your own roadmap sentence for the next 6 months (see section 8)</li>
+<li>[ ] AI Pro: add cache_control to one prompt in a script and compare usage fields</li>
+</ul>
+
+<h4>8. CAREER: Roadmap from DevOps Engineer to Senior, SRE or Platform, Architect and leadership</h4>
+<div class="lesson">
+<p>Think of the career as four widening circles of ownership, not four titles. At your level (2y3m) you own tasks: you are given a ticket and you finish it well. A <strong>Senior DevOps engineer</strong> owns a system: its design, its on-call, its cost and its documentation, and nobody checks the work step by step. The move is made by evidence, not by waiting: one production change you designed alone, one incident you led, one runbook others use.</p>
+<p>From senior the path forks. <strong>SRE</strong> owns reliability as a number: SLOs, error budgets, incident response and capacity. <strong>Platform or Cloud engineer</strong> owns the paved road other teams use: templates, golden pipelines and self-service infrastructure, and treats developers as customers. <strong>Architect</strong> owns decisions across systems and years: trade-offs, standards and cost, mostly through writing and influence. <strong>Engineering leadership</strong> owns people and outcomes. These are different jobs: pick by what energises you, not by salary alone, and note that many architects and leaders come from strong SRE or platform work.</p>
+<p>The pattern across all levels: scope grows (task, system, platform, organisation), time horizon grows (day, quarter, year), and the skill mix shifts from commands to judgement and communication. You do not stop being technical; you stop being the only one who knows how.</p>
+<p>For the next 8 weeks the roadmap gives you breadth (cloud, Kubernetes, observability, security, SRE). For the 12 months after that, depth in one area: choose one of Kubernetes, one cloud, or observability, and be the person the team asks. Certifications help interviews but do not replace a story of a system you ran.</p>
+<p><strong>Say it like this (to your manager or CTO):</strong> "My goal is to become the owner of our delivery platform in the next 12 months. This quarter I will own one end-to-end change and the runbook for it, and I would like to be second on-call to learn incident command. Can we agree two measurable outcomes to review in March?"</p>
+<p><strong>One skill-gap action for today.</strong> Write down which circle you operate in now (task or system) for three areas of your job (CI/CD, cloud, on-call). Pick the area where you are closest to owning the whole thing, and list the one thing missing.</p>
+</div>
+
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS (cloud and tool basics)</h4>
+<p class="meta">Recap counter 18, which returns to the fundamentals stage of the cycle (earlier days covered commands, practice, pitfalls, security and cost). Each row is one idea to restate from memory. The table has 19 rows: the 18 named tools plus AI in DevOps. Today's deeper blocks: Linux and shell, Git and GitHub, Jenkins.</p>
+
+<h5>(a) Quick-recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc link</th></tr>
+<tr><td>Linux and shell</td><td>Everything is a file; each process has a limit on open file descriptors.</td><td><code>ulimit -n; ls /proc/$$/fd | wc -l</code></td><td><a href="https://man7.org/linux/man-pages/man5/proc.5.html">proc(5)</a></td></tr>
+<tr><td>Git and GitHub</td><td>A commit is a snapshot with a pointer to its parent, not a diff.</td><td><code>git cat-file -p HEAD</code></td><td><a href="https://git-scm.com/book/en/v2/Git-Internals-Git-Objects">Git objects</a></td></tr>
+<tr><td>Jenkins</td><td>The controller schedules; agents execute. Keep builds off the controller.</td><td><code>pipeline { agent none }</code> at top, agent per stage</td><td><a href="https://www.jenkins.io/doc/book/managing/nodes/">Jenkins nodes</a></td></tr>
+<tr><td>CI/CD (GitHub Actions and GitLab CI)</td><td>Build the artifact once, then promote that same artifact through environments.</td><td><code>on: { pull_request: {}, push: { branches: [main] } }</code></td><td><a href="https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions">Workflow syntax</a></td></tr>
+<tr><td>Docker</td><td>An image is read-only layers; a container adds one writable layer on top.</td><td><code>docker diff &lt;container&gt;</code></td><td><a href="https://docs.docker.com/engine/storage/drivers/">Storage drivers</a></td></tr>
+<tr><td>Kubernetes</td><td>Controllers compare desired state with actual state and act until they match.</td><td><code>kubectl explain pod.spec.containers.resources</code></td><td><a href="https://kubernetes.io/docs/concepts/architecture/controller/">Controllers</a></td></tr>
+<tr><td>Terraform</td><td>State maps your configuration to real resource ids; lose it and Terraform forgets what it owns.</td><td><code>terraform state list</code></td><td><a href="https://developer.hashicorp.com/terraform/language/state">Terraform state</a></td></tr>
+<tr><td><span class="og-aws"></span> AWS</td><td>A region has several Availability Zones; spread across zones for resilience.</td><td><code>aws ec2 describe-availability-zones --region ap-south-1 --query 'AvailabilityZones[].ZoneName'</code></td><td><a href="https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html">AWS Regions and AZs</a></td></tr>
+<tr><td><span class="og-azure"></span> Azure</td><td>A resource group is the lifecycle container; deleting it deletes everything inside.</td><td><code>az group list -o table</code></td><td><a href="https://learn.microsoft.com/azure/azure-resource-manager/management/overview">Resource Manager overview</a></td></tr>
+<tr><td>GCP</td><td>A project is the unit for billing, API enablement and IAM boundaries.</td><td><code>gcloud projects list</code></td><td><a href="https://cloud.google.com/resource-manager/docs/creating-managing-projects">Managing projects</a></td></tr>
+<tr><td>Ansible</td><td>Modules describe desired state and are idempotent; the ping module tests SSH, not ICMP.</td><td><code>ansible all -m ping -i inventory.ini</code></td><td><a href="https://docs.ansible.com/ansible/latest/getting_started/index.html">Getting started</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>Prometheus pulls; the built-in <code>up</code> metric tells you whether a scrape worked.</td><td><code>up == 0</code></td><td><a href="https://prometheus.io/docs/introduction/overview/">Prometheus overview</a></td></tr>
+<tr><td>ELK and OpenSearch</td><td>Documents live in indices; an inverted index maps terms to documents for fast search.</td><td><code>GET _cat/indices?v</code></td><td><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/documents-indices.html">Documents and indices</a></td></tr>
+<tr><td>Python for DevOps</td><td>A virtual environment isolates dependencies per project, so scripts do not break each other.</td><td><code>python3 -m venv .venv &amp;&amp; . .venv/bin/activate</code></td><td><a href="https://docs.python.org/3/library/venv.html">venv</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Git holds the desired state; the controller reconciles the cluster to it.</td><td><code>argocd app diff checkout</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/core_concepts/">Argo CD concepts</a></td></tr>
+<tr><td>DevSecOps</td><td>Shift left: find secrets and vulnerable dependencies at commit and build time, when they are cheap to fix.</td><td><code>gitleaks detect --source .</code></td><td><a href="https://github.com/gitleaks/gitleaks">gitleaks</a></td></tr>
+<tr><td>SRE (SLI/SLO)</td><td>An SLI is a measurement; an SLO is the target for it over a window.</td><td><code>SLI = good_events / valid_events</code></td><td><a href="https://sre.google/sre-book/service-level-objectives/">SRE book: SLOs</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>FinOps loops through inform, optimise and operate; visibility by tag comes first.</td><td><code>aws ce get-cost-and-usage --time-period Start=2026-11-01,End=2026-12-01 --granularity MONTHLY --metrics UnblendedCost --group-by Type=TAG,Key=CostCenter</code></td><td><a href="https://www.finops.org/framework/">FinOps Framework</a></td></tr>
+<tr><td>AI in DevOps</td><td>A model reads and writes tokens; the response reports how many you used.</td><td><code>print(response.usage)</code> after each API call</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Context windows</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks (today's rotation: Linux and shell, Git and GitHub, Jenkins)</h5>
+
+<h5>Linux and shell: file descriptors and why "too many open files" happens</h5>
+<p><strong>What it is.</strong> Every open file, socket and pipe uses a file descriptor (FD); each process and the system have limits. <strong>Why it matters.</strong> A busy proxy or database that hits its limit refuses new connections while CPU looks fine. <strong>How it works.</strong></p>
+<pre><code>process ──▶ fd table (0 stdin, 1 stdout, 2 stderr, 3.. files/sockets)
+limit: ulimit -n (soft/hard) ; systemd: LimitNOFILE= ; system: /proc/sys/fs/file-max
+check: ls /proc/&lt;pid&gt;/fd | wc -l ; cat /proc/&lt;pid&gt;/limits | grep "open files"</code></pre>
+<p><strong>AI prompt.</strong> "Here are /proc/PID/limits, the count of open FDs by type (lsof -p PID | awk '{print $5}' | sort | uniq -c) and the last 20 service log lines. Which FD category is leaking, and what limit should I raise versus what bug should I fix?"</p>
+
+<h5>Git and GitHub: objects, commits and why history is cheap</h5>
+<p><strong>What it is.</strong> Git stores content-addressed objects: blobs (files), trees (directories), commits (snapshot plus parent) and tags. A branch is only a movable pointer to a commit. <strong>Why it matters.</strong> It explains why branching is instant, why rebasing creates new commits, and why a deleted secret stays in history. <strong>How it works.</strong></p>
+<pre><code>commit C3 ──parent──▶ C2 ──parent──▶ C1
+   │ tree ──▶ blob (file contents hashed by SHA)
+branch main ──▶ C3          HEAD ──▶ main</code></pre>
+<p><strong>AI prompt.</strong> "Explain this git log --graph output for my team in five bullets: which branches diverged, where the merge happened, and which commit I should revert to undo the feature safely without rewriting shared history."</p>
+
+<h5>Jenkins: controller, agents and where builds should run</h5>
+<p><strong>What it is.</strong> The controller holds configuration, schedules builds and serves the UI; agents (nodes) run the work through executors. <strong>Why it matters.</strong> Builds on the controller can crash it and expose credentials; unlimited jobs on shared agents starve each other (see Scenario 1). <strong>How it works.</strong></p>
+<pre><code>controller (queue, config) ──label match──▶ agent (executors x N) ──▶ workspace
+pipeline { agent none; stages { stage('Build') { agent { label 'linux' } ... } } }</code></pre>
+<p><strong>AI prompt.</strong> "Here is our Jenkinsfile. Point out stages that run on the controller or hold an executor while waiting, missing timeouts, and steps that could run in parallel. Return a table of changes with risk level."</p>
+
+<h5>(c) Recap questions for today's tools</h5>
+<ol>
+<li>A process fails with "too many open files" but the host has free memory and CPU. Which two checks do you run, and where do you raise the limit for a systemd service?
+<details><summary>Show answer</summary>
+<p>Compare <code>ls /proc/PID/fd | wc -l</code> with the "open files" line in <code>/proc/PID/limits</code>. If it is near the limit, find whether it is a leak (the count keeps growing) or genuine load. For a systemd service, set <code>LimitNOFILE=</code> in a drop-in (<code>systemctl edit service</code>) and restart; <code>ulimit</code> in a shell does not affect it.</p>
+</details></li>
+<li>Why does a secret deleted in a later commit remain a problem, and what is the first step?
+<details><summary>Show answer</summary>
+<p>Commits are immutable snapshots, so earlier commits still contain the file and anyone who cloned or forked has it. The first step is to revoke or rotate the secret, then scan the history and clean it later if needed.</p>
+</details></li>
+<li>All 8 Jenkins agents are busy but idle. What do you look at and which two settings prevent it?
+<details><summary>Show answer</summary>
+<p>Find which jobs hold the executors (Nodes page or API) and what they wait on. Prevent it with a pipeline timeout on every job and separate agent labels or a concurrency limit for maintenance jobs, plus a queue-length alert.</p>
+</details></li>
+</ol>
+
+<h4>10. AI PRO: Prompt caching, batching and cost control</h4>
+<div class="lesson">
+<p><strong>Concepts.</strong> LLM cost is mostly input tokens you repeat: the same system prompt, tool definitions and reference documents on every call. Prompt caching lets the provider reuse the processed prefix of a request, so repeated prefixes are billed at a fraction of the normal input price and are faster. With Claude you mark a cache breakpoint with <code>cache_control</code>; everything before it must be identical across calls to hit. The documented default lifetime is 5 minutes, refreshed on each hit, with a 1-hour option at a higher write price. Cache writes cost more than normal input (1.25x for 5 minutes, 2x for 1 hour) and hits cost a fraction (0.1x for most models, lower on some newer ones, so check the model you use). <span class="tag ok">Confirmed</span> <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">pricing</a>.</p>
+<p><strong>Batching.</strong> For work that does not need an immediate answer (nightly log classification, bulk ticket tagging, evals), the Message Batches API processes requests asynchronously at a 50 percent discount on input and output tokens; caching discounts stack on top. <span class="tag ok">Confirmed</span> <a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Batch processing</a>.</p>
+<p><strong>Design pattern.</strong> Order the prompt from most stable to least stable: tools, system prompt, runbook or reference, then the per-request data (the log excerpt) last. Put the breakpoint at the end of the stable part. Route interactive requests to the real-time API and bulk jobs to batches. Use a smaller model for classification and a larger one only for hard cases.</p>
+<pre><code>response = client.messages.create(
+    model=MODEL,                      # pick per task; do not hard-code a favourite
+    max_tokens=800,                   # output cap is a cost control too
+    system=[{"type": "text", "text": RUNBOOK_AND_RULES,
+             "cache_control": {"type": "ephemeral"}}],   # stable prefix cached
+    messages=[{"role": "user", "content": incident_excerpt}],   # changes each call
+)
+u = response.usage   # check cache_creation_input_tokens and cache_read_input_tokens
+log_metric("llm_cache_read_tokens", u.cache_read_input_tokens)</code></pre>
+<p><strong>Trade-offs.</strong> Caching only pays when the same prefix is reused within the lifetime and exceeds the model's minimum cacheable length; a rarely used prompt pays the write premium for nothing. Batching adds latency (results are not instant), so it does not fit chat or paging flows.</p>
+<p><strong>Failure modes.</strong> A timestamp or request id placed before the breakpoint, which changes the prefix on every call and gives a zero hit rate. Reordering tools or editing the system prompt invalidates the cache. Assuming a hit without checking the usage fields. Retry storms that multiply cost.</p>
+<p><strong>Evaluation, security and cost notes.</strong> Track the cache hit ratio, cost per resolved task and p95 latency per route, and alert on hit ratio falling. Cached content is still in the prompt: never put secrets in it, and keep tenant data out of shared prefixes. Set per-key budgets and rate limits at your gateway. Re-run your golden set after any model or prompt change, since a cheaper setting that lowers accuracy is not cheaper.</p>
+</div>
+
+</article>
+
 <article class="entry" id="career-2026-12-07">
 <h3>Study plan, Mon 7 Dec 2026 (Week 3, Day 5)</h3>
 <p class="meta">Teacher's note: Monday. Two classes, a senior-level scenario set, interview practice, industry incidents, AIOps, a lab checklist, a career lesson and the daily recap. Do the labs in a sandbox or a throwaway folder. Write your own answer before you open any solution.</p>
