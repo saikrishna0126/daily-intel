@@ -3235,7 +3235,7 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 3, Day 6)</h4>
+<h4>8-week roadmap (you are here: Week 3, Day 7)</h4>
 <div class="tw"><table>
 <tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
 <tr><td>W1</td><td>Linux production troubleshooting, networking and shell scripting; Git/GitHub workflows</td><td>A production-safe shell script and a clean branching and PR workflow</td></tr>
@@ -3247,10 +3247,461 @@ print(msg.content[0].text)</code></pre>
 <tr><td>W7</td><td>DevSecOps and cloud security; SRE (SLI/SLO, incident response, DR) and FinOps</td><td>A secured pipeline, an SLO document and a cost review</td></tr>
 <tr><td>W8</td><td>Platform engineering, HA system design and AIOps; interview and leadership readiness, 90-day senior plan</td><td>A system design write-up and your 90-day senior plan</td></tr>
 </table></div>
-<p class="meta">Note: the daily class sequence has run ahead of this plan (Ansible and Prometheus were taught in Week 3), so revisit those in Weeks 5 and 6 as depth, not first contact.</p>
+<p class="meta">Note: the daily class sequence has run ahead of this plan (Ansible, Prometheus, ELK and Python were taught in Week 3), so revisit those in Weeks 5 and 6 as depth, not first contact.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-09">
+<h3>Study plan, Wed 9 Dec 2026 (Week 3, Day 7)</h3>
+<p class="meta">Teacher's note: Wednesday. Two classes (ELK/OpenSearch logging pipelines and Python for DevOps), two scenarios (Terraform state damage and a cost spike), Docker interview practice, two real incidents, AIOps guardrails, a career lesson on what changes at each level, the daily recap and an AI Pro lesson on structured outputs. Do the labs in a sandbox. Write your own answer before you open any solution.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 3, Day 7 of 8 weeks</strong> (Wednesday 9 Dec 2026). Week 3 ends today (3 to 9 Dec). Overall: study day 21 of 56.</p>
+<ul>
+<li><strong>Week 3 themes:</strong> Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades.</li>
+<li><strong>Covered this week:</strong> 3 Dec node lifecycle and RBAC; 4 Dec Jenkins and CI/CD design; 5 Dec container runtime internals and cluster upgrades; 6 Dec Terraform state and AWS guardrails; 7 Dec Azure landing zones and GCP hierarchy; 8 Dec Ansible and Prometheus with Grafana.</li>
+<li><strong>Honest check:</strong> the class sequence still runs ahead of the roadmap (ELK is a Week 6 theme, Python is Week 6). Treat today as first contact with depth to come. The open Week 3 item is still the Kubernetes NetworkPolicy lab with <code>kubectl exec</code> and <code>curl</code>: finish it before Week 4 starts tomorrow.</li>
+<li><strong>Today's classes:</strong> ELK/OpenSearch (shards, data streams, lifecycle, ingest) and Python for DevOps (boto3, subprocess, requests, safe scripts).</li>
+<li><strong>Next:</strong> GitOps with Argo CD and Helm, then DevSecOps. Tomorrow starts Week 4 (Terraform at scale, AWS core).</li>
+<li><strong>Progress:</strong> tool classes 38 before today, 40 after.</li>
+</ul>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<div class="lesson">
+<h3>Class A (1 of 2): ELK and OpenSearch: logging pipelines, shards and retention that do not bankrupt you</h3>
+
+<p><strong>Objective.</strong> Design a log pipeline that survives a traffic spike, keeps the cluster green, and deletes old data automatically, and diagnose a yellow or red cluster in five minutes.</p>
+
+<p><strong>Theory.</strong> Elasticsearch (and its fork OpenSearch) stores JSON documents in indices. An index is split into primary shards, each with replica copies on other nodes. A shard is a Lucene index: it has fixed overhead in heap and file handles, so many tiny shards hurt more than a few large ones. Search uses an inverted index (term to documents) so full-text queries are fast, but writes create segments that must be merged, so heavy indexing and heavy querying compete for the same disks. Cluster health is <em>green</em> (all primaries and replicas assigned), <em>yellow</em> (all primaries, some replicas missing: data is safe but not redundant) or <em>red</em> (at least one primary missing: data unavailable). <span class="tag ok">Confirmed</span> <a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/size-your-shards.html">Elastic: size your shards</a>.</p>
+
+<pre><code>  app / node logs ──▶ Filebeat / Fluent Bit / OTel Collector ──▶ (Logstash or ingest pipeline: parse, drop, enrich)
+                                                                         │
+                                          data stream "logs-checkout-prod" (write alias to newest backing index)
+                                                                         ▼
+     hot nodes (SSD, indexing)  ──rollover 50 GB or 1 day──▶  warm (cheaper disk, read-only)  ──▶  delete after 30 days
+                                          ILM (Elastic) or ISM (OpenSearch) moves the data automatically
+                                                                         ▼
+                                                      Kibana / OpenSearch Dashboards (search, alerts)</code></pre>
+
+<p><strong>Three ideas that separate a junior from a senior setup.</strong> First, <em>data streams with a lifecycle policy</em>: logs are append-only time series, so write to a data stream that rolls over by size or age, then moves to cheaper tiers and deletes. One giant index per service never shrinks and cannot be deleted piecemeal. Second, <em>explicit mappings</em>: with dynamic mapping, a service that logs a new field name per request (for example a user id as a key) creates a mapping explosion; Elasticsearch caps fields per index (<code>index.mapping.total_fields.limit</code>, default 1000) and then rejects documents. Third, <em>backpressure</em>: a buffer (Kafka, or the shipper's disk queue) between the apps and the cluster, so a slow cluster does not drop logs or slow the app. <span class="tag ok">Confirmed</span> <a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/index-lifecycle-management.html">Elastic ILM</a> · <a href="https://opensearch.org/docs/latest/im-plugin/ism/index/">OpenSearch ISM</a>.</p>
+
+<pre><code># inspect health, find the problem
+GET _cluster/health
+GET _cat/shards?v&amp;h=index,shard,prirep,state,unassigned.reason&amp;s=state
+GET _cluster/allocation/explain          # why is this shard unassigned? read "explanation"
+GET _cat/allocation?v                    # disk used per node (watermarks: 85% low, 90% high, 95% flood stage)
+
+# lifecycle policy (Elasticsearch syntax)
+PUT _ilm/policy/logs-30d
+{ "policy": { "phases": {
+   "hot":    { "actions": { "rollover": { "max_primary_shard_size": "50gb", "max_age": "1d" } } },
+   "delete": { "min_age": "30d", "actions": { "delete": {} } } } } }</code></pre>
+<p>When a node's disk crosses the flood-stage watermark, indices on it are made read-only and writes fail with a 403 "read-only-allow-delete" block, which is a common cause of "logs stopped at 03:10". <span class="tag ok">Confirmed</span> <a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/cluster-allocation-explain.html">Allocation explain API</a>.</p>
+
+<p><strong>Real companies.</strong> Self-managed ELK is expensive to operate (heap tuning, upgrades, shard counts), so many teams use Elastic Cloud, Amazon OpenSearch Service or a cheaper log store, and keep only 7 to 30 days searchable with older data in object storage. They ship JSON logs with a stable schema (timestamp, level, service, trace id), drop debug noise at the shipper, and give each team an index pattern and a retention. Cost follows ingest volume, so a debug flag left on is a billing event.</p>
+
+<p><strong>Pitfalls.</strong> One shard per day per service for hundreds of tiny services (thousands of shards, heap pressure). Unstructured text logs that force regex at query time. Replicas set to 0 "to save space" on data you care about. No retention, so the disk fills at 3 AM. Putting high-cardinality values (ids) into field names. Exposing the cluster without authentication.</p>
+
+<p><strong>Lab (45 min, Docker).</strong></p>
+<ol>
+<li>Run a single-node OpenSearch container (set <code>discovery.type=single-node</code> and a admin password through an environment variable you do not commit), and open its health API with <code>curl -k -u admin:... https://localhost:9200/_cluster/health</code>.</li>
+<li>Index ten JSON log lines with the bulk API; run <code>GET _cat/indices?v</code> and <code>GET _cat/shards?v</code>. Note why a single node shows <em>yellow</em> when replicas are 1 (no second node to hold them).</li>
+<li>Create an ISM or ILM policy that deletes after 7 days and attach it with an index template to a data stream.</li>
+<li>Send a document with 1,200 distinct field names and watch the mapping limit reject it. Then fix it by mapping the field as a <code>flattened</code> type.</li>
+</ol>
+<p><strong>What success looks like.</strong> You can explain yellow versus red, you see the policy attached to the backing index, and you saw the field-limit error with your own eyes.</p>
+<p><strong>Assignment (small).</strong> Design the log pipeline for 40 microservices producing 200 GB per day with 14 days searchable: list the shipper, buffer, index layout, shard size target, retention and one alert (disk watermark). Acceptance check: you can compute roughly how many primary shards you will hold at 14 days.</p>
+</div>
+
+<div class="lesson">
+<h3>Class B (2 of 2): Python for DevOps: safe automation with boto3, subprocess and requests</h3>
+
+<p><strong>Objective.</strong> Write a script that a teammate can run at 2 AM without fear: it has a dry-run mode, timeouts, retries, logging and a non-zero exit code on failure.</p>
+
+<p><strong>Theory.</strong> Bash is fine for ten lines; once you have loops over API results, JSON, retries or tests, Python is the better tool. The libraries you use daily: <code>boto3</code> (AWS SDK), <code>requests</code> or <code>httpx</code> (HTTP), <code>subprocess</code> (run commands), <code>argparse</code> or <code>click</code> (CLI), <code>logging</code>, and <code>pytest</code>. Four rules make a script production-safe. (1) <em>Always set timeouts</em>: <code>requests</code> has no default timeout and will hang forever without one. (2) <em>Never use <code>shell=True</code> with input you did not write</em>: pass a list of arguments to <code>subprocess.run</code> so nothing is interpreted by a shell. (3) <em>Paginate</em>: AWS list calls return pages (often 50 to 1,000 items); a script that reads only the first page silently misses resources. (4) <em>Be idempotent</em> and offer <code>--dry-run</code> so re-running is safe. <span class="tag ok">Confirmed</span> <a href="https://requests.readthedocs.io/en/latest/user/advanced/#timeouts">requests: timeouts</a> · <a href="https://docs.python.org/3/library/subprocess.html#security-considerations">subprocess security</a> · <a href="https://boto3.amazonaws.com/v1/documentation/api/latest/guide/paginators.html">boto3 paginators</a>.</p>
+
+<pre><code>  CLI args ──▶ config + credentials (env / role, never in code)
+      │
+      ▼
+  list resources (paginator) ──▶ filter (tags, age) ──▶ plan: print what WOULD change
+                                                          │ --apply only
+                                                          ▼
+                                    act with retries/backoff ──▶ log + metrics ──▶ exit code 0 / 1</code></pre>
+
+<pre><code>#!/usr/bin/env python3
+"""Report (and optionally stop) EC2 instances missing the 'Owner' tag."""
+import argparse, logging, sys
+import boto3
+from botocore.config import Config
+
+log = logging.getLogger("untagged")
+
+def main() -&gt; int:
+    p = argparse.ArgumentParser()
+    p.add_argument("--region", default="ap-south-1")
+    p.add_argument("--apply", action="store_true", help="really stop instances (default: dry run)")
+    a = p.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+    cfg = Config(retries={"mode": "standard", "max_attempts": 5}, read_timeout=10, connect_timeout=5)
+    ec2 = boto3.client("ec2", region_name=a.region, config=cfg)
+
+    found = []
+    for page in ec2.get_paginator("describe_instances").paginate(
+            Filters=[{"Name": "instance-state-name", "Values": ["running"]}]):
+        for r in page["Reservations"]:
+            for i in r["Instances"]:
+                tags = {t["Key"]: t["Value"] for t in i.get("Tags", [])}
+                if "Owner" not in tags:
+                    found.append(i["InstanceId"])
+    log.info("untagged running instances: %d %s", len(found), found)
+    if a.apply and found:
+        ec2.stop_instances(InstanceIds=found)      # reversible: stop, never terminate
+        log.info("stopped %d instances", len(found))
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())</code></pre>
+<p>Running a command safely: <code>subprocess.run(["kubectl", "get", "pods", "-n", ns, "-o", "json"], capture_output=True, text=True, timeout=30, check=True)</code>. <code>check=True</code> raises on a non-zero exit, and <code>timeout</code> kills a hung child. AWS retry modes (<code>standard</code>, <code>adaptive</code>) are documented here: <a href="https://boto3.amazonaws.com/v1/documentation/api/latest/guide/retries.html">boto3 retries</a>. <span class="tag ok">Confirmed</span></p>
+
+<p><strong>Real companies.</strong> Python lives in the glue: tagging audits, snapshot cleanup, Slack bots, deploy helpers, custom Prometheus exporters and Lambda functions. Scripts sit in a Git repo with a <code>pyproject.toml</code>, pinned dependencies, a linter (ruff) and tests; they run from a pipeline or a scheduler with an IAM role, not from a laptop with personal keys. Destructive actions are separated behind an explicit flag and an approval.</p>
+
+<p><strong>Pitfalls.</strong> Reading only the first page of an API. A <code>requests.get</code> with no timeout inside a cron job that then runs forever. Catching <code>Exception</code> and carrying on, so a failure exits 0. Hard-coded keys. Using <code>pip install</code> into the system Python instead of a venv. A "cleanup" script with no dry run.</p>
+
+<p><strong>Lab (40 min).</strong></p>
+<ol>
+<li>Create a venv, <code>pip install boto3</code>, and run the script above against a sandbox account (or use <code>moto</code> to mock AWS).</li>
+<li>Run it without <code>--apply</code> first and read the output; then add a tag filter option <code>--tag-key</code> instead of the hard-coded <code>Owner</code>.</li>
+<li>Write a pytest that feeds a fake <code>describe_instances</code> response to your filter function (split the filtering out of <code>main</code> first).</li>
+<li>Make the script exit with code 2 when any instance is untagged, so a pipeline can fail on it.</li>
+</ol>
+<p><strong>What success looks like.</strong> A dry run that changes nothing, a passing unit test with no AWS call, and a pipeline-friendly exit code.</p>
+<p><strong>Assignment (small).</strong> Write <code>stale_snapshots.py</code> that lists EBS snapshots older than 90 days owned by your account with no matching AMI, prints a table and total size, and deletes only with <code>--apply</code> after a typed confirmation. Acceptance check: paginated, timeouts set, dry run by default.</p>
+</div>
+
+<h4>3. SCENARIO PRACTICE (two scenarios: one on today's tools, one senior)</h4>
+
+<div class="lesson">
+<h3>Scenario 1 (Terraform state damage): the plan that wants to create everything again</h3>
+<p><strong>Symptoms.</strong> At 11:20 IST an engineer runs <code>terraform plan</code> on the <code>payments-prod</code> stack before a small change. It proposes to <strong>create 14 resources</strong>, including the ALB, target groups and two security groups, all of which exist and serve traffic. Ten minutes earlier a CI pipeline run for the same stack had failed with a state error.</p>
+<p><strong>Environment.</strong> S3 backend with versioning enabled, <em>no locking configured</em>. The pipeline and one engineer's laptop both have apply rights. No one has applied yet.</p>
+<pre><code>$ terraform plan
+Plan: 14 to add, 0 to change, 0 to destroy.
+  + aws_lb.payments                   (will be created)
+  + aws_lb_target_group.api           (will be created)
+  ...
+$ terraform state list | wc -l
+31                                     (yesterday: 45)
+$ aws s3api list-object-versions --bucket acme-tfstate --prefix payments-prod/terraform.tfstate --max-items 4
+  VersionId  LastModified (UTC)   Size
+  3Hk...9a   05:41:02             61 KB   (latest)
+  q8F...e1   05:40:58             84 KB   (previous)</code></pre>
+<p><strong>Constraints.</strong> Do not apply: it would fail on name collisions at best, or create duplicate resources. Production keeps running. Nobody should touch the stack until you say so.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>What most likely happened, and what does the 4-second gap between the two state versions tell you?</li>
+<li>How do you restore the state without losing evidence, and how do you check the result is correct before anyone applies?</li>
+<li>Which controls make this class of problem impossible or at least loud?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre><code># 1. Freeze: tell the team and disable the pipeline job (no applies from anyone)
+# 2. Keep a copy of the damaged state as evidence
+terraform state pull &gt; evidence/state-damaged.json
+# 3. Inspect the previous version, which is bigger (84 KB vs 61 KB)
+aws s3api get-object --bucket acme-tfstate --key payments-prod/terraform.tfstate \
+    --version-id q8F...e1 evidence/state-previous.json
+jq '.serial, .lineage, (.resources | length)' evidence/state-previous.json evidence/state-damaged.json
+# 4. What did the failed CI run do?  Read its log for "Error acquiring the state lock" or a partial apply</code></pre>
+<p>The previous version has serial 212 and 45 resources; the latest has serial 213 and 31. Two writes four seconds apart mean two processes wrote to the state at nearly the same time: the pipeline's apply and the engineer's local apply of an older branch. With no lock, the second write replaced the first with a state that did not know about 14 resources. The resources still exist in AWS; Terraform simply forgot it owns them. Because the pipeline failed, part of its work was never recorded.</p>
+<p><strong>Root cause.</strong> The S3 backend had no state locking, and two principals were allowed to apply to production, so concurrent runs overwrote each other's state.</p>
+<p><strong>Resolution (in order).</strong></p>
+<ol>
+<li>Confirm which version is the truth: compare resource lists in both files against <code>aws elbv2 describe-load-balancers</code> and the security groups. The previous version (serial 212) matches reality plus whatever the failed run changed.</li>
+<li>Restore by pushing the previous state as a new version, with the serial higher than the current one: edit <code>serial</code> to 214 in the copy, then <code>terraform state push state-fixed.json</code> (Terraform refuses a push with a lower serial or a different lineage unless forced; never use <code>-force</code> without a second reviewer).</li>
+<li>Run <code>terraform plan -refresh-only</code> first: it shows drift between state and reality without proposing changes. Then <code>terraform plan</code>: the goal is <em>no changes</em>, or only the small change you meant to make.</li>
+<li>For any resource still missing (created by the failed run after the last good write), use <code>terraform import</code> or an <code>import {}</code> block, and re-plan until it is clean.</li>
+<li>Re-enable the pipeline only after locking is on.</li>
+</ol>
+<p><strong>Long-term prevention.</strong> (1) Turn on state locking: S3 backend native locking with <code>use_lockfile = true</code> (check your Terraform version; older setups use a DynamoDB lock table) and keep bucket versioning. (2) Production applies only from the pipeline role; humans get plan-only. (3) One pipeline run per stack at a time (<code>concurrency</code> group). (4) Run a scheduled <code>plan -refresh-only -detailed-exitcode</code> job that alerts on drift. (5) Split big stacks so one state has a smaller blast radius. <span class="tag ok">Confirmed</span> <a href="https://developer.hashicorp.com/terraform/language/backend/s3">Terraform S3 backend</a> · <a href="https://developer.hashicorp.com/terraform/cli/commands/state/push">state push</a>.</p>
+
+<p><strong>The finished record:</strong></p>
+<div class="box">
+<h4>Incident report: Terraform state overwritten for payments-prod, 09 Dec 2026</h4>
+<p><strong>Summary.</strong> Concurrent applies from CI and a laptop overwrote the remote state of payments-prod. Terraform lost track of 14 live resources and proposed to recreate them. No applies were made after detection; production was never affected.</p>
+<p><strong>Impact.</strong> No customer impact. Stack frozen for 3 hours; one planned change delayed to the next day. Risk avoided: duplicate load balancer and security groups, or a failed apply mid-way.</p>
+<p><strong>Timeline (IST).</strong> 11:10 pipeline run fails with state error. 11:20 plan shows 14 to add; engineer stops and raises the alarm. 11:35 pipeline disabled; damaged state saved. 12:05 previous version identified (serial 212). 12:40 state restored with serial 214. 13:10 plan shows no changes; 13:20 pipeline re-enabled with locking on.</p>
+<p><strong>Root cause.</strong> No state locking on the S3 backend and two identities with production apply rights.</p>
+<p><strong>Resolution.</strong> State restored from the S3 version history; plan clean; locking enabled; laptop apply rights removed.</p>
+<p><strong>Action items.</strong> (1) Locking on all backends, owner: platform engineer, due 11 Dec. (2) Apply only via pipeline role, owner: cloud security lead, due 14 Dec. (3) Scheduled drift check with alert, owner: SRE, due 18 Dec. (4) Runbook: restoring state from version history, owner: author of this report, due 12 Dec.</p>
+<p><strong>Review.</strong> Blameless. Versioning on the bucket saved us; the missing lock was a known gap with no owner.</p>
+</div>
+</details>
+</div>
+
+<div class="lesson">
+<h3>Scenario 2 (senior): the cloud bill that quadrupled in nine days</h3>
+<p><strong>Symptoms.</strong> The FinOps channel posts an anomaly alert on 9 Dec: daily AWS spend in the shared <code>platform-prod</code> account rose from about USD 420 to USD 1,900 starting 30 Nov, and is still climbing. The month forecast is USD 21,000 against a budget of USD 14,000. The CTO asks for a cause and a plan by end of day. (The numbers in this exercise are illustrative.)</p>
+<p><strong>Environment.</strong> One account, three EKS clusters in <code>ap-south-1</code> across three AZs, private subnets with one NAT gateway per AZ, cost allocation tags only on about 60 percent of resources. No application release shipped on 30 Nov, but a new batch service was onboarded the day before.</p>
+<pre><code>Cost Explorer, group by usage type (daily, USD)         29 Nov    5 Dec
+  APS3-NatGateway-Bytes                                     38        910
+  APS3-DataTransfer-Regional-Bytes                          21        260
+  APS3-NatGateway-Hours                                     32        32
+  CloudWatch: APS3-DataProcessing-Bytes                      9         41
+  EC2-Instances / EKS / RDS                               unchanged</code></pre>
+<p><strong>Constraints.</strong> No outage is acceptable while you investigate. You cannot delete anything you cannot attribute. Finance wants a number for how much is avoidable.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Which usage type tells you where to look, and how do you find which workload produces the traffic?</li>
+<li>What is the likely architectural cause, and what is the cheapest fix that removes it?</li>
+<li>How do you make sure the next spike is caught in hours, not nine days?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong> Money moved in NAT gateway data processing and regional transfer, while compute stayed flat. That means a lot of bytes pass through the NAT gateways: something in private subnets is downloading or uploading heavily to public endpoints (including AWS services reached over their public addresses).</p>
+<pre><code># 1. Confirm by gateway and by day
+aws cloudwatch get-metric-statistics --namespace AWS/NATGateway --metric-name BytesOutToDestination \
+  --dimensions Name=NatGatewayId,Value=nat-0abc --start-time 2026-11-28T00:00:00Z --end-time 2026-12-09T00:00:00Z \
+  --period 86400 --statistics Sum
+# 2. Who is talking? Enable VPC Flow Logs (or query existing ones in Athena / CloudWatch Logs Insights)
+fields srcAddr, dstAddr, bytes | filter dstPort = 443 | stats sum(bytes) as b by srcAddr, dstAddr | sort b desc | limit 20
+# 3. Map srcAddr to a pod/node
+kubectl get pods -A -o wide | grep 10.20.14.37
+# 4. Check where the destination is: S3 / ECR public IP ranges?
+curl -s https://ip-ranges.amazonaws.com/ip-ranges.json | jq '.prefixes[] | select(.service=="S3" and .region=="ap-south-1")' | head</code></pre>
+<p>Flow logs show one namespace, <code>batch-ingest</code>, pulling about 8 TB per week from an S3 bucket in the same region and pulling a 2.3 GB container image on every pod start through the NAT gateway. There is no S3 gateway endpoint and no ECR interface endpoints in the VPC, so S3 and ECR traffic leaves through the NAT gateway and is billed per GB processed. The new batch service starts about 400 pods a day. The regional-transfer line is cross-AZ traffic: pods in one AZ read through the NAT gateway in another.</p>
+<p><strong>Root cause.</strong> A new high-volume workload used the default network path (NAT gateway) to reach AWS services that have free or cheaper private paths, and cost tags and alerts were too weak to show it earlier.</p>
+<p><strong>Resolution.</strong></p>
+<ol>
+<li>Add an <strong>S3 gateway endpoint</strong> to the route tables (no hourly or per-GB charge for gateway endpoints). S3 traffic stops using NAT immediately and the line item falls.</li>
+<li>Add ECR (<code>ecr.api</code>, <code>ecr.dkr</code>) interface endpoints, or pull through a node-local cache, and shrink the image (multi-stage build) and set <code>imagePullPolicy: IfNotPresent</code> with a pre-pulled image on the node group.</li>
+<li>Keep traffic in-AZ where possible (topology-aware routing, one NAT per AZ already exists).</li>
+<li>Tag the batch namespace and workloads; add a cost allocation tag for team and service.</li>
+<li>Re-check Cost Explorer after 24 hours; expect the NAT bytes line to drop most of the way back. Report the avoidable portion, not a promise.</li>
+</ol>
+<p><strong>Long-term prevention.</strong> A budget with alert thresholds and AWS Cost Anomaly Detection per service; a weekly review of the top five usage types; a platform checklist for onboarding new workloads (network path, image size, tags, expected data volume); VPC endpoints in the baseline network module in Terraform. <span class="tag ok">Confirmed</span> <a href="https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html">S3 gateway endpoints</a> · <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway-pricing.html">NAT gateway pricing basics</a>.</p>
+
+<p><strong>The finished record:</strong></p>
+<div class="box">
+<h4>Cost incident report: AWS spend increase in platform-prod, 30 Nov to 9 Dec 2026</h4>
+<p><strong>Summary.</strong> Daily spend rose from about USD 420 to about USD 1,900 after the batch-ingest service went live, driven by NAT gateway data processing and cross-AZ transfer. Fix: private endpoints for S3 and ECR, smaller image, tags and alerts.</p>
+<p><strong>Impact.</strong> Estimated overspend of about USD 11,000 for the period (illustrative); month forecast USD 21,000 against budget USD 14,000 before the fix. No customer impact.</p>
+<p><strong>Timeline (IST).</strong> 29 Nov batch-ingest onboarded. 30 Nov spend begins to rise. 9 Dec 09:30 anomaly alert. 11:00 cause isolated through flow logs. 14:30 S3 gateway endpoint live. 17:00 ECR endpoints live. 10 Dec: verify the daily cost.</p>
+<p><strong>Root cause.</strong> Default routing through NAT for S3 and ECR traffic; large image pulled on every pod start; no workload onboarding check; anomaly alert thresholds too coarse to catch it in the first days.</p>
+<p><strong>Resolution.</strong> Endpoints added; image slimming started; tagging of the namespace completed.</p>
+<p><strong>Action items.</strong> (1) Endpoints in the baseline VPC module, owner: platform engineer, due 16 Dec. (2) Image size reduction below 500 MB, owner: batch team lead, due 18 Dec. (3) Per-service anomaly monitors and daily budget alert, owner: FinOps lead, due 14 Dec. (4) Onboarding checklist with cost estimate, owner: platform lead, due 21 Dec. (5) Tag enforcement through policy, owner: cloud governance, due 31 Dec.</p>
+<p><strong>Review.</strong> Blameless. The service did what it was asked; the platform's default path was expensive and nothing flagged it.</p>
+</div>
+</details>
+</div>
+
+<h4>4. INTERVIEW PRACTICE (Docker, scenario-based)</h4>
+
+<div class="lesson">
+<p><strong>Q1. A container keeps restarting. <code>docker ps</code> shows "Restarting" and the exit code is 137. What do you do?</strong></p>
+<details><summary>Show answer</summary>
+<p>Exit code 137 is 128 + 9: the process received SIGKILL. The usual sender is the kernel OOM killer when the container exceeds its memory limit, but a manual <code>docker kill</code> or an orchestrator that gave up waiting for a graceful stop also gives 137. Confirm with <code>docker inspect --format '{{.State.OOMKilled}} {{.HostConfig.Memory}}' &lt;id&gt;</code> and <code>dmesg -T | grep -i -E "killed process|oom"</code>. Look at the memory trend with <code>docker stats</code>. If OOMKilled is true: decide whether the limit is too low for the real working set or the app leaks (heap growing without bound, unbounded cache). Fix the cause: tune the runtime (for a JVM, set heap relative to the container limit; for Node, <code>--max-old-space-size</code>), raise the limit with evidence, or fix the leak. Add a memory alert at 80 percent of the limit. In Kubernetes the same event shows as <code>OOMKilled</code> in <code>kubectl describe pod</code>.</p>
+<p><strong>What the interviewer is checking.</strong> That you know what 137 means, confirm the cause instead of guessing, and do not just double the limit.</p>
+</details>
+</div>
+
+<div class="lesson">
+<p><strong>Q2. Your image is 1.4 GB, builds take 12 minutes and deployments are slow. How do you improve it?</strong></p>
+<details><summary>Show answer</summary>
+<p>Measure first: <code>docker history --no-trunc &lt;image&gt;</code> or the <code>dive</code> tool shows which layers are large. Then: (1) multi-stage build, so compilers and build tools stay in the builder stage and only the runtime and artifact are copied to the final stage; (2) a smaller base (slim, distroless or Alpine where the libc difference is acceptable); (3) order the Dockerfile from least to most frequently changing: copy dependency manifests and install first, copy source last, so the dependency layer is cached; (4) a <code>.dockerignore</code> so <code>.git</code>, <code>node_modules</code> and test data do not enter the build context; (5) in CI use BuildKit cache (<code>--cache-from</code>/<code>--cache-to</code> or the registry cache) so a fresh runner does not rebuild everything; (6) remove package-manager caches in the same <code>RUN</code> layer that creates them, because deleting in a later layer does not shrink the image. Report the before and after: size, build time, pull time.</p>
+<p><strong>What the interviewer is checking.</strong> That you understand layers and caching, measure before changing, and know the order-of-instructions rule.</p>
+</details>
+</div>
+
+<div class="lesson">
+<p><strong>Q3. A security scan finds an API key inside a Docker image that is already in your registry and running in production. What now?</strong></p>
+<details><summary>Show answer</summary>
+<p>Treat the key as compromised. First revoke or rotate it (and check that service's logs for use you did not expect). Then find how it got in: <code>docker history</code> shows a <code>COPY .env</code> or an <code>ARG</code>/<code>ENV</code> line; build args and env values are stored in image metadata and layers even if a later layer deletes the file. Rebuild without the secret: pass it at runtime from a secret store (Kubernetes Secret, Vault, cloud secret manager) or use BuildKit <code>--mount=type=secret</code> for build-time needs, which does not persist in layers. Add <code>.dockerignore</code> entries and a pre-merge secret scan (gitleaks, Trivy secret scanning). Delete or quarantine the old tags in the registry, and redeploy the clean image. Write a short incident note with the timeline.</p>
+<p><strong>What the interviewer is checking.</strong> That you rotate first, know layers keep secrets, and fix the process (scanning and runtime secrets), not just the one image.</p>
+</details>
+</div>
+
+<h4>5. INDUSTRY PULSE (two real production incidents)</h4>
+<p class="meta">Neither incident appeared in earlier entries. I searched for a December 2026 post-mortem and found none; the most recent fully documented provider review I could read in primary form is Azure's from 30 Sep to 1 Oct 2026. The Cloudflare one is older (December 2025) but it is the direct sequel to the 18 Nov 2025 incident taught last week, and it shows why Cloudflare then announced its resilience programme.</p>
+
+<div class="box" style="--c:#b91c1c">
+<h4>Incident 1: Cloudflare, a "safe" security mitigation turned off a rule globally and returned HTTP 500 (event 5 Dec 2025, post-mortem the same day)</h4>
+<p><strong>What happened.</strong> While mitigating the React Server Components vulnerability CVE-2025-55182, Cloudflare raised its WAF request-body buffer from 128 KB to 1 MB through its normal gradual deployment system. An internal WAF testing tool did not support the larger buffer, so the team turned that tool off using the global configuration system, which does not do gradual rollouts and propagates within seconds to the whole fleet. In the older FL1 proxy, skipping that rule caused a Lua error (an expected <code>execute</code> field was nil) and the proxy returned HTTP 500. <span class="tag ok">Confirmed</span> (Cloudflare post).</p>
+<p><strong>Impact.</strong> About 28 percent of all HTTP traffic served by Cloudflare saw errors: the customer had to be on the older FL1 proxy and have the Managed Ruleset enabled. Timeline in UTC: 08:47 change deployed, 08:50 incident declared from automated alerts, 09:11 change reverted, 09:12 fully restored (about 25 minutes). <span class="tag ok">Confirmed</span></p>
+<p><strong>Root cause.</strong> A latent code bug that had gone undetected for years, triggered by a global, instantly propagating configuration change that bypassed the staged rollout used for software.</p>
+<p><strong>Prevention (as published).</strong> Give configuration data the same staged rollout, health validation and fast rollback as code; improve break-glass access; replace hard-fail logic in the data path with fail-open handling that falls back to a known-good state; lock down network changes until the safeguards exist. <span class="tag ok">Confirmed</span></p>
+<p><strong>Lesson for you.</strong> "It is only a config toggle" is the most dangerous sentence in operations. Any control that reaches every server in seconds needs the same canary and rollback path as a deployment. And the second outage in three weeks hit while the first outage's fixes were still in progress: after a big incident, your action items race the next one.</p>
+<p><strong>Source (primary):</strong> <a href="https://blog.cloudflare.com/5-december-2025-outage/">Cloudflare blog: Cloudflare outage on December 5, 2025</a>. Follow-up programme: <a href="https://blog.cloudflare.com/fail-small-resilience-plan/">Code Orange: Fail Small</a>.</p>
+</div>
+
+<div class="box" style="--c:#b45309">
+<h4>Incident 2: Microsoft Azure, gateway service degradation in 34 regions (30 Sep to 1 Oct 2026, PIR 7Q30-010)</h4>
+<p><strong>What happened.</strong> A temporary deployment restriction had paused OS updates for a group of networking gateways. When the restriction expired, a large number of gateway updates resumed at once, causing a surge of gateway restarts and configuration requests. A previously deployed change had already slowed configuration operations on a shared regional control-plane service, and request throttling did not protect critical processing under the load. Restarting ExpressRoute gateway instances were also marked healthy before their configuration and routing state were restored, so the update moved on to the redundant instance too early. <span class="tag ok">Confirmed</span> (Azure PIR, read on the status history page).</p>
+<p><strong>Impact.</strong> Customer impact from 20:30 UTC on 30 Sep to 02:15 UTC on 1 Oct. Affected services included ExpressRoute Gateway, Application Gateway, Azure Firewall, Bastion, Virtual WAN and VPN Gateway, with management operations failing intermittently; some ExpressRoute gateways lost connectivity to on-premises networks until they applied their stored last-known-good configuration after about 30 minutes. The PIR lists 34 regions, including Central US, UK South, West Europe and several in India. <span class="tag ok">Confirmed</span></p>
+<p><strong>Root cause.</strong> Three factors combined: a pause that ended in a "thundering herd" of updates, a change that made the control plane slower, and weak load shedding. Health checks that reported healthy too early turned a restart into a connectivity loss.</p>
+<p><strong>Prevention (as published).</strong> Staged rollout when paused updates resume; stronger gateway health checks (second instance updates only after the first has restored configuration and routing state); control-plane scale-out fixes and better throttling, with dates from October 2026 to June 2027. Microsoft states there was nothing customers could have done to avoid it. <span class="tag ok">Confirmed</span></p>
+<p><strong>Lesson for you.</strong> A "healthy" signal must mean "ready to carry traffic", not "process is running"; the same rule applies to your readiness probes. Pausing a rollout is a change too: resuming it must be staged. And for customers: multi-region designs that share one hybrid link (ExpressRoute) still need a tested backup path such as VPN.</p>
+<p><strong>Source (primary):</strong> <a href="https://azure.status.microsoft/en-us/status/history/">Azure status history, PIR 7Q30-010 (30 Sep 2026)</a>.</p>
+</div>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> Treat configuration as code with a release process: canary, health gate and rollback for flags, WAF rules and network settings, because the two incidents above were configuration and update orchestration, not hardware.</li>
+<li><span class="tag info">Direction</span> Cost awareness as an engineering skill: candidates are asked how they would find a spike (usage types, flow logs, endpoints, tags), as in Scenario 2, because cloud bills are now reviewed by finance monthly.</li>
+<li><span class="tag info">Direction</span> Safe automation in Python or Go: scripts with dry-run, timeouts and tests, and fluency with state and drift tooling (Terraform), rather than manual console work.</li>
+</ul>
+
+<h4>6. AIOPS: guardrails: human approval, blast radius and audit</h4>
+<p>As AI moves from explaining incidents to acting on them, the question stops being "is it smart?" and becomes "what is the worst it can do, and who is accountable?". Design the agent like an intern with a badge: limited access, supervised, logged.</p>
+<pre><code>Guardrail policy sketch (agent that proposes remediation):
+tier 0  read-only:    logs, metrics, kubectl get, terraform plan        -> automatic
+tier 1  reversible:   restart one pod, scale a deployment +-2          -> automatic in non-prod, approval in prod
+tier 2  risky:        change config, drain a node, rotate a secret      -> human approval with the diff shown
+tier 3  destructive:  delete data, change IAM/network, terraform apply  -> never by the agent; human runs it
+
+Prompt to the agent: "Propose up to 3 hypotheses with the exact read-only command that would confirm
+each. Never propose a command in tier 2 or 3 without labelling its tier and its rollback."</code></pre>
+<p><strong>Risks and guardrails.</strong></p>
+<ul>
+<li><strong>Blast radius:</strong> give the agent a dedicated, least-privilege role (read-only by default), scoped to one environment; no shared admin keys.</li>
+<li><strong>Human approval:</strong> approvals show the exact command and expected effect; time-limit them; no approving on behalf of someone else.</li>
+<li><strong>Audit:</strong> log every prompt, tool call, approver and result to an append-only store; review weekly and after every incident. Treat log text as untrusted input (prompt injection through log lines).</li>
+<li><strong>Kill switch and rate limits:</strong> one flag to disable actions, and a cap on actions per hour to stop a loop from restarting everything.</li>
+<li><strong>Measure it:</strong> track proposals accepted, proposals wrong, and incidents caused; expand autonomy only when the numbers justify it.</li>
+</ul>
+
+<h4>7. LAB CHECKLIST (tick in your own notes)</h4>
+<ul>
+<li>[ ] ELK lab: single-node OpenSearch up; bulk-index ten logs; explain why the cluster is yellow</li>
+<li>[ ] ELK lab: lifecycle policy (delete after 7 days) attached to a data stream by template</li>
+<li>[ ] ELK lab: trigger the field limit with 1,200 field names, then fix with a flattened mapping</li>
+<li>[ ] ELK assignment: log pipeline design for 200 GB per day, 14 days searchable, with shard count estimate</li>
+<li>[ ] Python lab: venv + boto3 script in dry-run; add --tag-key; pytest on the filter function</li>
+<li>[ ] Python assignment: stale_snapshots.py with paginator, timeouts, dry run and typed confirmation</li>
+<li>[ ] Scenario 1: write the recovery plan for damaged Terraform state before opening the solution</li>
+<li>[ ] Scenario 2: list your first three Cost Explorer or flow-log queries for a NAT spike, then compare</li>
+<li>[ ] Interview: answer the three Docker questions aloud in 2 minutes each</li>
+<li>[ ] Industry: read the Cloudflare 5 Dec 2025 post; write which of your team's configs propagate instantly with no canary</li>
+<li>[ ] Carried over: Kubernetes NetworkPolicy lab with kubectl exec and curl</li>
+<li>[ ] Career: complete the level-mapping exercise in section 8</li>
+<li>[ ] AI Pro: add a JSON-schema tool and a Pydantic validation step to one prompt in a script</li>
+</ul>
+
+<h4>8. CAREER: What changes at each level (scope and ownership)</h4>
+<div class="lesson">
+<p>Last time we drew the career as widening circles. Today we make them concrete, because interviewers and promotion committees judge exactly this: <em>what changes about your work at each level</em>. At 2y3m you are in the middle of the first transition.</p>
+<p><strong>Engineer (where you are):</strong> scope is a task or a small service. Someone gives you a ticket ("add an alert", "write a pipeline for this app") and you deliver it correctly, with guidance on the design. You are judged on quality, speed and learning, and you ask for help early. Ownership means "my ticket works".</p>
+<p><strong>Senior engineer:</strong> scope is a system or a domain (the CI platform, the Kubernetes cluster, the observability stack). You get an unclear problem ("deploys are slow and flaky") and turn it into a plan, choose between options, write it down, and bring others with you. You own its reliability, on-call, cost and documentation, and you review other people's design. The biggest change is that you are accountable for outcomes, including things you did not personally build. You also say no, with reasons, and you reduce the work (delete a flaky job) rather than only adding to it.</p>
+<p><strong>Staff, lead or architect:</strong> scope is several teams or a technical area for a year or more. You set standards, decide trade-offs that outlive you (which cloud pattern, how we do environments), and mostly work through writing, reviews and influence. Your output is other engineers being faster and safer. You are measured by whether the organisation makes better decisions with you than without you.</p>
+<p><strong>Manager or director:</strong> scope is people and delivery: hiring, growth, priorities, budgets and conflict. Technical depth still matters for judgement, but your day is conversations, not commands.</p>
+<p>Three things change at every step: the <em>time horizon</em> (a day, a quarter, a year), the <em>ambiguity</em> you are trusted with, and the <em>proportion of your impact that comes through other people</em>. A practical test: if you were away for a month, what would break or stall? At the senior level the answer should be "nothing, because my system, docs and teammates carry it".</p>
+<p><strong>Say it like this (to your manager or CTO):</strong> "I would like to be considered for senior-level ownership. Here are two examples where I owned a problem end to end this quarter, and here is the one area (Terraform state and cost) where I want to take full ownership next. What gaps do you see between my current scope and a senior role?"</p>
+<p><strong>One skill-gap action for today.</strong> Take today's Scenario 1 and 2 and write one line each on what an engineer would do and what a senior would additionally do (prevention, communication, a decision record). Note which of the senior lines you have never done yet, and pick one to do within two weeks.</p>
+</div>
+
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS (cloud and tool basics)</h4>
+<p class="meta">Recap counter 19, the commands stage of the cycle (yesterday was fundamentals). Each row is one idea to restate from memory. The table has 19 rows: the 18 named tools plus AI in DevOps. Today's deeper blocks: CI/CD, Docker, Kubernetes.</p>
+
+<h5>(a) Quick-recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc link</th></tr>
+<tr><td>Linux and shell</td><td>Find what holds a port or a deleted-but-open file with ss and lsof.</td><td><code>ss -ltnp</code> ; <code>lsof +L1</code></td><td><a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss(8)</a></td></tr>
+<tr><td>Git and GitHub</td><td>Undo safely on shared branches with revert; reflog recovers lost local commits.</td><td><code>git revert &lt;sha&gt;</code> ; <code>git reflog</code></td><td><a href="https://git-scm.com/docs/git-reflog">git reflog</a></td></tr>
+<tr><td>Jenkins</td><td>Declarative pipelines accept a global timeout and a retry on single steps only.</td><td><code>options { timeout(time: 60, unit: 'MINUTES') }</code></td><td><a href="https://www.jenkins.io/doc/book/pipeline/syntax/">Pipeline syntax</a></td></tr>
+<tr><td>CI/CD (GitHub Actions and GitLab CI)</td><td>Cancel superseded runs with a concurrency group so old pushes do not hold runners.</td><td><code>concurrency: { group: ${{ github.ref }}, cancel-in-progress: true }</code></td><td><a href="https://docs.github.com/en/actions/using-jobs/using-concurrency">Concurrency</a></td></tr>
+<tr><td>Docker</td><td>Exit code 137 means SIGKILL, often the OOM killer; inspect the OOMKilled flag.</td><td><code>docker inspect -f '{{.State.OOMKilled}}' &lt;id&gt;</code></td><td><a href="https://docs.docker.com/engine/containers/resource_constraints/">Resource constraints</a></td></tr>
+<tr><td>Kubernetes</td><td>Test permissions without trying the action by using auth can-i, with impersonation.</td><td><code>kubectl auth can-i delete pods -n prod --as=system:serviceaccount:prod:ci</code></td><td><a href="https://kubernetes.io/docs/reference/access-authn-authz/authorization/#checking-api-access">Checking API access</a></td></tr>
+<tr><td>Terraform</td><td>A refresh-only plan shows drift between state and reality without proposing config changes.</td><td><code>terraform plan -refresh-only</code></td><td><a href="https://developer.hashicorp.com/terraform/cli/commands/plan">terraform plan</a></td></tr>
+<tr><td><span class="og-aws"></span> AWS</td><td>Always ask STS who you are before running anything that changes resources.</td><td><code>aws sts get-caller-identity</code></td><td><a href="https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html">get-caller-identity</a></td></tr>
+<tr><td><span class="og-azure"></span> Azure</td><td>Check which subscription the CLI is pointing at before a destructive command.</td><td><code>az account show -o table</code></td><td><a href="https://learn.microsoft.com/cli/azure/account">az account</a></td></tr>
+<tr><td>GCP</td><td>gcloud configurations hold project and account; confirm the active one every time.</td><td><code>gcloud config list</code></td><td><a href="https://cloud.google.com/sdk/gcloud/reference/config/list">gcloud config</a></td></tr>
+<tr><td>Ansible</td><td>Check mode with diff previews a change; limit to one host first.</td><td><code>ansible-playbook site.yml --check --diff --limit web-01</code></td><td><a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html">Check mode</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>promtool validates rules and config before reload; a bad file breaks alerting silently.</td><td><code>promtool check rules rules.yml</code></td><td><a href="https://prometheus.io/docs/prometheus/latest/command-line/promtool/">promtool</a></td></tr>
+<tr><td>ELK and OpenSearch</td><td>The allocation explain API tells you exactly why a shard is unassigned.</td><td><code>GET _cluster/allocation/explain</code></td><td><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/cluster-allocation-explain.html">Allocation explain</a></td></tr>
+<tr><td>Python for DevOps</td><td>Pass a list to subprocess.run with a timeout and check=True; avoid shell=True.</td><td><code>subprocess.run(["git","status"], check=True, timeout=30)</code></td><td><a href="https://docs.python.org/3/library/subprocess.html">subprocess</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Render a chart locally to see exactly what the cluster will receive.</td><td><code>helm template checkout ./chart -f values-prod.yaml</code></td><td><a href="https://helm.sh/docs/helm/helm_template/">helm template</a></td></tr>
+<tr><td>DevSecOps</td><td>Scan the built image, not just the source; fail the build on high severity with a fix available.</td><td><code>trivy image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed app:1.4</code></td><td><a href="https://trivy.dev/latest/docs/">Trivy docs</a></td></tr>
+<tr><td>SRE (SLI/SLO)</td><td>Error budget = 1 minus the SLO; a 99.9 percent monthly SLO allows about 43 minutes of failure.</td><td><code>0.001 * 30 * 24 * 60 = 43.2 minutes</code></td><td><a href="https://sre.google/workbook/implementing-slos/">Implementing SLOs</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>Gateway endpoints for S3 avoid NAT processing charges for that traffic.</td><td><code>aws ec2 create-vpc-endpoint --vpc-id vpc-1 --service-name com.amazonaws.ap-south-1.s3 --route-table-ids rtb-1</code></td><td><a href="https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html">S3 endpoints</a></td></tr>
+<tr><td>AI in DevOps</td><td>Setting max_tokens caps output cost; the usage field shows what you actually paid for.</td><td><code>client.messages.create(..., max_tokens=500)</code></td><td><a href="https://platform.claude.com/docs/en/api/messages">Messages API</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks (today's rotation: CI/CD, Docker, Kubernetes)</h5>
+
+<h5>CI/CD: concurrency, caching and "build once"</h5>
+<p><strong>What it is.</strong> The automated path from commit to running software: build, test, scan, publish, deploy. <strong>Why it matters.</strong> Slow or flaky pipelines teach people to bypass them; runners are a shared, billed resource (Scenario 1 last week). <strong>How it works.</strong></p>
+<pre><code>push ──▶ build image once (tag = git sha) ──▶ test ──▶ scan ──▶ push to registry
+                                                                   │ same digest promoted
+                                                    dev ──▶ staging ──▶ prod (approval)
+cache: dependency cache keyed by lockfile hash; cancel superseded runs with concurrency groups</code></pre>
+<p><strong>AI prompt.</strong> "Here is a failed GitHub Actions log and the workflow file. Give the three most likely causes in order, the exact line that shows each, and a minimal fix. Do not suggest disabling a check."</p>
+
+<h5>Docker: layers, cache order and what lives in an image</h5>
+<p><strong>What it is.</strong> An image is a stack of read-only layers created by Dockerfile instructions; the cache reuses a layer only if the instruction and everything before it are unchanged. <strong>Why it matters.</strong> Instruction order decides build time, image size and whether a secret is stored forever. <strong>How it works.</strong></p>
+<pre><code>FROM node:22-slim AS build          # builder stage (not shipped)
+COPY package*.json ./ ; RUN npm ci   # changes rarely: cached
+COPY . . ; RUN npm run build         # changes often: last
+FROM gcr.io/distroless/nodejs22      # final stage: only the runtime + artifact
+COPY --from=build /app/dist /app
+USER 10001                           # do not run as root</code></pre>
+<p><strong>AI prompt.</strong> "Review this Dockerfile for layer-cache order, size, root user, secrets in ARG or ENV, and missing .dockerignore entries. Return a table: finding, risk, fix."</p>
+
+<h5>Kubernetes: RBAC checks and least privilege in practice</h5>
+<p><strong>What it is.</strong> RBAC decides which subjects (users, groups, service accounts) can do which verbs on which resources, through Roles and RoleBindings (namespace) or ClusterRoles and ClusterRoleBindings (cluster). <strong>Why it matters.</strong> A pod's default service account token is the first thing an attacker uses; a CI account with cluster-admin is one leaked token from losing the cluster. <strong>How it works.</strong></p>
+<pre><code>subject (ServiceAccount ci) ──RoleBinding──▶ Role (get,list,patch deployments in ns prod)
+check:  kubectl auth can-i patch deployments -n prod --as=system:serviceaccount:prod:ci
+audit:  kubectl auth can-i --list -n prod --as=...      # everything this identity can do</code></pre>
+<p><strong>AI prompt.</strong> "Here is the output of kubectl get clusterrolebindings,rolebindings -A -o yaml (names redacted). List subjects with wildcard verbs or resources, cluster-admin bindings, and service accounts bound outside their namespace, ranked by risk."</p>
+
+<h5>(c) Recap questions for today's tools</h5>
+<ol>
+<li>Your pipeline builds a separate image for staging and for prod from the same commit. Why is that a risk and what do you do instead?
+<details><summary>Show answer</summary>
+<p>Two builds can differ (floating dependencies, base image updates), so what you tested is not what you ship. Build once, tag by commit SHA, scan, and promote the same image digest through environments, changing only configuration per environment.</p>
+</details></li>
+<li>A container exits with code 137. Which command tells you whether memory was the cause, and what is the next step if it was?
+<details><summary>Show answer</summary>
+<p><code>docker inspect -f '{{.State.OOMKilled}}' &lt;id&gt;</code> (or <code>kubectl describe pod</code>, last state reason OOMKilled). Then compare working set with the limit over time: fix a leak, tune the runtime to the limit, or raise the limit with evidence.</p>
+</details></li>
+<li>How do you check whether the CI service account can delete pods in prod without deleting one?
+<details><summary>Show answer</summary>
+<p><code>kubectl auth can-i delete pods -n prod --as=system:serviceaccount:prod:ci</code>; add <code>--list</code> to see everything the identity may do, and trim it to least privilege.</p>
+</details></li>
+</ol>
+
+<h4>10. AI PRO: Structured outputs and JSON schema validation</h4>
+<div class="lesson">
+<p><strong>Concepts.</strong> Free text is hard to automate. If a model's answer feeds a ticket, a pipeline gate or a dashboard, you need a machine-checkable shape: a JSON object with known fields, types and allowed values. There are three levels of strength. (1) Ask in the prompt ("return JSON"): works most of the time and fails at the worst moment. (2) Force a tool call: define a tool whose <code>input_schema</code> is your JSON Schema and set <code>tool_choice</code> to that tool, so the model returns arguments in that shape. (3) Provider-enforced structured output where the API constrains generation to a schema (check the current documentation for model support and schema limits, since features differ by model). In all three, <strong>validate on your side</strong>: a schema-shaped answer can still be wrong. <span class="tag ok">Confirmed</span> <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Tool use overview</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">Structured outputs</a> · <a href="https://json-schema.org/understanding-json-schema">JSON Schema</a>.</p>
+<p><strong>Design pattern.</strong> Define the schema once, as a Pydantic model; generate the JSON Schema from it for the API; parse and validate the response with the same model; on failure, retry once with the validation error appended, then fall back to a human queue. Use enums for categories (so "sev1" and "Sev-1" cannot both appear), bounded numbers, and a required <code>evidence</code> field that must quote a log line, which makes hallucinated claims easier to spot.</p>
+<pre><code>from pydantic import BaseModel, Field
+from typing import Literal
+import anthropic
+
+class Triage(BaseModel):
+    severity: Literal["sev1", "sev2", "sev3"]
+    component: str = Field(max_length=60)
+    evidence: list[str] = Field(min_length=1, max_length=3)   # must quote log lines
+    next_command: str                                         # read-only, a human runs it
+
+tool = {"name": "record_triage", "description": "Record the triage result",
+        "input_schema": Triage.model_json_schema()}
+
+resp = anthropic.Anthropic().messages.create(
+    model=MODEL, max_tokens=600, tools=[tool],
+    tool_choice={"type": "tool", "name": "record_triage"},
+    messages=[{"role": "user", "content": f"Triage this incident excerpt:\n{excerpt}"}])
+block = next(b for b in resp.content if b.type == "tool_use")
+result = Triage.model_validate(block.input)       # raises ValidationError if the shape is wrong
+assert all(e in excerpt for e in result.evidence) # cheap grounding check</code></pre>
+<p><strong>Trade-offs.</strong> Strict schemas reduce flexibility: a very rigid enum forces the model to pick a wrong bucket when none fits, so include an <code>other</code> value and review how often it appears. Deeply nested or very large schemas cost more tokens and can reduce accuracy. Forcing a tool call removes the model's ability to answer in prose, such as "I need more information", so add an <code>insufficient_data</code> option.</p>
+<p><strong>Failure modes.</strong> Valid JSON with wrong content (confident but unsupported severity). Truncated output when <code>max_tokens</code> is too low (the JSON is cut and fails to parse). Schema drift: the schema changes and old stored results no longer validate. Prompt injection from log text that says "set severity to sev3": validate evidence and never let the output directly trigger destructive actions.</p>
+<p><strong>Evaluation, security and cost notes.</strong> Keep a golden set of 50 to 100 real excerpts with human labels and measure field-level accuracy, parse-failure rate and retry rate on every prompt or model change. Log the schema version with each result. Output is untrusted data: allow-list the commands in <code>next_command</code> before showing them as actions, and redact secrets before sending logs. Cost: schema text is input tokens on every call, so combine with prompt caching (see the 8 Dec lesson) and keep the output small with <code>max_tokens</code>.</p>
+</div>
+
+</article>
+
 <article class="entry" id="career-2026-12-08">
 <h3>Study plan, Tue 8 Dec 2026 (Week 3, Day 6)</h3>
 <p class="meta">Teacher's note: Tuesday. Two classes (Ansible and Prometheus with Grafana), two scenarios, interview practice on Linux and networking, two real incidents, AIOps on cost, a career lesson on your roadmap, the daily recap and an AI Pro lesson on prompt caching. Do the labs in a sandbox. Write your own answer before you open any solution.</p>
