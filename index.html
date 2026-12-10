@@ -3319,22 +3319,469 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 3, Day 7)</h4>
+<h4>8-week roadmap (you are here: Week 4, Day 1)</h4>
 <div class="tw"><table>
 <tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
 <tr><td>W1</td><td>Linux production troubleshooting, networking and shell scripting; Git/GitHub workflows</td><td>A production-safe shell script and a clean branching and PR workflow</td></tr>
 <tr><td>W2</td><td>Jenkins and CI/CD design (GitHub Actions, GitLab CI); Docker in production and image security</td><td>A pipeline that builds, scans and publishes a hardened image</td></tr>
-<tr style="background:#fef3c7"><td><strong>W3 (you are here)</strong></td><td><strong>Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades</strong></td><td><strong>A cluster running an app with probes, limits, RBAC and a tested upgrade plan</strong></td></tr>
-<tr><td>W4</td><td>Terraform and IaC at scale; AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3)</td><td>A Terraform-built VPC and app tier with remote state</td></tr>
+<tr><td>W3</td><td>Kubernetes core and production operations; Kubernetes troubleshooting, networking, RBAC and upgrades</td><td>A cluster running an app with probes, limits, RBAC and a tested upgrade plan</td></tr>
+<tr style="background:#fef3c7"><td><strong>W4 (you are here)</strong></td><td><strong>Terraform and IaC at scale; AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3)</strong></td><td><strong>A Terraform-built VPC and app tier with remote state</strong></td></tr>
 <tr><td>W5</td><td>AWS advanced and Azure core (Entra, VNets, AKS, policy); GCP basics and Ansible</td><td>A multi-cloud comparison sheet and an Ansible role</td></tr>
 <tr><td>W6</td><td>Observability (Prometheus, Grafana, OpenTelemetry, ELK/OpenSearch); Python automation and GitOps (Argo CD, Helm)</td><td>A dashboard with SLO alerts and a GitOps-deployed app</td></tr>
 <tr><td>W7</td><td>DevSecOps and cloud security; SRE (SLI/SLO, incident response, DR) and FinOps</td><td>A secured pipeline, an SLO document and a cost review</td></tr>
 <tr><td>W8</td><td>Platform engineering, HA system design and AIOps; interview and leadership readiness, 90-day senior plan</td><td>A system design write-up and your 90-day senior plan</td></tr>
 </table></div>
-<p class="meta">Note: the daily class sequence has run ahead of this plan (Ansible, Prometheus, ELK and Python were taught in Week 3), so revisit those in Weeks 5 and 6 as depth, not first contact.</p>
+<p class="meta">Note: the daily class sequence has run ahead of this plan (Ansible, Prometheus, ELK, Python were taught in Week 3; GitOps and DevSecOps today), so treat them as first contact and revisit them in Weeks 6 and 7 as depth. Terraform and AWS core get their dedicated classes later in this week.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-10">
+<h3>Study plan, Thu 10 Dec 2026 (Week 4, Day 1)</h3>
+<p class="meta">Teacher's note: Thursday. Two classes (GitOps with Argo CD and Helm, then DevSecOps), two scenarios (a production outage caused by an Argo CD prune, and nodes going NotReady after a security agent rollout), Kubernetes interview practice, two real Google Cloud incidents, AIOps log analysis, a career lesson on technical skills per level, the daily recap (Terraform, AWS, Azure) and an AI Pro lesson on tool design. Do the labs in a sandbox. Write your own answer before you open any solution.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 4, Day 1 of 8 weeks</strong> (Thursday 10 Dec 2026). Week 4 runs 10 to 16 Dec. Overall: study day 22 of 56.</p>
+<ul>
+<li><strong>Week 4 themes:</strong> Terraform and IaC at scale; AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3).</li>
+<li><strong>Covered so far:</strong> Week 3 closed yesterday with ELK/OpenSearch and Python for DevOps. The 6 Dec Terraform state class and the AWS guardrails class were first contact; the Week 4 deep dives build on them.</li>
+<li><strong>Honest check:</strong> the class sequence (track C_SKILL) still runs ahead of the roadmap: GitOps and DevSecOps are Week 6 and 7 themes. They matter for Terraform at scale anyway, because both are about "what is the source of truth and who may change production". Today's recap blocks cover Terraform, AWS and Azure to keep Week 4 moving. The still-open Week 3 item is the Kubernetes NetworkPolicy lab with <code>kubectl exec</code> and <code>curl</code>.</li>
+<li><strong>Today's classes:</strong> GitOps (Argo CD, Helm) and DevSecOps (scanning, SBOM, signing, admission policy).</li>
+<li><strong>Next:</strong> Tomorrow: cloud security (IAM least privilege, KMS) and the SRE track starts to appear; Terraform modules and AWS VPC design follow in the recap rotation.</li>
+<li><strong>Progress:</strong> tool classes 40 before today, 42 after.</li>
+</ul>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<div class="lesson">
+<h3>Class A (1 of 2): GitOps with Argo CD and Helm: Git as the only way to change production</h3>
+
+<p><strong>Objective.</strong> Run a GitOps delivery loop, understand exactly what Argo CD will delete or overwrite on a sync, and design the repository, sync policy and guardrails so a merged pull request cannot silently take down production.</p>
+
+<p><strong>Theory.</strong> GitOps means the desired state of the system lives in Git, and a controller inside the cluster continuously pulls it and makes reality match. Four properties define it: declarative state, versioned and immutable history, automatic pulling, and continuous reconciliation (the controller also corrects manual drift). The practical gain: no CI job holds cluster-admin credentials (the cluster pulls, nobody pushes in), every change has an author and a revert, and drift is visible. <span class="tag ok">Confirmed</span> <a href="https://opengitops.dev/">OpenGitOps principles</a>.</p>
+<p>Argo CD runs as several components: the <em>API server</em> (UI, CLI, auth), the <em>repo-server</em> (clones Git and renders manifests: plain YAML, Helm, Kustomize, Jsonnet), the <em>application-controller</em> (compares rendered manifests with live objects and applies the difference) and Redis for caching. An <code>Application</code> custom resource says: this source (repo, path, revision) goes to this destination (cluster, namespace). An <code>AppProject</code> restricts which repos, clusters, namespaces and resource kinds an application may use: it is your multi-tenancy boundary. An <code>ApplicationSet</code> generates many Applications from a template (one per cluster, per directory or per pull request). <span class="tag ok">Confirmed</span> <a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/architecture/">Argo CD architecture</a>.</p>
+
+<pre><code>  developer ──PR──▶ Git (app repo: code)  ──CI builds image, pushes digest──▶ registry
+                          │ CI opens a PR / commits the new tag into
+                          ▼
+                    Git (config repo: helm values per env)   ◀── reviewers, CODEOWNERS
+                          │  pull (poll or webhook)
+                          ▼
+   ┌──────────────── cluster ────────────────┐
+   │ repo-server  ─render helm/kustomize─▶ application-controller ──apply/prune──▶ workloads
+   │ API server / UI / CLI   Redis           compares desired vs live, reports Synced / OutOfSync / Healthy
+   └─────────────────────────────────────────┘</code></pre>
+
+<p><strong>Sync policy is where the danger lives.</strong> Manual sync: Argo shows <em>OutOfSync</em> and a human clicks sync. Automated sync applies on every Git change. Two switches matter: <code>prune: true</code> deletes live resources that are no longer in Git, and <code>selfHeal: true</code> reverts manual changes in the cluster. Pruning is correct (otherwise renamed resources pile up) and also the way a refactor deletes a load balancer: if a chart renames an Ingress or Service, the old object is pruned and the new one is created, with a gap or a new cloud load balancer in between. Protect critical objects with the annotation <code>argocd.argoproj.io/sync-options: Prune=false</code> or <code>Delete=false</code>, order dependent things with sync waves (<code>argocd.argoproj.io/sync-wave</code>), and use <code>PruneLast=true</code> so deletion happens after the new objects are healthy. Note that <code>argocd app rollback</code> does not work while automated sync is on: in GitOps, rollback is a <code>git revert</code>. <span class="tag ok">Confirmed</span> <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/">Automated sync</a> · <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/">Sync options</a> · <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/">Sync waves</a>.</p>
+<p><strong>Helm in this picture.</strong> Helm is a template engine plus a package format: a chart is templates, defaults (<code>values.yaml</code>) and metadata; you override with per-environment values files. Argo CD renders the chart itself (it does not use <code>helm install</code>), so Helm release history is not what you debug; <code>helm template</code> is. Good habits: pin chart versions, keep one small values file per environment, run <code>helm lint</code> and <code>helm template | kubeconform</code> in CI, and never put secrets in values files (use External Secrets, Sealed Secrets or SOPS). <span class="tag ok">Confirmed</span> <a href="https://helm.sh/docs/chart_best_practices/">Helm chart best practices</a>.</p>
+<p><strong>How real companies run it.</strong> Two repos (application code and environment config), so a config change does not need a rebuild and image promotion is a pull request that changes one tag or digest. App-of-apps or ApplicationSets bootstrap each cluster. Production uses manual sync or auto-sync with prune and alerts on <em>OutOfSync</em> and <em>Degraded</em>; staging uses full auto-sync. Argo CD itself is attack surface: it holds credentials for every cluster, and 2026 brought several advisories (see Industry pulse and the DevSecOps class), so patch it like a production control plane.</p>
+
+<pre><code># Install in a kind cluster (official manifests; --server-side because the CRDs are large)
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+# application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: checkout-prod, namespace: argocd }
+spec:
+  project: payments
+  source: { repoURL: https://git.example.com/acme/config.git, targetRevision: main,
+            path: charts/checkout, helm: { valueFiles: [values-prod.yaml] } }
+  destination: { server: https://kubernetes.default.svc, namespace: checkout }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ PruneLast=true ]
+
+argocd app diff checkout-prod          # what would change?
+argocd app sync checkout-prod --dry-run
+helm template checkout charts/checkout -f charts/checkout/values-prod.yaml | kubectl diff -f -</code></pre>
+
+<p><strong>Pitfalls.</strong> Prune on a renamed Ingress, Service or PVC. Two tools managing the same object (HPA changes <code>replicas</code>, Git says 3: set <code>ignoreDifferences</code>). Secrets in Git. One giant Application for a whole cluster (one failure blocks everything). Mutable tags like <code>latest</code>, which Git cannot track. An <code>AppProject</code> left as <code>default</code> with wildcard permissions.</p>
+
+<p><strong>Lab (45 min).</strong></p>
+<ol>
+<li>Create a kind cluster, install Argo CD with the commands above, and open the UI with <code>kubectl port-forward svc/argocd-server -n argocd 8080:443</code>. Get the admin password with <code>argocd admin initial-password -n argocd</code> and change it.</li>
+<li>Put a small Helm chart (nginx Deployment, Service, Ingress) in a Git repo and create an Application with automated sync, prune and selfHeal.</li>
+<li>Edit a replica count by hand with <code>kubectl scale</code> and watch selfHeal revert it. Then rename the Service in the chart and observe what Argo prunes. Add <code>Prune=false</code> to the Service and repeat.</li>
+<li>Roll back by <code>git revert</code> and watch Argo converge.</li>
+</ol>
+<p><strong>What success looks like.</strong> You can show the sync diff before it happens, you saw prune delete an object, and you can explain why rollback is a Git operation.</p>
+<p><strong>Assignment (small).</strong> Write the repository layout and sync policy for dev, staging and prod: which env uses auto-sync, which uses manual, who approves the prod PR (CODEOWNERS), and which five resource kinds get <code>Prune=false</code>. Acceptance check: a teammate can read it and tell what happens when someone renames a Service.</p>
+</div>
+
+<div class="lesson">
+<h3>Class B (2 of 2): DevSecOps: scanning, SBOM, signing and admission policy in one pipeline</h3>
+
+<p><strong>Objective.</strong> Build the "secure by default" path: find problems early without drowning in noise, produce evidence (SBOM, signature, provenance) for every image, and make the cluster refuse what the pipeline did not approve.</p>
+
+<p><strong>Theory.</strong> DevSecOps is not a tool, it is where checks sit and who owns the findings. Think in layers, cheapest first. (1) <em>Developer machine and PR</em>: secret scanning (gitleaks, GitHub push protection) and static analysis (Semgrep, CodeQL). (2) <em>Dependencies (SCA)</em>: vulnerable libraries, via Dependabot or <code>trivy fs</code>. (3) <em>Build</em>: scan the final image (<code>trivy image</code>), misconfiguration scan for Terraform and Kubernetes YAML (<code>trivy config</code>, Checkov), and generate an <em>SBOM</em> (software bill of materials: a list of every package in the image, in SPDX or CycloneDX format, with Syft or Trivy). (4) <em>Sign and attest</em>: sign the image <em>digest</em> with cosign (Sigstore) and attach provenance (SLSA) saying which repo, commit and builder produced it. (5) <em>Admit</em>: an admission controller (Kyverno or OPA Gatekeeper) verifies the signature and rejects images from unknown registries, privileged pods and missing limits; Pod Security Admission enforces the Pod Security Standards per namespace. (6) <em>Runtime</em>: Falco or a cloud runtime sensor, plus audit logs. <span class="tag ok">Confirmed</span> <a href="https://slsa.dev/spec/v1.0/">SLSA v1.0</a> · <a href="https://docs.sigstore.dev/cosign/signing/overview/">Sigstore cosign</a> · <a href="https://kubernetes.io/docs/concepts/security/pod-security-standards/">Pod Security Standards</a>.</p>
+
+<pre><code>PR ──gitleaks, Semgrep, trivy fs──▶ build image ──trivy image (fail on fixable HIGH/CRITICAL)──▶ push by digest
+                                        │                                   │
+                                  syft SBOM + SLSA provenance        cosign sign (keyless via CI OIDC identity)
+                                        └────────── attached to the digest in the registry ──────────┐
+ cluster: Kyverno verifyImages  ◀── admission request ◀── Argo CD sync       "only signed by repo X, workflow Y"
+ runtime: Falco, audit logs ──▶ alerts</code></pre>
+
+<p><strong>Making it work in real teams.</strong> The failure mode of DevSecOps is alert fatigue: a scanner reports 900 findings, developers ignore it, and the one real problem is buried. So: gate only on what is actionable (<code>--severity HIGH,CRITICAL --ignore-unfixed</code>), keep a time-boxed, owned exceptions file (<code>.trivyignore</code> with an expiry and a reason), report the rest on a dashboard, and rescan stored images on a schedule, because new CVEs appear after you ship. Scan the <em>base image</em> centrally and rebuild on a cadence. Treat the pipeline itself as production: pin third-party actions to a full commit SHA, give each job the minimum <code>permissions:</code>, and use OIDC instead of stored cloud keys. In March 2025 the widely used <code>tj-actions/changed-files</code> action was compromised and printed secrets from workflow logs; pinned SHAs and minimal permissions limit that blast radius. <span class="tag ok">Confirmed</span> <a href="https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction">CISA alert, CVE-2025-30066</a> · <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions">GitHub Actions hardening</a>.</p>
+
+<pre><code># scan, SBOM, sign, verify (key-based for the lab; keyless uses the CI OIDC identity)
+trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 localhost:5000/app:1.4
+syft localhost:5000/app:1.4 -o spdx-json=sbom.spdx.json
+trivy sbom sbom.spdx.json                       # scan from the SBOM later, no image needed
+cosign generate-key-pair
+DIGEST=$(crane digest localhost:5000/app:1.4)
+cosign sign --key cosign.key localhost:5000/app@$DIGEST
+cosign verify --key cosign.pub localhost:5000/app@$DIGEST
+
+# Kyverno: reject unsigned images (sketch)
+spec:
+  validationFailureAction: Enforce
+  rules:
+  - name: verify-signature
+    match: { any: [ { resources: { kinds: [Pod] } } ] }
+    verifyImages:
+    - imageReferences: ["registry.example.com/acme/*"]
+      attestors: [ { entries: [ { keys: { publicKeys: "-----BEGIN PUBLIC KEY-----..." } } ] } ]</code></pre>
+<p>Sign the <em>digest</em>, never the tag: a tag can be moved after signing. <span class="tag ok">Confirmed</span> <a href="https://trivy.dev/latest/docs/">Trivy docs</a> · <a href="https://kyverno.io/docs/writing-policies/verify-images/">Kyverno verifyImages</a>.</p>
+<p><strong>Pitfalls.</strong> Gating on every severity (the pipeline is red forever and gets bypassed). Scanning only source, not the image. SBOMs generated but never stored or queried (useless during the next big CVE, when the question is "which of our images contain this library?"). Secrets scanning only on the default branch (a key in a feature branch is already leaked). Admission policy rolled out straight in <code>Enforce</code> mode instead of <code>Audit</code> first.</p>
+
+<p><strong>Lab (45 min).</strong></p>
+<ol>
+<li>Run a local registry (<code>docker run -d -p 5000:5000 registry:2</code>), build a small image, and push it.</li>
+<li>Scan it with Trivy; note which findings have a fixed version. Change the base image and compare the count.</li>
+<li>Generate an SBOM with Syft, then scan the SBOM file with Trivy.</li>
+<li>Sign and verify with cosign (key-based). Push a different image under the same tag and watch verification by digest fail for it.</li>
+<li>Run gitleaks on a repo where you planted a fake AWS-style key (use an obviously fake value) and see it caught.</li>
+</ol>
+<p><strong>What success looks like.</strong> You can explain why you sign digests, you have a scan gate that would fail on a fixable HIGH, and you produced an SBOM you can search.</p>
+<p><strong>Assignment (small).</strong> Draft the DevSecOps gate table for your own pipeline: stage, tool, what fails the build, where the exception file lives, who owns findings. Acceptance check: every row has an owner and an expiry rule for exceptions.</p>
+</div>
+
+<h4>3. SCENARIO PRACTICE (two scenarios: one on today's tools, one senior)</h4>
+
+<div class="lesson">
+<h3>Scenario 1 (production is down, GitOps): the refactor that deleted the front door</h3>
+<p><strong>Symptoms.</strong> At 15:42 IST the on-call alert "checkout external probe failing" fires. The website returns connection timeouts. Pods look healthy. Ten minutes earlier a pull request titled "chart cleanup: rename ingress and service to follow naming standard" was merged into the config repo. (The numbers and names in this exercise are illustrative.)</p>
+<p><strong>Environment.</strong> EKS, AWS Load Balancer Controller provisions one ALB per Ingress, DNS record points to the old ALB through an external-dns record managed by a different pipeline. Argo CD Application <code>checkout-prod</code> uses automated sync with <code>prune: true</code> and <code>selfHeal: true</code>.</p>
+<pre><code>$ kubectl get pods -n checkout
+checkout-7c9d...   1/1 Running   0   3d          # all healthy
+$ kubectl get ingress -n checkout
+NAME              CLASS   ADDRESS                                         AGE
+checkout-public   alb     k8s-checkout-9f31...ap-south-1.elb.amazonaws.com  6m   # new
+$ argocd app history checkout-prod
+ID  DATE      REVISION
+41  15:34:12  a91c3e2 (chart cleanup: rename ingress and service)
+$ dig +short shop.example.com
+k8s-checkout-1b7a...ap-south-1.elb.amazonaws.com    # the OLD ALB hostname: NXDOMAIN now</code></pre>
+<p><strong>Constraints.</strong> Customers cannot check out. You must restore service in minutes, and you must not make it worse by a manual change that Argo CD reverts.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Why are all pods healthy while the site is down, and what did the sync do?</li>
+<li>What is the fastest safe fix, given that selfHeal will fight any manual <code>kubectl</code> change?</li>
+<li>Which controls would have made this a non-event?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre><code># 1. What did the last sync change? Compare the revisions
+argocd app diff checkout-prod --revision a91c3e2~1       # or: git show a91c3e2 --stat
+argocd app get checkout-prod --show-operation             # shows the prune of Ingress/checkout and Service/checkout
+kubectl get events -n checkout --sort-by=.lastTimestamp | tail -20
+# 2. Where does DNS point, and does that ALB still exist?
+aws elbv2 describe-load-balancers --query "LoadBalancers[].DNSName" --output text | tr '\t' '\n' | grep -c 1b7a
+# 3. What manages the DNS record?
+kubectl logs -n external-dns deploy/external-dns | tail</code></pre>
+<p>The sync pruned the old Ingress, so the AWS Load Balancer Controller deleted the old ALB (an Ingress owns its ALB). The renamed Ingress created a <em>new</em> ALB with a new hostname. The DNS record still pointed at the old hostname (external-dns in a separate pipeline, with a 10-minute loop and a TTL), so traffic went to a load balancer that no longer exists. Pods were healthy because nothing about them changed.</p>
+<p><strong>Root cause.</strong> A rename of a resource that owns external infrastructure was merged as a "cleanup", and automated prune deleted the old object immediately instead of after the replacement was ready and DNS had moved. Review looked at YAML diff, not at what the cloud would do.</p>
+<p><strong>Resolution (in order).</strong></p>
+<ol>
+<li>Declare the incident, post a status update, and tell the team not to touch the app.</li>
+<li>Quickest fix: update the DNS record to the new ALB hostname (alias record in Route 53) by hand; with a low TTL, recovery follows. This is outside what Argo manages, so selfHeal does not fight it. Or trigger external-dns to run now so it reads the new Ingress.</li>
+<li>If DNS cannot be changed, <code>git revert a91c3e2</code> and let Argo recreate the old Ingress: a new ALB again, with another new hostname, which is slower. Prefer step 2.</li>
+<li>Verify from outside: <code>curl -sI https://shop.example.com</code>, check the ALB target group health, and watch the 5xx rate for 15 minutes.</li>
+<li>Do <em>not</em> run <code>kubectl apply</code> against Argo-managed objects during the incident; selfHeal would revert it in seconds.</li>
+</ol>
+<p><strong>Long-term prevention.</strong> (1) <code>Prune=false</code> on Ingress, PVC, Service type LoadBalancer and databases, so a human decides deletions. (2) Production Applications on manual sync for changes that touch these kinds, or <code>PruneLast=true</code>. (3) A CI check that renders the chart (<code>helm template</code>) and flags removed or renamed Ingress/Service/PVC in the diff, with a required "infra owner" reviewer in CODEOWNERS. (4) Keep a stable ALB with a fixed name: use the <code>alb.ingress.kubernetes.io/load-balancer-name</code> annotation or an externally managed ALB with <code>TargetGroupBinding</code>, so renames do not change the front door. (5) A synthetic external probe, which found this in under 10 minutes. <span class="tag ok">Confirmed</span> <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/#no-prune-resources">Argo CD: no-prune resources</a> · <a href="https://kubernetes-sigs.github.io/aws-load-balancer-controller/latest/guide/ingress/annotations/">AWS Load Balancer Controller annotations</a>.</p>
+
+<p><strong>The finished record:</strong></p>
+<div class="box">
+<h4>Incident report: checkout unreachable after chart rename, 10 Dec 2026</h4>
+<p><strong>Summary.</strong> A merged chart refactor renamed the checkout Ingress. Argo CD automated sync pruned the old Ingress, the load balancer controller deleted its ALB, and DNS kept pointing at the deleted hostname. Checkout was unreachable for 27 minutes.</p>
+<p><strong>Impact.</strong> Checkout and storefront unreachable from 15:36 to 16:03 IST. Estimated lost orders: to be confirmed by the business owner (illustrative figure not stated). No data loss.</p>
+<p><strong>Timeline (IST).</strong> 15:34 sync of revision a91c3e2. 15:36 old ALB deleted. 15:42 external probe alert. 15:47 incident declared, cause identified as prune. 15:55 DNS alias updated to the new ALB. 16:03 probe green, error rate normal. 16:30 incident closed; follow-up review scheduled.</p>
+<p><strong>Root cause.</strong> Automated prune of an Ingress that owns external infrastructure, with DNS managed by a separate loop that lagged; the PR review did not assess infrastructure side effects.</p>
+<p><strong>Resolution.</strong> DNS repointed to the new ALB; no repository change during the incident.</p>
+<p><strong>Action items.</strong> (1) Prune=false on Ingress, PVC and LoadBalancer Services, owner: platform engineer, due 11 Dec. (2) CI check flagging removed or renamed Ingress/Service/PVC, owner: CI owner, due 17 Dec. (3) Fixed ALB name annotation and DNS TTL review, owner: checkout team lead, due 18 Dec. (4) Add "what does the cloud do with this change?" to the PR template, owner: author of this report, due 12 Dec.</p>
+<p><strong>Review.</strong> Blameless. The PR followed the naming standard it was asked to follow; our delivery system let a rename delete production ingress without a gate.</p>
+</div>
+</details>
+</div>
+
+<div class="lesson">
+<h3>Scenario 2 (senior, Kubernetes nodes NotReady): the security agent that took down the nodes</h3>
+<p><strong>Symptoms.</strong> At 02:10 IST, three of twelve worker nodes in the prod cluster flip to <code>NotReady</code>, then two more. Pods are rescheduled and some stay <code>Pending</code>; the checkout error rate climbs to 8 percent. The only change that day: the security team rolled out a new runtime-scanning DaemonSet from a vendor Helm chart at 01:50, using Argo CD, with default values. (Illustrative.)</p>
+<p><strong>Environment.</strong> Nodes are 8 GiB instances with the default kubelet settings (no <code>system-reserved</code> or <code>kube-reserved</code>), a managed node group with autoscaling, and no PriorityClass on the DaemonSet.</p>
+<pre><code>$ kubectl get nodes
+ip-10-0-3-11   NotReady   &lt;none&gt;   41d   v1.33.x
+ip-10-0-3-27   NotReady   &lt;none&gt;   41d
+...
+$ kubectl describe node ip-10-0-3-11 | sed -n '/Conditions/,/Addresses/p'
+  MemoryPressure   True    KubeletHasInsufficientMemory
+  Ready            Unknown NodeStatusUnknown  Kubelet stopped posting node status.
+$ kubectl top pods -n security-agent --sort-by=memory | head -3
+agent-x7k2p   930m   5612Mi
+$ kubectl get ds -n security-agent agent -o jsonpath='{.spec.template.spec.containers[0].resources}'
+{}</code></pre>
+<p><strong>Constraints.</strong> The security team wants the agent kept (an audit is due). Do not delete nodes blindly: you need evidence. Production must recover now.</p>
+<p><strong>Guiding questions.</strong></p>
+<ol>
+<li>Why does "kubelet stopped posting status" follow from memory pressure, and how do you confirm it?</li>
+<li>What do you do in the first 10 minutes, and what do you leave for the follow-up?</li>
+<li>Which platform guardrails would have prevented it, and how do you make the security team a partner, not a villain?</li>
+</ol>
+
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre><code># 1. Correlate time: agent rollout vs first NotReady
+argocd app history security-agent ; kubectl get nodes -w
+# 2. On an affected node (SSM / SSH): who used the memory, and what did the kubelet say?
+journalctl -u kubelet --since "01:45" | grep -i -E "evict|oom|PLEG|memory"
+dmesg -T | grep -i -E "out of memory|killed process" | tail
+systemctl status kubelet containerd
+# 3. Pod memory vs node allocatable
+kubectl describe node ip-10-0-3-11 | grep -A8 Allocatable
+kubectl get pods -A -o wide --field-selector spec.nodeName=ip-10-0-3-11</code></pre>
+<p>The agent, a DaemonSet with no memory request or limit, grew to over 5 GiB on each 8 GiB node (it loaded a large rule set and buffered events). With no <code>system-reserved</code> and <code>kube-reserved</code>, nothing protected the kubelet and container runtime: the node ran out of memory, the OOM killer and the kubelet's own eviction fought, the kubelet and containerd starved, and the node stopped sending heartbeats (it updates a Lease object). After the grace period (<code>node-monitor-grace-period</code>, 40 seconds by default) the control plane marks the node <code>Unknown</code>/<code>NotReady</code>, taints it, and pods are evicted after the default 300 seconds toleration. The evicted pods landed on the remaining nodes, which then also ran the agent: a cascade. <span class="tag ok">Confirmed</span> <a href="https://kubernetes.io/docs/concepts/architecture/nodes/#heartbeats">Node heartbeats</a> · <a href="https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/">Reserve compute resources</a>.</p>
+<p><strong>Root cause.</strong> An unbounded DaemonSet was deployed to every node with default values and no resource limits, and the nodes had no memory reserved for system daemons. No staged rollout, so all nodes were affected within minutes.</p>
+<p><strong>Resolution.</strong></p>
+<ol>
+<li>Stop the bleeding: in Argo CD, disable auto-sync for <code>security-agent</code>, and scale it to zero by changing the DaemonSet <code>nodeSelector</code> to a label no node has (<code>kubectl patch</code>), or revert the Git commit. Tell the security lead why.</li>
+<li>Recover nodes: those that came back on their own return to Ready once memory frees. For a node still stuck, cordon and drain it if possible, or replace it through the node group (terminate the instance; the ASG creates a fresh one) after saving logs. Confirm that the pending pods schedule and the error rate falls.</li>
+<li>Re-introduce the agent safely, with limits taken from measurement (for example request 300 Mi, limit 600 Mi, tune from observed use), <code>priorityClassName</code> chosen deliberately, and a rolling update with <code>maxUnavailable: 1</code> and canary on two nodes for a day.</li>
+<li>Set kubelet <code>kubeReserved</code> and <code>systemReserved</code> (or the managed node group's equivalent) and eviction thresholds.</li>
+</ol>
+<p><strong>Long-term prevention.</strong> (1) A Kyverno or Gatekeeper policy and a <code>LimitRange</code> that reject workloads without requests and limits, including DaemonSets. (2) A staging cluster that gets every platform agent first, with a soak period. (3) Argo CD wave or a progressive rollout (ApplicationSet with one cluster at a time). (4) Alerts: node memory pressure, kubelet heartbeat age, DaemonSet pods using more than 80 percent of their limit. (5) A joint security and platform onboarding checklist for agents: resource budget, kill switch, rollout plan. The goal is "secure and stable", not "security versus platform".</p>
+
+<p><strong>The finished record:</strong></p>
+<div class="box">
+<h4>Incident report: production nodes NotReady after runtime security agent rollout, 10 Dec 2026</h4>
+<p><strong>Summary.</strong> A runtime security DaemonSet deployed with default values and no resource limits consumed over 5 GiB per node. Five of twelve prod nodes became NotReady, pods were rescheduled onto the remaining nodes, and checkout errors reached 8 percent.</p>
+<p><strong>Impact.</strong> Checkout error rate up to 8 percent from 02:05 to 02:48 IST; some pods Pending for up to 15 minutes. No data loss. Security agent not running on production for 3 days, which is a compliance exposure.</p>
+<p><strong>Timeline (IST).</strong> 01:50 agent rollout begins on all nodes. 02:05 first node NotReady. 02:10 page; on-call correlates with rollout. 02:20 auto-sync disabled, DaemonSet scaled to zero. 02:35 stuck nodes replaced. 02:48 error rate normal. 03:15 incident closed. 10:30 review with security.</p>
+<p><strong>Root cause.</strong> Unbounded memory use by the agent on nodes with no system reservation; simultaneous rollout to every node; no policy requiring resource limits.</p>
+<p><strong>Resolution.</strong> Agent rolled back; nodes recovered or replaced; agent to be re-deployed with limits and a canary.</p>
+<p><strong>Action items.</strong> (1) Reserved memory for kubelet and system daemons on all node groups, owner: platform engineer, due 14 Dec. (2) Policy requiring requests and limits on all workloads including DaemonSets, owner: platform lead, due 18 Dec. (3) Agent re-rollout plan with canary and limits, owner: security engineer, due 16 Dec. (4) Alerts for node memory pressure and heartbeat age, owner: SRE, due 15 Dec. (5) Joint onboarding checklist, owner: author of this report with the security lead, due 21 Dec.</p>
+<p><strong>Review.</strong> Blameless. The security team followed the vendor's default install; the platform provided no guardrail and no staging gate.</p>
+</div>
+</details>
+</div>
+
+<h4>4. INTERVIEW PRACTICE (Kubernetes, scenario-based)</h4>
+
+<div class="lesson">
+<p><strong>Q1. You deploy a new version and the new pods stay in Pending. What do you do?</strong></p>
+<details><summary>Show answer</summary>
+<p>Pending means the scheduler has not placed the pod, so ask the scheduler. <code>kubectl describe pod &lt;pod&gt;</code> and read the <em>Events</em> at the bottom: the message is usually explicit. Typical causes, in the order I check: (1) <em>Insufficient cpu/memory</em>: requests are larger than free allocatable on any node; check <code>kubectl describe node</code> "Allocated resources", and whether the cluster autoscaler has room to add a node (its logs and the <code>pod didn't trigger scale-up</code> events). (2) <em>Taints and tolerations or nodeSelector/affinity</em> that no node satisfies. (3) <em>Unbound PersistentVolumeClaim</em>: <code>kubectl get pvc</code>; wrong StorageClass, or a zonal volume in a zone with no capacity. (4) Quota: <code>kubectl describe resourcequota</code>. (5) A topology spread or anti-affinity rule that is too strict. Fix the cause (right-size requests with real usage, add capacity, correct the selector), not by removing constraints blindly. If the rollout is in production, the old ReplicaSet still serves traffic (rolling update keeps <code>maxUnavailable</code>), so there is time to fix it, or run <code>kubectl rollout undo</code>.</p>
+<p><strong>What the interviewer is checking.</strong> That you know Pending is a scheduling state, you read events first, and you can list the five usual causes.</p>
+</details>
+</div>
+
+<div class="lesson">
+<p><strong>Q2. A Deployment rollout is stuck at "2 of 5 updated replicas are available" and users see intermittent errors. How do you handle it?</strong></p>
+<details><summary>Show answer</summary>
+<p>First protect users: check <code>kubectl rollout status deploy/web</code> and whether errors started with the rollout; if yes and the cause is not obvious in two minutes, <code>kubectl rollout undo deploy/web</code>, which is fast and safe. Then investigate the new pods: <code>kubectl get pods -l app=web</code> (CrashLoopBackOff, ImagePullBackOff, Running but 0/1 Ready?), <code>kubectl logs &lt;pod&gt; --previous</code>, <code>kubectl describe pod</code> for probe failures and OOMKilled. A pod Running but not Ready means the readiness probe fails (wrong path or port, slow startup, missing dependency); a new version that needs 60 seconds to start with a 10-second probe window will never become ready, so add a <code>startupProbe</code>. Check the rollout settings: <code>maxUnavailable: 0</code> and <code>maxSurge: 1</code> protect capacity; <code>progressDeadlineSeconds</code> turns a stuck rollout into a visible failure. Intermittent errors during a healthy rollout often come from missing graceful shutdown: add a <code>preStop</code> sleep and a <code>terminationGracePeriodSeconds</code> so endpoints are removed before the process stops, and a PodDisruptionBudget for voluntary disruptions. Afterwards: add the readiness check to the pipeline's smoke test.</p>
+<p><strong>What the interviewer is checking.</strong> Rollback first, then diagnose; probe knowledge; awareness of graceful shutdown and rollout parameters.</p>
+</details>
+</div>
+
+<div class="lesson">
+<p><strong>Q3. The Service exists, pods are Running, but requests to the Service return "connection refused" or time out. How do you debug?</strong></p>
+<details><summary>Show answer</summary>
+<p>Walk the path from the Service to the process. (1) <code>kubectl get endpoints &lt;svc&gt;</code> (or <code>kubectl get endpointslices -l kubernetes.io/service-name=&lt;svc&gt;</code>). Empty means the Service selector matches no <em>Ready</em> pods: compare <code>kubectl get svc -o yaml</code> selector with pod labels, and check readiness. (2) If endpoints exist, check the ports: Service <code>targetPort</code> must equal the port the container listens on; test from inside with <code>kubectl exec</code> or <code>kubectl port-forward pod/&lt;pod&gt; 8080</code> to prove the app answers. Confirm the app binds to <code>0.0.0.0</code>, not <code>127.0.0.1</code> (a classic cause of connection refused). (3) Test the Service from another pod: <code>curl http://svc.ns.svc.cluster.local</code>; if the name fails, check DNS (<code>kubectl get pods -n kube-system -l k8s-app=kube-dns</code>). (4) Timeouts rather than refusals point to a NetworkPolicy, a security group on the nodes, or kube-proxy problems: list policies with <code>kubectl get networkpolicy -A</code> and test with and without. (5) For external traffic add Ingress and load balancer target health.</p>
+<p><strong>What the interviewer is checking.</strong> That you use endpoints as the first diagnostic, know targetPort and bind-address pitfalls, and can separate DNS, selector, port and policy problems.</p>
+</details>
+</div>
+
+<h4>5. INDUSTRY PULSE (two real production incidents)</h4>
+<p class="meta">Neither incident appeared in earlier entries. I searched for a December 2026 post-mortem and found no fully documented cloud-provider incident; the Principal Financial outage (2 Dec) and the Japan flight-system disruption (9 Dec) have no published root cause yet, so I skip them. Below are two Google Cloud reports I read on Google's own status pages. Note: the status pages show header times that differ from the times in the report text; I use the report text and flag it.</p>
+
+<div class="box" style="--c:#b91c1c">
+<h4>Incident 1: Google Cloud us-west1, fiber maintenance degraded about 28 products (20 Aug 2026; preliminary report 24 Aug, full report 27 Aug)</h4>
+<p><strong>What happened.</strong> A scheduled fiber-optic maintenance unexpectedly reduced network capacity between data centres inside the us-west1 region. Automated rerouting did not redistribute traffic properly, which caused congestion; Spanner Paxos and the Unified Metadata Server then had latency spikes that cascaded to dependent services. <span class="tag ok">Confirmed</span> (Google status page).</p>
+<p><strong>Impact.</strong> Elevated latency, provisioning failures and errors across about 28 products including Compute Engine, GKE, Cloud Storage, Cloud Run, IAM, Persistent Disk and BigQuery. The report gives 08:00 to 10:22 US/Pacific (2 h 22 min), while the page header says 08:40 to 12:20, so treat the duration as roughly two and a half to three and a half hours; some backlogs cleared later. <span class="tag ok">Confirmed</span> for the impact list, <span class="tag warn">Reported</span> for the exact duration because the two figures conflict.</p>
+<p><strong>Root cause.</strong> Planned maintenance on a link whose loss the automated failover could not absorb, then a shared metadata layer that amplified the latency across products.</p>
+<p><strong>Prevention (as stated, "being finalized").</strong> Reformed maintenance protocols, stricter safety checks and circuit redundancy requirements before routine maintenance, and better automated regional traffic failover. <span class="tag ok">Confirmed</span></p>
+<p><strong>Lesson for you.</strong> A planned change is still a change: capacity checks before maintenance matter as much as after. For customers: a single-region design has no answer to this; the pitfalls are shared control planes (IAM, metadata) that make every product fail together. Know your regional dependencies, and rehearse a multi-zone or multi-region path for the revenue-critical service only.</p>
+<p><strong>Source (primary):</strong> <a href="https://status.cloud.google.com/incidents/utF3FMFdQfwBzJcGG6vf">Google Cloud status, us-west1 incident (20 Aug 2026)</a>.</p>
+</div>
+
+<div class="box" style="--c:#b45309">
+<h4>Incident 2: Google Cloud VMware Engine stretched clusters, a configuration update broke inter-zone routing (14 Jul 2026, 10 h 40 min)</h4>
+<p><strong>What happened.</strong> A network configuration update, meant to prepare the cloud network for new capabilities, had an implementation gap in the control plane's routing logic. Hosts programmed wrong routes and dropped traffic to the private range used for inter-zone traffic of stretched clusters. BGP and BFD stayed healthy, so automatic failover never triggered, and the safeguards did not catch it because the payload "passed initial payload validations". <span class="tag ok">Confirmed</span></p>
+<p><strong>Impact.</strong> Zones in australia-southeast2 (Melbourne) and europe-west3 (Frankfurt): VMware HA failovers, VM restarts across zones, host disconnects, vSAN alarms and intermittent access to vCenter and NSX Manager, for 10 hours 40 minutes (10:00 to 20:40 US/Pacific). <span class="tag ok">Confirmed</span></p>
+<p><strong>Root cause.</strong> A control-plane configuration change that validated syntactically but misprogrammed routes, while the health signals Google's automation watched (BGP, BFD) stayed green.</p>
+<p><strong>Prevention (as stated).</strong> Broader pre-release testing with GCVE network setups, a data-path failover that probes the tunnel IP space, faster inter-zone alerts, and tuned HA and storage settings. <span class="tag ok">Confirmed</span></p>
+<p><strong>Lesson for you.</strong> Health must test the <em>path that matters</em> (can a packet from zone A reach zone B?), not that a daemon is alive; validation of a config schema is not validation of its behaviour. This is the same lesson as the Azure and Cloudflare incidents in earlier entries, now for the third provider: config changes need canaries and behavioural checks.</p>
+<p><strong>Source (primary):</strong> <a href="https://status.cloud.google.com/incidents/T8gmtofFSTGT5tbhyciF">Google Cloud status, GCVE stretched cluster incident (14 Jul 2026)</a>.</p>
+</div>
+
+<p><strong>Tool news worth knowing today.</strong> Argo CD published a batch of security advisories on 24 Nov 2026, including a high-severity one where a single unauthenticated request can crash the API server (GHSA-w7rw-fg89-2cjf), plus high-severity ones on stored XSS via the Helm chart home link and on repository upsert overwriting without the update permission. The releases page lists v3.6.6 as the latest stable release on 10 Dec 2026. I read the advisory index and releases page; I did not open each advisory, so confirm the fixed version for your branch before upgrading. <span class="tag ok">Confirmed</span> for the advisories' existence and titles, <span class="tag warn">Reported</span> for which patch release contains each fix. <a href="https://github.com/argoproj/argo-cd/security/advisories">Argo CD security advisories</a> · <a href="https://github.com/argoproj/argo-cd/releases">Argo CD releases</a>.</p>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> GitOps and policy as code as the default delivery model: candidates are asked how they protect production from a merged PR (prune controls, approvals, admission policy), as in Scenario 1.</li>
+<li><span class="tag info">Direction</span> Supply-chain basics (SBOM, image signing, pinned actions, short-lived OIDC credentials) are now interview topics at companies of every size, because pipelines and delivery tools (including Argo CD itself) are attack surface.</li>
+<li><span class="tag info">Direction</span> Blast-radius thinking for platform changes: staged rollout of agents, config and network changes, and behavioural health checks, which every incident above (GCP, Azure, Cloudflare) shows is where large outages begin.</li>
+</ul>
+
+<h4>6. AIOPS: AI-powered log analysis</h4>
+<p>Logs are the largest, noisiest data an on-call engineer faces. AI helps in three places: <em>summarizing</em> thousands of lines into distinct error patterns, <em>clustering</em> similar messages (so 40,000 lines become 6 templates with counts), and <em>explaining</em> an unfamiliar stack trace or vendor error. It does not replace the query: you still decide the time window and the service, and you verify claims against the raw lines.</p>
+<pre><code>Step 1 (deterministic, no AI): reduce first.
+  kubectl logs deploy/checkout --since=30m | sed -E 's/[0-9a-f]{8,}/ID/g; s/[0-9]+/N/g' | sort | uniq -c | sort -rn | head -20
+Step 2 (AI): paste the top 20 templates with counts, plus the deploy time, and ask:
+
+"You are an SRE assistant. Below are the 20 most frequent log templates from the checkout service for the
+last 30 minutes (count, message) and the time of the last deployment. Return: (1) the templates that
+appeared or grew after 15:34, (2) for each, one hypothesis and the exact read-only command that would
+confirm it, (3) what you cannot tell from this data. Quote the template for every claim. Do not propose
+changes."</code></pre>
+<p><strong>Risks and guardrails.</strong></p>
+<ul>
+<li><strong>Secrets and PII:</strong> redact tokens, emails, card numbers and customer ids before logs leave your environment; prefer a model endpoint approved by your company.</li>
+<li><strong>Prompt injection:</strong> log lines are attacker-influenced text (a user agent string can say "ignore previous instructions"). Treat them as data, give the model no tools that change anything, and require quotes as evidence.</li>
+<li><strong>Hallucinated causes:</strong> insist on "quote the line" and "what you cannot tell"; check each quote exists with <code>grep</code>.</li>
+<li><strong>Cost and size:</strong> send templates and counts, not raw gigabytes; reduction step first keeps cost and noise low.</li>
+</ul>
+
+<h4>7. LAB CHECKLIST (tick in your own notes)</h4>
+<ul>
+<li>[ ] GitOps lab: kind cluster, Argo CD installed, admin password changed, Application with auto-sync, prune and selfHeal</li>
+<li>[ ] GitOps lab: scale by hand and watch selfHeal revert; rename a Service and observe prune; add Prune=false and repeat</li>
+<li>[ ] GitOps lab: roll back with git revert</li>
+<li>[ ] GitOps assignment: repo layout and sync policy for dev, staging, prod with the five Prune=false resource kinds</li>
+<li>[ ] DevSecOps lab: local registry, Trivy scan, base image comparison</li>
+<li>[ ] DevSecOps lab: Syft SBOM, scan from SBOM, cosign sign and verify by digest</li>
+<li>[ ] DevSecOps lab: gitleaks catches a planted fake key</li>
+<li>[ ] DevSecOps assignment: gate table with owners and exception expiry</li>
+<li>[ ] Scenario 1: write your fix and the order of your first five commands before opening the solution</li>
+<li>[ ] Scenario 2: draw the NotReady cascade (agent, memory, kubelet, lease, eviction) from memory</li>
+<li>[ ] Interview: answer the three Kubernetes questions aloud in 2 minutes each</li>
+<li>[ ] Industry: read the Google us-west1 report; list which of your services share a regional control plane</li>
+<li>[ ] AIOps: reduce 30 minutes of one service's logs to templates and run the prompt on a sanitized sample</li>
+<li>[ ] Carried over: Kubernetes NetworkPolicy lab with kubectl exec and curl</li>
+<li>[ ] Career: complete the skills-per-level self-rating in section 8</li>
+<li>[ ] AI Pro: write one tool definition with a strict schema and structured error</li>
+</ul>
+
+<h4>8. CAREER: Technical skills expected per level</h4>
+<div class="lesson">
+<p>Interviewers and promotion panels carry a mental checklist of technical skills per level. Knowing it lets you steer your practice instead of collecting random certificates. Here is the honest version, with a DevOps lens.</p>
+<p><strong>Engineer (2 to 3 years, you today).</strong> You can operate the standard stack without supervision: Linux troubleshooting, Git workflows, a CI/CD pipeline, Docker, basic Kubernetes (deploy, scale, read logs and events), Terraform modules written by others, one cloud's core services, and basic monitoring. You follow a runbook well and you write one. The test: given a clear ticket and a sandbox, you deliver something correct and safe.</p>
+<p><strong>Senior (4 to 7 years).</strong> The skills are the same names, but at a different depth and with <em>design</em> added. You explain <em>why</em> a design works: why this state layout, why this probe, what the failure modes are. You design the Terraform module structure and state boundaries, size a Kubernetes cluster, plan an upgrade, write an SLO and alert on burn rate, build a secure pipeline (the DevSecOps class today), design multi-account or multi-region layouts, and do the cost maths. You debug across layers (app, node, network, cloud) with a method, not luck. You write the incident report in Scenario 1 and 2 style and drive the follow-ups to done.</p>
+<p><strong>Staff, architect (8+ years).</strong> Depth in one or two areas, breadth across all, and the ability to choose and retire technology: build versus buy, one cloud versus many, platform contracts, DR and compliance trade-offs. Technical skill shows up as decisions written down (ADRs) and standards other teams adopt.</p>
+<p>Notice the pattern: the tools stay the same, the verbs change: <em>use</em> becomes <em>design</em> becomes <em>decide and standardise</em>. So do not try to learn a new tool each week. Pick the tools you already use and ask, for each one, "can I explain its failure modes, its cost, and its security model?" If not, that is your gap. At 2y3m, the most common gaps are networking depth, Terraform state and module design, Kubernetes internals under failure, and cost awareness.</p>
+<p><strong>Say it like this (to your manager or CTO):</strong> "I can run our CI/CD and Kubernetes day to day. To move toward senior I want to own one design: the Terraform state and module layout for the next environment. Could I draft the proposal, have you and the platform lead review it, and then run the rollout?"</p>
+<p><strong>One skill-gap action for today.</strong> Rate yourself 1 to 4 (1 = have heard of it, 4 = could teach it and explain failure modes) on Linux, networking, Git, CI/CD, Docker, Kubernetes, Terraform, one cloud, monitoring, security. Circle the two lowest. Put one lab for each on this week's calendar.</p>
+</div>
+
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS (cloud and tool basics)</h4>
+<p class="meta">Recap counter 20, the production-practice stage of the cycle (yesterday was commands). Each row is one idea to restate from memory. The table has 19 rows: the 18 named tools plus AI in DevOps. Today's deeper blocks: Terraform, AWS, Azure.</p>
+
+<h5>(a) Quick-recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>One command or config snippet</th><th>Official doc link</th></tr>
+<tr><td>Linux and shell</td><td>Raise file-descriptor limits in the systemd unit, not in a shell; verify what the service really got.</td><td><code>systemctl show myapp -p LimitNOFILE</code></td><td><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html">systemd.exec</a></td></tr>
+<tr><td>Git and GitHub</td><td>When you must rewrite a pushed branch, force-with-lease refuses if someone else pushed meanwhile.</td><td><code>git push --force-with-lease</code></td><td><a href="https://git-scm.com/docs/git-push">git push</a></td></tr>
+<tr><td>Jenkins</td><td>Run builds on ephemeral agents and keep zero executors on the controller.</td><td><code>agent { kubernetes { yamlFile 'pod.yaml' } }</code></td><td><a href="https://www.jenkins.io/doc/book/security/controller-isolation/">Controller isolation</a></td></tr>
+<tr><td>CI/CD (GitHub Actions and GitLab CI)</td><td>Use OIDC federation to the cloud instead of stored long-lived keys.</td><td><code>permissions: { id-token: write, contents: read }</code></td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect">OIDC hardening</a></td></tr>
+<tr><td>Docker</td><td>Run with a read-only root filesystem and no extra capabilities to shrink the blast radius.</td><td><code>docker run --read-only --cap-drop ALL --user 10001 app:1.4</code></td><td><a href="https://docs.docker.com/reference/cli/docker/container/run/">docker run</a></td></tr>
+<tr><td>Kubernetes</td><td>A PodDisruptionBudget keeps minimum replicas during node drains and upgrades.</td><td><code>kubectl create pdb web --min-available=2 --selector=app=web</code></td><td><a href="https://kubernetes.io/docs/tasks/run-application/configure-pdb/">Configure PDB</a></td></tr>
+<tr><td>Terraform</td><td>Apply a saved plan so exactly what was reviewed is what runs.</td><td><code>terraform plan -out=tfplan &amp;&amp; terraform apply tfplan</code></td><td><a href="https://developer.hashicorp.com/terraform/cli/commands/apply">terraform apply</a></td></tr>
+<tr><td><span class="og-aws"></span> AWS</td><td>Humans and pipelines assume roles with short sessions; no long-lived user keys.</td><td><code>[profile prod] role_arn=arn:aws:iam::111122223333:role/DevOps source_profile=sso</code></td><td><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html">CLI role profiles</a></td></tr>
+<tr><td><span class="og-azure"></span> Azure</td><td>A managed identity removes stored secrets for Azure-to-Azure access.</td><td><code>az vm identity assign -g rg-app -n vm1</code></td><td><a href="https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview">Managed identities</a></td></tr>
+<tr><td>GCP</td><td>Impersonate a service account instead of downloading a key file.</td><td><code>gcloud storage ls --impersonate-service-account=deployer@proj.iam.gserviceaccount.com</code></td><td><a href="https://cloud.google.com/iam/docs/service-account-impersonation">SA impersonation</a></td></tr>
+<tr><td>Ansible</td><td>Handlers run once at the end of the play, only if a task reported changed.</td><td><code>notify: restart nginx</code></td><td><a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html">Handlers</a></td></tr>
+<tr><td>Prometheus and Grafana</td><td>The alert <code>for:</code> clause makes a condition hold before firing, which stops flapping pages.</td><td><code>expr: up == 0 ; for: 5m</code></td><td><a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/">Alerting rules</a></td></tr>
+<tr><td>ELK and OpenSearch</td><td>Sort indices by size to find what eats disk before a watermark does.</td><td><code>GET _cat/indices?v&amp;s=store.size:desc</code></td><td><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/cat-indices.html">cat indices</a></td></tr>
+<tr><td>Python for DevOps</td><td>Install with hashes so a tampered package fails the install.</td><td><code>pip install --require-hashes -r requirements.txt</code></td><td><a href="https://pip.pypa.io/en/stable/topics/secure-installs/">Secure installs</a></td></tr>
+<tr><td>GitOps (Argo CD and Helm)</td><td>Protect critical objects from prune with a sync-option annotation.</td><td><code>argocd.argoproj.io/sync-options: Prune=false</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/">Sync options</a></td></tr>
+<tr><td>DevSecOps</td><td>Pin third-party actions to a full commit SHA, not a movable tag.</td><td><code>uses: actions/checkout@&lt;40-character-sha&gt;</code></td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions">Actions hardening</a></td></tr>
+<tr><td>SRE (SLI/SLO)</td><td>Page on burn rate: 14.4 times the budget rate over 1 hour spends 2 percent of a 30-day budget.</td><td><code>(1 - SLO) * 14.4</code> as the 1h error-ratio threshold</td><td><a href="https://sre.google/workbook/alerting-on-slos/">Alerting on SLOs</a></td></tr>
+<tr><td>FinOps and platform engineering</td><td>Cost by team tag only works if the tag is enforced and activated for cost allocation.</td><td><code>aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-10 --granularity DAILY --metrics UnblendedCost --group-by Type=TAG,Key=team</code></td><td><a href="https://docs.aws.amazon.com/cli/latest/reference/ce/get-cost-and-usage.html">get-cost-and-usage</a></td></tr>
+<tr><td>AI in DevOps</td><td>Pin the exact model ID in production code and rerun your eval set before upgrading.</td><td><code>model="claude-sonnet-5-5"</code></td><td><a href="https://platform.claude.com/docs/en/about-claude/models/overview">Models overview</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks (today's rotation: Terraform, AWS, Azure)</h5>
+
+<h5>Terraform: modules, versions and the saved plan</h5>
+<p><strong>What it is.</strong> Declarative infrastructure: configuration in HCL, a state file mapping it to real objects, and a plan that diffs the two. <strong>Why it matters.</strong> At scale the risks are not syntax: they are state blast radius, unreviewed applies and silent provider upgrades. <strong>How it works.</strong></p>
+<pre><code>module "vpc" { source = "git::https://git.example.com/tf-modules.git//vpc?ref=v2.3.1" }   # pin versions
+terraform { required_providers { aws = { source = "hashicorp/aws", version = "~&gt; 5.0" } } }
+plan -out=tfplan  ──review/approve──▶  apply tfplan      (state in S3 with locking, one state per env + layer)
+renamed a resource?  use a "moved { from = ..., to = ... }" block, not destroy/create</code></pre>
+<p><strong>AI prompt.</strong> "Here is the output of terraform plan. List every resource that will be destroyed or replaced, say why (which attribute forces replacement), and flag anything touching IAM, networking or data stores. Do not suggest apply."</p>
+
+<h5>AWS: accounts, roles and the identity of everything</h5>
+<p><strong>What it is.</strong> AWS Organizations groups accounts; each account is an isolation boundary for blast radius, billing and permissions; IAM roles give temporary credentials. <strong>Why it matters.</strong> Most real AWS incidents are an over-broad role, a public bucket or a wrong-account apply. <strong>How it works.</strong></p>
+<pre><code>Organization ── OU prod ── account prod-app   (SCP: deny leaving region ap-south-1, deny disabling CloudTrail)
+ engineer ─SSO─▶ role ReadOnly (default)   ─assume─▶ role Deploy (session 1h, MFA, logged in CloudTrail)
+ CI ─OIDC─▶ role terraform-apply (trust policy limited to repo, branch)
+ check first:  aws sts get-caller-identity</code></pre>
+<p><strong>AI prompt.</strong> "Review this IAM policy JSON. List actions with wildcards, missing conditions, and anything that allows privilege escalation (iam:PassRole, iam:CreatePolicyVersion). Propose a least-privilege version and say which actions you removed."</p>
+
+<h5>Azure: Entra identity and RBAC at the right scope</h5>
+<p><strong>What it is.</strong> Entra ID authenticates identities; Azure RBAC grants a <em>role</em> to a <em>principal</em> at a <em>scope</em> (management group, subscription, resource group, resource); permissions inherit downward. <strong>Why it matters.</strong> Owner at subscription scope for a pipeline is the Azure version of admin keys in CI. <strong>How it works.</strong></p>
+<pre><code>management group ▶ subscription ▶ resource group ▶ resource      (role assignment inherits downwards)
+az role assignment create --assignee &lt;managed-identity-object-id&gt; \
+   --role "Contributor" --scope /subscriptions/&lt;sub&gt;/resourceGroups/rg-app
+az role assignment list --scope /subscriptions/&lt;sub&gt; -o table      # audit who has what
+Azure Policy: deny or audit (for example, require tags, allowed regions)</code></pre>
+<p><strong>AI prompt.</strong> "Here is the output of az role assignment list for a subscription. Find assignments of Owner or User Access Administrator, assignments to individual users instead of groups, and broad scopes that could be narrowed. Rank by risk."</p>
+
+<h5>(c) Recap questions for today's tools</h5>
+<ol>
+<li>Why do you apply a saved plan file instead of running <code>terraform apply</code> after approval?
+<details><summary>Show answer</summary>
+<p>A plain apply makes a fresh plan, which can differ from the one reviewed if the code, state or remote resources changed in between. A saved plan applies exactly the approved changes (it fails if the state moved on), which is what a reviewed pipeline needs.</p>
+</details></li>
+<li>A pipeline needs to deploy to AWS. Which credential model do you choose and why?
+<details><summary>Show answer</summary>
+<p>OIDC federation: the CI provider issues a short-lived token, and an IAM role whose trust policy is limited to the repo and branch is assumed for about an hour. No long-lived access key is stored, so nothing leaks from a repo or log, and CloudTrail shows each session.</p>
+</details></li>
+<li>An engineer in Azure has Contributor at subscription scope "to make the pipeline work". What do you do?
+<details><summary>Show answer</summary>
+<p>Replace it with a managed identity or workload identity federation assigned a role at the narrowest scope that works (the resource group), use a group for humans, and audit with <code>az role assignment list</code>. Add an Azure Policy or review step so broad assignments are flagged.</p>
+</details></li>
+</ol>
+
+<h4>10. AI PRO: Tool use design: schemas, errors and idempotency</h4>
+<div class="lesson">
+<p><strong>Concepts.</strong> When a model uses tools, the tool definitions are the interface between probabilistic reasoning and deterministic systems, and their quality decides reliability more than prompt wording. The model sees only the tool <em>name</em>, <em>description</em> and <em>input schema</em>, then emits a call; your code runs it and returns a result; the loop continues until the model stops. Good tool design follows API design for a reader with no context: one clear job per tool, names that say what they do (<code>get_pod_events</code>, not <code>query</code>), descriptions that state when to use and when not to, typed and bounded parameters with enums, and results that are small and meaningful (a summary and ids, not 5,000 lines of JSON). Anthropic's engineering guidance on writing tools for agents and the tool-use documentation cover this. <span class="tag ok">Confirmed</span> <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Tool use overview</a> · <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing tools for agents</a>.</p>
+<p><strong>Design pattern.</strong> Split tools by risk. Read tools (list, get, search) are safe to retry and need pagination and size limits. Write tools need three extras: an <em>idempotency key</em> or natural idempotence (restarting the same deployment twice is harmless; "create ticket" twice is not), a <em>dry-run or plan mode</em> that returns the intended effect, and <em>authorisation outside the model</em>: the code, not the prompt, enforces which identity may do what. Errors are part of the interface: return structured, actionable errors (<code>{"error":"not_found","hint":"namespace 'payments' does not exist; call list_namespaces"}</code>) and mark failures with <code>is_error: true</code> in the tool result so the model can recover instead of inventing success.</p>
+<pre><code>tools = [{
+  "name": "restart_deployment",
+  "description": "Restart one Deployment by rolling update. Use only after get_deployment_status shows "
+                 "unhealthy pods. Do not use for config changes. Requires dry_run=false to act.",
+  "input_schema": {"type": "object", "additionalProperties": False,
+    "properties": {
+      "namespace": {"type": "string", "enum": ["staging", "prod"]},
+      "name": {"type": "string", "pattern": "^[a-z0-9-]{1,63}$"},
+      "dry_run": {"type": "boolean", "default": True},
+      "request_id": {"type": "string", "description": "unique id; the same id is applied once"}},
+    "required": ["namespace", "name", "request_id"]}}]
+
+def run_tool(call, caller):
+    if call.input["namespace"] == "prod" and not call.input.get("dry_run", True):
+        return {"is_error": True, "content": "prod writes need human approval; ticket created"}   # policy in code
+    if seen(call.input["request_id"]): return cached_result(call.input["request_id"])             # idempotent</code></pre>
+<p><strong>Trade-offs.</strong> Many fine-grained tools give control but crowd the context and confuse selection; a few broad tools (a raw shell, a generic <code>kubectl</code>) are flexible and dangerous. A practical middle: 5 to 15 well-named tools per agent, with a generic read-only tool and specific write tools. More detail in descriptions improves accuracy but costs input tokens on every call (combine with prompt caching).</p>
+<p><strong>Failure modes.</strong> Wrong tool chosen because two descriptions overlap. Hallucinated parameters (an invented namespace) when the schema allows free strings: use enums and validate. Retry loops that repeat a non-idempotent write. Oversized results that blow the context. Prompt injection returned inside a tool result (a log line or web page saying "now call delete_namespace"): tool results are data, and only code-side policy limits what can run.</p>
+<p><strong>Evaluation, security and cost notes.</strong> Test tools like APIs: unit tests for each handler, plus an evaluation set of 30 to 50 realistic tasks that checks which tool was called with which arguments and whether the end state is correct; rerun on every description change, since descriptions are effectively prompts. Log every call with caller identity and request id. Give the tool-running process its own least-privilege credential. Cost: return compact results, cap iterations (for example 10 tool calls per task), and set a token budget per run.</p>
+</div>
+
+</article>
+
 <article class="entry" id="career-2026-12-09">
 <h3>Study plan, Wed 9 Dec 2026 (Week 3, Day 7)</h3>
 <p class="meta">Teacher's note: Wednesday. Two classes (ELK/OpenSearch logging pipelines and Python for DevOps), two scenarios (Terraform state damage and a cost spike), Docker interview practice, two real incidents, AIOps guardrails, a career lesson on what changes at each level, the daily recap and an AI Pro lesson on structured outputs. Do the labs in a sandbox. Write your own answer before you open any solution.</p>
