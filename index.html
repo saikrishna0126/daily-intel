@@ -120,10 +120,83 @@ footer{margin-top:3em;color:var(--mut);font-size:.85rem;text-align:center}
 
 <section id="log">
 <h2 class="s-log">Daily log: intelligence reports (newest first)</h2>
-<p class="logidx"><a href="#d-2026-12-11" class="rd">Fri 11 Dec 2026 →</a><a href="#d-2026-12-10" class="rd">Thu 10 Dec 2026 →</a><a href="#d-2026-12-09" class="rd">Wed 9 Dec 2026 →</a><a href="#d-2026-12-08" class="rd">Tue 8 Dec 2026 →</a><a href="#d-2026-12-07" class="rd">Mon 7 Dec 2026 →</a><a href="#d-2026-12-06" class="rd">Sun 6 Dec 2026 →</a><a href="#d-2026-12-05" class="rd">Sat 5 Dec 2026 →</a><a href="#d-2026-12-04" class="rd">Fri 4 Dec 2026 →</a><a href="#d-2026-12-03" class="rd">Thu 3 Dec 2026 →</a><a href="#d-2026-12-02" class="rd">Wed 2 Dec 2026 →</a><a href="#d-2026-12-01" class="rd">Tue 1 Dec 2026 →</a><a href="#d-2026-11-30" class="rd">Mon 30 Nov 2026 →</a><a href="#d-2026-11-29" class="rd">Sun 29 Nov 2026 →</a><strong>Read the whole report:</strong> <a href="#d-2026-11-28" class="rd">Sat 28 Nov 2026 →</a><a href="#d-2026-11-26" class="rd">Thu 26 Nov 2026 →</a><a href="#d-2026-11-25" class="rd">Wed 25 Nov 2026 →</a><a href="#d-2026-11-24" class="rd">Tue 24 Nov 2026 →</a><a href="#d-2026-11-23" class="rd">Mon 23 Nov 2026 →</a><a href="#d-2026-11-22" class="rd">Sun 22 Nov 2026 →</a><a href="#d-2026-11-21" class="rd">Sat 21 Nov 2026 →</a><a href="#d-2026-11-20" class="rd">Fri 20 Nov 2026 →</a><a href="#d-2026-11-19" class="rd">Thu 19 Nov 2026 →</a><a href="#d-2026-11-18" class="rd">Wed 18 Nov 2026 →</a> <a href="#d-2026-11-17" class="rd">Tue 17 Nov 2026 →</a></p>
+<p class="logidx"><a href="#d-2026-12-12" class="rd">Sat 12 Dec 2026 →</a><a href="#d-2026-12-11" class="rd">Fri 11 Dec 2026 →</a><a href="#d-2026-12-10" class="rd">Thu 10 Dec 2026 →</a><a href="#d-2026-12-09" class="rd">Wed 9 Dec 2026 →</a><a href="#d-2026-12-08" class="rd">Tue 8 Dec 2026 →</a><a href="#d-2026-12-07" class="rd">Mon 7 Dec 2026 →</a><a href="#d-2026-12-06" class="rd">Sun 6 Dec 2026 →</a><a href="#d-2026-12-05" class="rd">Sat 5 Dec 2026 →</a><a href="#d-2026-12-04" class="rd">Fri 4 Dec 2026 →</a><a href="#d-2026-12-03" class="rd">Thu 3 Dec 2026 →</a><a href="#d-2026-12-02" class="rd">Wed 2 Dec 2026 →</a><a href="#d-2026-12-01" class="rd">Tue 1 Dec 2026 →</a><a href="#d-2026-11-30" class="rd">Mon 30 Nov 2026 →</a><a href="#d-2026-11-29" class="rd">Sun 29 Nov 2026 →</a><strong>Read the whole report:</strong> <a href="#d-2026-11-28" class="rd">Sat 28 Nov 2026 →</a><a href="#d-2026-11-26" class="rd">Thu 26 Nov 2026 →</a><a href="#d-2026-11-25" class="rd">Wed 25 Nov 2026 →</a><a href="#d-2026-11-24" class="rd">Tue 24 Nov 2026 →</a><a href="#d-2026-11-23" class="rd">Mon 23 Nov 2026 →</a><a href="#d-2026-11-22" class="rd">Sun 22 Nov 2026 →</a><a href="#d-2026-11-21" class="rd">Sat 21 Nov 2026 →</a><a href="#d-2026-11-20" class="rd">Fri 20 Nov 2026 →</a><a href="#d-2026-11-19" class="rd">Thu 19 Nov 2026 →</a><a href="#d-2026-11-18" class="rd">Wed 18 Nov 2026 →</a> <a href="#d-2026-11-17" class="rd">Tue 17 Nov 2026 →</a></p>
 <!-- NEW-LOG-INDEX-ABOVE -->
 <!-- NEW-LOG-ENTRY-HERE -->
-<details open class="day" id="d-2026-12-11"><summary class="big">Fri 11 Dec 2026 <span class="hint">(click to open / close the full report)</span></summary><div class="entry">
+<details open class="day" id="d-2026-12-12"><summary class="big">Sat 12 Dec 2026 <span class="hint">(click to open / close the full report)</span></summary><div class="entry">
+
+<p class="meta"><strong>Date:</strong> Saturday, 12 Dec 2026 (IST). Markets closed today; latest Indian close: Fri 11 Dec. Research: about 16 searches. Labels: <span class="tag ok">Confirmed</span><span class="tag warn">Reported</span><span class="tag bad">Unverified</span><span class="tag info">Direction</span></p>
+<div class="note"><strong>Today's one action:</strong> if you run IIS/ASP.NET, patching is no longer enough — Sophos reports the NemesIIS attackers are stealing ASP.NET <em>machine keys</em>, which keep working after the patch. Rotate the keys.</div>
+
+<h4>1. Top developments of the day</h4>
+<ol>
+<li><span class="tag warn">Reported</span> <strong>NemesIIS (CVE-2026-142748) attacks are now stealing ASP.NET machine keys</strong>, which can let an attacker run code <em>even on a patched server</em> (Sophos, 10-11 Dec). Why: after installing the 8 Dec fix you must also rotate machineKey values and hunt for web-shell artefacts. <a href="https://sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys">Sophos research</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>CISA added four exploited flaws to KEV on 10 Dec:</strong> Palo Alto PAN-OS CVE-2026-0342, Windows CVE-2026-105519, JetBrains TeamCity CVE-2026-136858 and Fortinet FortiManager/FortiAnalyzer CVE-2026-147577. Federal fix deadline 13 Dec for the TeamCity and Fortinet pair. Why: TeamCity and FortiManager sit inside CI/CD and network management — treat them as crown jewels. <a href="https://www.cisa.gov/news-events/alerts/2026/12/10/cisa-adds-four-known-exploited-vulnerabilities-catalog">CISA alert, 10 Dec</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>A second IIS bug, CVE-2026-145705 ("iis2bleed") in HTTP.sys, can leak web.config contents</strong> and is fixed by the December <em>Windows</em> cumulative update, not the .NET Framework one. Why: two separate patches are needed; installing only one leaves you exposed. <a href="https://msrc.microsoft.com/update-guide">MSRC update guide</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>GitLab patch release 19.6.3 / 19.5.10 / 19.4.12 (9 Dec)</strong> fixes CVE-2026-109113 (incorrect authorization in merge-request pipelines), CVE-2026-13349 (scan execution policies) and CVE-2026-107339 (Duo settings). Why: a pipeline authorization bug means a user can run jobs they should not. <a href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-3-released/">GitLab patch notes</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>Kubernetes v1.38 final cut is Wed 16 Dec.</strong> Breaking change: container runtimes must report their cgroup driver to the kubelet, so old runtimes must be upgraded first; pod-level resources go stable and DynamicContainers lets you add a container to a running pod. <a href="https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/">Kubernetes sneak peek</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>Indian market recovered on Fri 11 Dec: Nifty 25,921.80 (+0.79%), Sensex 84,605.19 (+0.91%), Bank Nifty +1.07%</strong> — autos and banks led, IT and metals fell. Why: the week ended flat-to-positive despite the Fed hike. <a href="https://www.nseindia.com/">NSE</a></li>
+</ol>
+
+<h4>2. Programming languages and runtimes</h4>
+<ul>
+<li><span class="tag bad">Unverified</span> <strong>Go 1.28:</strong> a third-party preview says feature freeze was 25 Nov with an RC in December and GA in February 2027. The official <code>go1.28</code> release-notes page is still an empty placeholder, so treat dates as unconfirmed. Latest stable remains Go 1.27.x. <a href="https://go.dev/dl/">go.dev/dl</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>Python:</strong> no December release. Latest is 3.15.1 (21 Oct 2026, ~330 fixes); 3.15.0 went final 9 Oct. PEP 790 puts bugfix releases roughly every two months, so the next one is due soon. <a href="https://www.python.org/downloads/release/python-3151/">python.org</a></li>
+<li><span class="tag ok">Confirmed</span> <strong>Java:</strong> nothing new. JDK 26 GA was 17 Mar 2026 (build 26+35); latest update found is 26.0.2.1 (18 Aug 2026). JDK 27 is in early access. <a href="https://www.oracle.com/java/technologies/javase/26all-relnotes.html">Oracle JDK 26 notes</a></li>
+<li><span class="tag warn">Reported</span> <strong>.NET Framework / classic ASP.NET</strong> remains the week's hot spot (items 1 and 3). ASP.NET Core and .NET 5+ are not affected by NemesIIS. <a href="https://blog.qualys.com/vulnerabilities-threat-research/2026/12/09/nemesiis-cve-2026-142748-find-and-fix-exploited-asp-net-servers-now">Qualys write-up</a></li>
+</ul>
+
+<h4>3. DevOps tools and cloud releases</h4>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Latest version found</th><th>Date</th><th>What is new</th><th>Link</th></tr>
+<tr><td>GitLab</td><td>19.6.3 / 19.5.10 / 19.4.12</td><td>9 Dec 2026</td><td>Security patch, incl. MR-pipeline authorization bug <span class="tag ok">Confirmed</span></td><td><a href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-3-released/">Notes</a></td></tr>
+<tr><td>Node.js</td><td>26.15.0 / 24.24.0 / 22.24.0</td><td>9 Dec 2026</td><td>17 CVEs fixed <span class="tag ok">Confirmed</span></td><td><a href="https://nodejs.org/en/blog/vulnerability/december-2026-security-releases">Advisory</a></td></tr>
+<tr><td>Argo CD</td><td>3.6.6</td><td>10 Dec 2026</td><td>Patch on 3.6; 3.7 RC1 due 15 Dec <span class="tag ok">Confirmed</span></td><td><a href="https://github.com/argoproj/argo-cd/releases">Releases</a></td></tr>
+<tr><td>Kubernetes</td><td>v1.38 (final cut)</td><td>16 Dec 2026</td><td>Cgroup-driver reporting required; pod-level resources stable <span class="tag ok">Confirmed</span></td><td><a href="https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/">Sneak peek</a></td></tr>
+<tr><td>Grafana</td><td>13.4.0</td><td>26 Oct 2026</td><td><strong>Correction:</strong> 13.4 is an October release, not a December one — new query editor is now GA and default <span class="tag ok">Confirmed</span></td><td><a href="https://grafana.com/docs/grafana/latest/whatsnew/whats-new-in-v13/whats-new-in-v13-4/">What's new</a></td></tr>
+<tr><td>Docker Desktop</td><td>4.98.0</td><td>3 Nov 2026</td><td>Latest found; no December release <span class="tag ok">Confirmed</span></td><td><a href="https://docs.docker.com/desktop/release-notes/">Release notes</a></td></tr>
+<tr><td>Terraform (core)</td><td>1.17.2</td><td>11 Nov 2026</td><td>Still no December core release found <span class="tag warn">Reported</span></td><td><a href="https://github.com/hashicorp/terraform/releases">Releases</a></td></tr>
+</table></div>
+<p>No verified December release found for Helm, OpenTofu, Jenkins, Ansible or Prometheus. No AWS, Azure or GCP outage confirmed for 11 to 12 Dec; a widely-shared "multi-cloud outage" story in search results is an older Google Cloud incident, not a new one — check the status pages yourself. <a href="https://health.aws.amazon.com/health/status">AWS Health</a></p>
+
+<h4>4. Cybersecurity</h4>
+<ul>
+<li><strong>Confirmed:</strong> <span class="tag ok">Confirmed</span> KEV additions of 10 Dec (PAN-OS, Windows, TeamCity, FortiManager/FortiAnalyzer), due 13 and 24 Dec. CISA also added six on 9 Dec (including WhatsApp, Linux kernel, .NET Framework, F5 and Cisco Secure Email Gateway). <a href="https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog">CISA, 9 Dec</a></li>
+<li><strong>Suspected:</strong> <span class="tag warn">Reported</span> NemesIIS machine-key theft (Sophos); a public proof-of-concept exists and exploitation began within hours of the 8 Dec advisory (watchTowr, Huntress). Microsoft's own advisory still said "not exploited" on 9 Dec — that is now out of date. <a href="https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet">Huntress</a></li>
+<li><strong>India:</strong> <span class="tag ok">Confirmed</span> no new CERT-In note found for 11 to 12 Dec. Open items: CIAD-2026-0063 (4 Dec, post-quantum crypto migration, critical) and CIVN-2026-0570 (25 Nov, DIGIT Core 2.9, high). <a href="https://www.cert-in.org.in/">CERT-In</a></li>
+<li><strong>Claimed:</strong> <span class="tag bad">Unverified</span> no new npm/PyPI or container supply-chain campaign dated December was found; the last confirmed wave is "mini Shai-Hulud" (mid-2026). A specific ransomware disclosure for 11 Dec was also not found. <a href="https://www.securityweek.com/over-320-npm-packages-hit-by-fresh-mini-shai-hulud-supply-chain-attack">SecurityWeek background</a></li>
+</ul>
+
+<h4>5. AI and AI-in-DevOps</h4>
+<ul>
+<li><span class="tag bad">Unverified</span> A release tracker says Anthropic's next frontier model had pretraining pushed back about six weeks, to a January 2027 start. Single aggregator source; no official confirmation found. <a href="https://www.nocode.mba/ai-release-tracker/2026/12">AI release tracker</a></li>
+<li><span class="tag ok">Confirmed</span> NemesIIS itself was found with AI assistance (Searchlight Cyber using OpenAI models). Why: AI-assisted bug hunting is now producing internet-scale pre-auth RCEs in decades-old code — expect shorter patch windows. <a href="https://bankinfosecurity.com/ai-assisted-discovery-exposes-critical-microsoft-iis-flaw-a-33660">BankInfoSecurity</a></li>
+<li><span class="tag warn">Reported</span> No new model launch from OpenAI, Anthropic or Google found for 11 to 12 Dec. Carried forward: Anthropic's 8 Dec workload authorization grants for MCP servers. <a href="https://docs.claude.com/en/release-notes/overview">Claude release notes</a></li>
+</ul>
+
+<h4>6. Global IT industry</h4>
+<ul>
+<li><span class="tag warn">Reported</span> No new December layoff or data-centre deal confirmed for 11 to 12 Dec. Standing background: 2026 tech layoffs tracked near 162,000 across ~384 companies. <a href="https://layoffs.fyi/">layoffs.fyi</a></li>
+<li><span class="tag warn">Reported</span> Unchanged since yesterday: Nscale's paused West Virginia campus and the ~$45bn Anthropic compute contract tied to it. <a href="https://www.nscale.com/">Nscale</a></li>
+</ul>
+
+<h4>7. India IT</h4>
+<ul>
+<li><span class="tag warn">Reported</span> Roughly Rs 1.2 lakh crore (about $13bn) of IT contracts come up for renewal by December, with AI-led productivity cuts and vendor consolidation pressing deal values down. Why: renewal pricing, not new logos, decides FY27 growth — and that shapes platform hiring. <a href="https://trak.in/stories/rs-1-2-lakh-crore-of-it-deals-can-be-renewed-by-december-tcs-infosys-hcltech-and-wipro/">Trak.in (secondary)</a></li>
+<li><span class="tag warn">Reported</span> Captive-centre takeovers continue: TCS closed the Best Buy India capability-centre deal (15 Oct), Wipro bought Olam's Mindsprint ($375m), HCLTech is absorbing ~2,000 Guardian India staff. <a href="https://www.intellinews.com/corpwatch-india-s-it-giants-turn-captive-tech-centres-into-billion-dollar-deals-487312">bne IntelliNews</a></li>
+<li><span class="tag warn">Reported</span> IT was the weak sector on Fri 11 Dec: Infosys -1.6%, HCLTech among the top Nifty losers, while autos and banks rallied. <a href="https://upstox.com/news/market-news/stocks/top-gainers-and-losers-dec-11-tata-motors-pv-axis-bank-gain-3-indi-go-up-2-dr-reddy-s-fall-3/article-204922/">Upstox (secondary)</a></li>
+</ul>
+
+<h4>8. What changed since yesterday</h4>
+<ul><li>New: machine-key theft in NemesIIS attacks, the second IIS bug (iis2bleed), the 10 Dec KEV batch of four with a 13 Dec deadline, GitLab 19.6.3 security patch, Fri 11 Dec market recovery. <strong>Correction to yesterday:</strong> Grafana 13.4 is an October 2026 release — yesterday's entry flagged a possible December 13.4; the "what's new" page that appeared on 10 Dec was not a new release. Also clarified: the F5 and Exchange KEV items belonged to the 9 Dec batch of six. Unchanged: Kubernetes v1.38 on 16 Dec, Argo CD 3.7 RC1 on 15 Dec.</li></ul>
+
+<h4>9. Top 5 things to watch tomorrow</h4>
+<ol><li>Rotate ASP.NET machine keys on any IIS box that was internet-facing before 8 Dec.</li><li>KEV deadline 13 Dec: TeamCity CVE-2026-136858 and FortiManager CVE-2026-147577.</li><li>Argo CD 3.7 RC1 (Tue 15 Dec) and Kubernetes v1.38 (Wed 16 Dec) — check your container runtime reports its cgroup driver.</li><li>Go 1.28 release candidate, if the December RC claim is real.</li><li>Whether the Nifty can clear 25,950 to 26,100 next week after Friday's bounce.</li></ol>
+
+<h4>10. Sources</h4>
+<ul><li><a href="https://www.cisa.gov/news-events/alerts/2026/12/10/cisa-adds-four-known-exploited-vulnerabilities-catalog">CISA KEV alert, 10 Dec</a></li><li><a href="https://sophos.com/en-us/blog/nemesiis-exploitation-targets-asp-net-machine-keys">Sophos: NemesIIS machine keys</a></li><li><a href="https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet">Huntress: NemesIIS exploitation</a></li><li><a href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-3-released/">GitLab 19.6.3 patch release</a></li><li><a href="https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/">Kubernetes v1.38 sneak peek</a></li><li><a href="https://grafana.com/docs/grafana/latest/whatsnew/whats-new-in-v13/whats-new-in-v13-4/">Grafana 13.4 what's new</a></li><li><a href="https://www.python.org/downloads/release/python-3151/">Python 3.15.1</a></li><li><a href="https://www.cert-in.org.in/">CERT-In</a></li><li><a href="https://www.kotakneo.com/news/market-news/closing-bell-11-december-2026-benchmarks-recover-from-early-selling-pressure-close-in-positive-territory/">Kotak Neo closing bell, 11 Dec (secondary)</a></li></ul>
+</div></details>
+<details class="day" id="d-2026-12-11"><summary class="big">Fri 11 Dec 2026 <span class="hint">(click to open / close the full report)</span></summary><div class="entry">
 
 <p class="meta"><strong>Date:</strong> Friday, 11 Dec 2026 (IST). Latest Indian close found: Thu 10 Dec. Research: about 17 searches. Labels: <span class="tag ok">Confirmed</span><span class="tag warn">Reported</span><span class="tag bad">Unverified</span><span class="tag info">Direction</span></p>
 <div class="note"><strong>Big day:</strong> the 8 to 10 Dec gap in yesterday's entry is now filled — the US Fed <em>raised</em> rates, Node.js shipped a 17-CVE security release, and a pre-auth IIS/.NET bug ("NemesIIS") is being exploited. Anything still missing is written "not found", never guessed.</div>
@@ -2032,6 +2105,58 @@ print(r.json())</code></pre>
 <section id="market">
 <h2 class="s-mkt">Market learning (information, not investment advice)</h2>
 <!-- NEW-MARKET-ENTRY-HERE -->
+<article class="entry"><h3>Market News: 12 Dec 2026 (IST)</h3>
+<p>Information only. Not investment advice. Today is Saturday, so NSE and BSE are closed; the latest full session is <strong>Fri 11 Dec</strong>. Words: <em>index</em> = one number tracking a basket of shares; <em>Nifty 50</em> = 50 large NSE companies; <em>Sensex</em> = 30 large BSE companies; <em>Bank Nifty</em> = the big bank shares; <em>close</em> = the last price of the day; <em>FII/DII</em> = big foreign and Indian investors; <em>support/resistance</em> = price levels where buying or selling has often paused.</p>
+
+<h4>a) Plain-words summary</h4>
+<ul>
+<li><span class="tag warn">Reported</span> Friday started badly — the Sensex was down over 250 points in early trade — and then turned around to close firmly higher.</li>
+<li><span class="tag ok">Confirmed</span> Final close: <strong>Nifty 25,921.80 (+202.35, +0.79%)</strong> and <strong>Sensex 84,605.19 (+765.42, +0.91%)</strong>, recovering most of Thursday's fall.</li>
+<li><span class="tag warn">Reported</span> Cars and banks did the lifting (Bank Nifty +1.07%); a slide in crude oil prices helped, because India imports most of its oil.</li>
+<li><span class="tag warn">Reported</span> IT and metals fell again — Infosys about -1.6%, HCLTech among the losers — so this was a rotation <em>within</em> the market, not everything rising together.</li>
+<li><span class="tag warn">Reported</span> Small shares did not join in: the Nifty Smallcap 100 closed about -0.40% while the Midcap 100 was +0.13%. A rising index does not mean your small-cap is rising.</li>
+</ul>
+
+<h4>b2) Start-to-end table — Friday 11 Dec 2026</h4>
+<div class="tw"><table><thead><tr><th>Name</th><th>Start (10 Dec close)</th><th>End (11 Dec close)</th><th>Change</th><th>% change</th><th>Why, plainly</th><th>Original source</th></tr></thead><tbody>
+<tr><td>Nifty 50</td><td>25,719.45</td><td>25,921.80</td><td>+202.35</td><td>+0.79%</td><td>Banks and autos rebounded</td><td><a href="https://www.nseindia.com/">NSE</a></td></tr>
+<tr><td>Sensex</td><td>83,839.77</td><td>84,605.19</td><td>+765.42</td><td>+0.91%</td><td>Same reason</td><td><a href="https://www.bseindia.com/">BSE</a></td></tr>
+<tr><td>Bank Nifty</td><td>not found</td><td>64,552.90</td><td>not found</td><td>+1.07%</td><td>Private and PSU banks led</td><td><a href="https://www.nseindia.com/">NSE</a></td></tr>
+<tr><td>Nifty Smallcap 100</td><td>19,923.70</td><td>19,844.25</td><td>-79.45</td><td>-0.40%</td><td>Small shares lagged</td><td><a href="https://www.nseindia.com/">NSE</a></td></tr>
+<tr><td>Tata Motors PV</td><td>not found</td><td>not found</td><td>not found</td><td>about +3.2%</td><td>Top Nifty gainer, auto buying</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=TMPV">NSE</a></td></tr>
+<tr><td>Axis Bank</td><td>not found</td><td>not found</td><td>not found</td><td>about +2.9%</td><td>Bank rally</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=AXISBANK">NSE</a></td></tr>
+<tr><td>IndiGo (InterGlobe)</td><td>not found</td><td>not found</td><td>not found</td><td>about +2.4%</td><td>Cheaper fuel helps airlines</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=INDIGO">NSE</a></td></tr>
+<tr><td>Dr Reddy's Labs</td><td>not found</td><td>not found</td><td>not found</td><td>about -3%</td><td>Biggest Nifty loser</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=DRREDDY">NSE</a></td></tr>
+<tr><td>Infosys</td><td>not found</td><td>not found</td><td>not found</td><td>about -1.6%</td><td>IT sold off again</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=INFY">NSE</a></td></tr>
+<tr><td>HCLTech</td><td>not found</td><td>not found</td><td>not found</td><td>fell (size not found)</td><td>Among top losers</td><td><a href="https://www.nseindia.com/get-quotes/equity?symbol=HCLTECH">NSE</a></td></tr>
+</tbody></table></div>
+<p>Example: <strong>Rs 10,000</strong> put into the Nifty 50 at Thursday's close would be about <strong>Rs 10,079</strong> at Friday's close — a gain of about Rs 79 in one day (my arithmetic). Stock rows are percentage moves quoted in market reports; exact rupee closes were not found, so they read "not found" rather than being guessed.</p>
+<p>Other numbers: FII/DII flows for 11 Dec: <strong>not found</strong> (10 Dec: FII net +Rs 4,985.56 crore, DII net +Rs 3,944.39 crore, <span class="tag warn">Reported</span>). India VIX last found 14.45 (9 Dec close). USD/INR and the Brent close for 11 Dec: not found — reports describe an "oil slide" but give no number, so I will not invent one. US 10-year yield, S&amp;P 500 and Nasdaq: not found.</p>
+
+<h4>b4) Small-cap study list (for learning, not a tip)</h4>
+<p>Small caps give a higher possible gain <strong>and</strong> a higher possible loss: falls of 30 to 50% happen, they can be hard to sell, and some are manipulated. Keep any amount small (money you can afford to lose), buy in parts, ignore social-media tips, and check with a SEBI-registered adviser. The figures below come from third-party screener pages, not exchange filings — verify on NSE before using any of them. No fresh small-cap order or results news was found for 11 Dec, so this list is unchanged from yesterday and was not re-priced.</p>
+<ul>
+<li><strong>Sharda Cropchem</strong> — Rs 677.45 (9 Dec close). Why on the list: debt-to-equity 0.00, ROE 23.2%, P/E about 9.6 against a peer median of 13.0 (<span class="tag warn">Reported</span>). Biggest risk: agrochemical exports swing with weather, currency and EU pricing. <strong>Bull:</strong> profits keep growing and the low P/E re-rates. <strong>Base:</strong> drifts with the market. <strong>Bear:</strong> one weak quarter shows the cheapness was deserved. Checklist — growth: not found; debt: PASS; promoter: not found; liquidity: not found; valuation: PASS. <a href="https://www.nseindia.com/get-quotes/equity?symbol=SHARDACROP">NSE</a></li>
+<li><strong>TD Power Systems</strong> — price not found. Why: sales +84.4% and profit +105.6% in one Q2 FY27 screen, debt-to-equity 0.00 (<span class="tag warn">Reported</span>). Biggest risk: order-driven, so growth that fast rarely repeats and the price may already assume it. <strong>Bull:</strong> export orders keep coming. <strong>Base:</strong> growth normalises. <strong>Bear:</strong> order flow stops and the valuation unwinds. Checklist — growth: PASS; debt: PASS; promoter: not found; liquidity: not found; valuation: not found. <a href="https://www.nseindia.com/get-quotes/equity?symbol=TDPOWERSYS">NSE</a></li>
+<li><strong>Finolex Cables</strong> — price not found. Why: debt-to-equity 0.00 in a 4 Dec screen (<span class="tag warn">Reported</span>); ranked only fourth of five in that list. Biggest risk: cable demand follows construction and copper prices. <strong>Bull:</strong> building activity stays strong. <strong>Base:</strong> steady and boring. <strong>Bear:</strong> copper costs squeeze margins. Checklist — growth: not found; debt: PASS; promoter: not found; liquidity: not found; valuation: not found. <a href="https://www.nseindia.com/get-quotes/equity?symbol=FINCABLES">NSE</a></li>
+</ul>
+<p>Worth noting for study, not for buying: Sterlite Technologies, Welspun Corp, Kirloskar Oil Engines, Karur Vysya Bank and KPIT Technologies were among the biggest Nifty Smallcap 100 fallers on 11 Dec, while Apollo Tyres, Crompton Greaves Consumer, Devyani International, Capri Global and Data Patterns led the gainers (<span class="tag warn">Reported</span>, no prices found). <a href="https://www.nseindia.com/">NSE</a></p>
+
+<h4>b3) What may happen next (1 to 4 weeks)</h4>
+<p>Nobody can predict the market; these are possibilities to learn from, not advice.</p>
+<ul>
+<li><strong>Nifty 50 — Up (possible, not promised):</strong> needs a clean break of 25,950 to 26,100. One outlook for the week of 14 Dec names resistance at 26,150 and stays cautiously positive while the index holds above 25,800 (Chanakya weekly outlook); a StockCharts week-ahead note puts resistance at 25,900 and 26,100. <strong>Sideways (more likely):</strong> the index has now failed near 26,000 several times, so chopping between roughly 25,800 and 26,100 fits the recent pattern. <strong>Down (possible):</strong> a close below 25,800 opens 25,600 to 25,500 and then 25,350 (Chanakya); StockCharts names 25,450 and 25,300.</li>
+<li><strong>Banks (Axis Bank, Bank Nifty):</strong> Up if the oil-led mood holds and lending stays strong; Sideways (more likely) into the January results season; Down if the RBI or the Fed sounds tighter again. One source gives Bank Nifty support near 63,500 (Chanakya). <a href="https://chanakyanipothi.com/nifty-prediction-next-week-14-december-2026/">Source</a></li>
+<li><strong>IT (Infosys, HCLTech):</strong> Up only if US clients confirm spending in the January quarter; Sideways to Down (more likely near-term) while AI-disruption worries and the ~Rs 1.2 lakh crore of contract renewals keep pricing under pressure. No analyst price targets found, so no zones.</li>
+</ul>
+
+<h4>h) Beginner lesson: what a share is, and what NSE and BSE actually do</h4>
+<p>A <strong>share</strong> (or stock) is a small ownership slice of a company. If a company has 100 crore shares and you own 100, you own 100/100,00,00,000 of it — a tiny part of its profits, its assets and its votes. Nobody promises you a return: you make money only if the company becomes more valuable, or if it pays you a <em>dividend</em> (a share of profit paid in cash), and you can lose money if it does not.</p>
+<p>Companies first sell shares to the public in an <strong>IPO</strong> (initial public offering). After that, the company is not involved when shares change hands — you buy from another investor, not from the company. That second-hand trading happens on a <strong>stock exchange</strong>. India has two big ones: the <strong>NSE</strong> (National Stock Exchange, which runs the Nifty 50 index) and the <strong>BSE</strong> (Bombay Stock Exchange, which runs the Sensex). Both are open 09:15 to 15:30 IST on weekdays, and both are closed today, Saturday. Most large companies are listed on both, and the price is usually within a few paise of each other because traders arbitrage any gap away.</p>
+<p>The exchange's real job is matching and trust: it matches your buy order with somebody's sell order, publishes every price so you can see what others are paying, and guarantees the trade settles even if the other side defaults. Your shares then sit in a <strong>demat account</strong> in your name at a depository (NSDL or CDSL), not with your broker. <strong>SEBI</strong>, the market regulator, supervises the whole chain. Knowing this order — company, exchange, broker, depository, regulator — tells you who to go to when something goes wrong.</p>
+<p><em>Education only, not investment advice. Returns are never guaranteed; you can lose money, so start small or use a diversified index fund and consult a SEBI-registered adviser.</em></p>
+<p><strong>Sources:</strong> <a href="https://www.nseindia.com/">NSE</a> · <a href="https://www.bseindia.com/">BSE</a> · <a href="https://www.kotakneo.com/news/market-news/closing-bell-11-december-2026-benchmarks-recover-from-early-selling-pressure-close-in-positive-territory/">Kotak Neo closing bell, 11 Dec (secondary)</a> · <a href="https://upstox.com/news/market-news/stocks/top-gainers-and-losers-dec-11-tata-motors-pv-axis-bank-gain-3-indi-go-up-2-dr-reddy-s-fall-3/article-204922/">Upstox gainers and losers, 11 Dec (secondary)</a> · <a href="https://chanakyanipothi.com/nifty-prediction-next-week-14-december-2026/">Weekly levels (secondary)</a></p>
+</article>
 <article class="entry"><h3>Market News: 11 Dec 2026 (IST)</h3>
 <p>Information only. Not investment advice. Latest full close found: <strong>Thu 10 Dec</strong> (today's close not yet available). Words: <em>index</em> = a basket of shares used as a scoreboard; <em>Nifty 50</em> = 50 large NSE companies; <em>Sensex</em> = 30 large BSE companies; <em>close</em> = last price of the day; <em>FII/DII</em> = foreign and Indian big investors.</p>
 
@@ -12774,20 +12899,21 @@ On-premises network</code></pre>
 </section>
 
 <section id="today">
-<h2 class="s-today">Today: Friday 11 Dec 2026 (IST)</h2>
+<h2 class="s-today">Today: Saturday 12 Dec 2026 (IST)</h2>
 <p class="meta">This single page is updated in place every day. New entries go on top, older ones stay below. No new files are created.</p>
 <div class="grid3">
 <div class="box" style="--c:#7c3aed"><h4>🎓 Latest lesson (19 Nov)</h4><p><strong>Seven tools, topic 1 each:</strong> AWS accounts/regions/AZs, Azure tenants/subscriptions, Docker containers vs VMs, Kubernetes cluster architecture, Terraform init/plan/apply, CI vs CD, what an LLM is.</p><p>Plus a deep dive on Kubernetes cluster architecture and an AI Pro note on attention and context windows.</p><p><strong>Career today:</strong> architecture docs, Linux troubleshooting, server-down scenario, AI log analysis. <a href="#career-2026-11-19">Open career entry</a></p><p><a href="#lesson-2026-11-19">Open today's lesson</a> · <a href="#ai-topics">AI in each topic</a></p></div>
 <div class="box" style="--c:#0369a1"><h4>🌍 Tech highlights</h4><ul>
-<li>"NemesIIS" CVE-2026-142748: unauthenticated RCE on stock IIS + classic ASP.NET, exploitation reported — patch public IIS now (reported)</li>
-<li>Node.js 26.15.0 / 24.24.0 / 22.24.0 fix 17 CVEs incl. an HTTP/2 crash (confirmed, 9 Dec)</li>
-<li>CISA KEV added F5 BIG-IP RCE and an Exchange flaw; federal deadline 12 Dec (reported)</li>
-<li>Argo CD 3.6.6 out (10 Dec); 3.7 RC1 on 15 Dec; Kubernetes v1.38 still 16 Dec (confirmed)</li></ul><p><a href="#d-2026-12-11">Full daily report</a></p></div>
+<li>NemesIIS attacks now steal ASP.NET machine keys — code execution survives the patch, so rotate keys (reported, Sophos)</li>
+<li>Second IIS bug "iis2bleed" CVE-2026-145705 leaks web.config; needs the December Windows update (confirmed)</li>
+<li>CISA KEV +4 on 10 Dec: PAN-OS, Windows, TeamCity, FortiManager — deadline 13 Dec (confirmed)</li>
+<li>GitLab 19.6.3 / 19.5.10 / 19.4.12 security patch (9 Dec); Kubernetes v1.38 cut 16 Dec (confirmed)</li>
+<li>Correction: Grafana 13.4 is an October release, not December (confirmed)</li></ul><p><a href="#d-2026-12-12">Full daily report</a></p></div>
 <div class="box" style="--c:#15803d"><h4>📊 Market snapshot</h4><ul>
-<li>Thu 10 Dec: Nifty 25,719.45 (-0.94%), Sensex 83,839.77 (-0.80%) — four-day rally ends (reported)</li>
-<li>US Fed raised rates 0.25% to 4.00–4.25% on 9 Dec, vote 12-0 (confirmed)</li>
-<li>Reliance -3.5%, Nifty IT -1.85%; FII +Rs 4,986 cr, DII +Rs 3,944 cr (reported)</li>
-<li>Market lesson today: what is a moving average (education only)</li></ul><p><a href="#market">Market notes and small-cap list</a></p></div>
+<li>Fri 11 Dec: Nifty 25,921.80 (+0.79%), Sensex 84,605.19 (+0.91%) — recovery after a weak open (confirmed)</li>
+<li>Banks and autos led (Bank Nifty +1.07%); IT and metals fell again (reported)</li>
+<li>Smallcap 100 -0.40% — small shares did not join the bounce (reported)</li>
+<li>Market lesson today: what a share is, and what NSE and BSE do (education only)</li></ul><p><a href="#market">Market notes and small-cap list</a></p></div>
 </div>
 </section>
 
