@@ -3690,7 +3690,7 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 4, Day 2)</h4>
+<h4>8-week roadmap (you are here: Week 4, Day 4)</h4>
 <div class="tw"><table>
 <tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
 <tr><td>W1</td><td>Linux production troubleshooting, networking and shell scripting; Git/GitHub workflows</td><td>A production-safe shell script and a clean branching and PR workflow</td></tr>
@@ -3702,10 +3702,527 @@ print(msg.content[0].text)</code></pre>
 <tr><td>W7</td><td>DevSecOps and cloud security; SRE (SLI/SLO, incident response, DR) and FinOps</td><td>A secured pipeline, an SLO document and a cost review</td></tr>
 <tr><td>W8</td><td>Platform engineering, HA system design and AIOps; interview and leadership readiness, 90-day senior plan</td><td>A system design write-up and your 90-day senior plan</td></tr>
 </table></div>
-<p class="meta">Note: the daily class sequence has run ahead of this plan (Ansible, Prometheus, ELK and Python came in Week 3; GitOps and DevSecOps on 10 Dec; cloud security and SRE today). Treat those as first contact and revisit them as depth in Weeks 6 and 7. The Week 4 Terraform and AWS core work continues through the daily recap blocks and today's scenarios.</p>
+<p class="meta">Note: the daily class sequence has run ahead of this plan (Ansible, Prometheus, ELK and Python came in Week 3; GitOps and DevSecOps on 10 Dec; cloud security and SRE on 11 Dec; FinOps and platform engineering on 12 Dec; observability/OpenTelemetry and secrets management today). Treat those as first contact and revisit them as depth in Weeks 6 and 7. The Week 4 Terraform and AWS core work continues through the daily recap blocks, scenarios and interview practice.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-13">
+<h3>Study plan, Sun 13 Dec 2026 (Week 4, Day 4)</h3>
+<p class="meta">Teacher's note: Sunday, so this is a long one. Two classes (observability with OpenTelemetry and distributed tracing; then secrets management with Vault and the cloud secret stores), two scenarios (a disk-full incident caused by your own telemetry, and a senior-level network saturation and packet-loss investigation), AWS interview practice, two real December incidents from official status pages, AIOps on predictive monitoring, a career lesson on how seniors approach production problems, the full 18-tool recap with deeper blocks on DevSecOps, SRE and FinOps/Platform, an AI Pro lesson on agent architectures, and the weekend revision and assessment at the end. Labs in a sandbox only. Write your own answer before opening any solution.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 4, Day 4 of 8 weeks</strong> (Sunday 13 Dec 2026). Week 4 runs 10&ndash;16 Dec. Overall: study day 25 of 56.</p>
+<ul>
+<li><strong>Week 4 themes:</strong> Terraform and IaC at scale; AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3).</li>
+<li><strong>Covered in the last three days:</strong> GitOps and DevSecOps (10 Dec), cloud security and SRE error budgets (11 Dec), FinOps and platform engineering (12 Dec). The thread running through all of them: who is allowed to change production, and what it costs when they do.</li>
+<li><strong>Today closes the loop.</strong> Observability is how you find out what production actually did; secrets management is how production proves who it is while doing it. These were the last two tools on your list without a dedicated class &mdash; after today every one of the 18 tools has had one.</li>
+<li><strong>Still open:</strong> the Kubernetes NetworkPolicy lab from Week 3 (<code>kubectl exec</code> + <code>curl</code> between namespaces). Today's Lab 2 uses the Vault Kubernetes auth method, which sits in the same place mentally &mdash; the pod identity is the thing being trusted in both.</li>
+<li><strong>Next:</strong> Monday returns to the Week 4 spine &mdash; Terraform module design and state splitting, then AWS VPC design. Today's tracing work feeds that directly: you cannot justify a three-AZ NAT bill until you can show where latency and traffic actually go.</li>
+<li><strong>Progress:</strong> 25/56 days (45%). All 18 tools now have a dedicated class. Weeks 5&ndash;8 are depth, scale and interview readiness, not new names.</li>
+</ul>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<h5>Class 1 &mdash; Observability: OpenTelemetry and distributed tracing</h5>
+<p><strong>Objective:</strong> stop treating tracing as "the thing the APM vendor does" and be able to instrument, sample, route and pay for traces yourself &mdash; and know when a trace is the wrong tool.</p>
+<p><strong>Theory from the bottom.</strong> A metric is a counter aggregated over a population; it tells you <em>that</em> p99 latency rose. A log is a line about one event; it tells you <em>what</em> one process said. A trace is a causal tree across processes; it tells you <em>where</em> the time went. The unit is the <strong>span</strong>: a name, a start and end timestamp, a span kind (server, client, producer, consumer, internal), a status, attributes, events, and a <strong>span context</strong> (trace ID, span ID, trace flags) that is propagated over the wire &mdash; in HTTP, as the W3C <code>traceparent</code> header. A trace is just every span that shares a trace ID. See the primary definition: <span class="tag ok">Confirmed</span> <a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry: Traces</a>.</p>
+<p>Two things follow from that and they explain most real failures. First, <strong>context propagation is the whole game</strong>: the moment one hop drops the header (an old proxy, a message queue, a thread pool that does not copy context, a Lambda invoked from a non-instrumented service), your trace splits into two orphan trees and you debug blind. Second, <strong>sampling is a decision about which traces survive</strong>. Head sampling (decide at the root, e.g. 5%) is cheap and keeps traces whole, but it throws away the rare slow request you actually wanted. Tail sampling (buffer the whole trace at a collector, then keep the errors and the slow ones) is what mature teams run, but it requires every span of a trace to land on the same collector instance &mdash; which is why you load-balance by trace ID in front of the tail-sampling tier.</p>
+<p><strong>The Collector</strong> is the piece that makes OpenTelemetry a platform tool rather than a library. Receivers take data in (OTLP, Prometheus scrape, filelog), processors transform it (batch, memory_limiter, attributes, redaction, tail_sampling), exporters send it out (OTLP to your backend, Prometheus remote write, S3). Pipelines wire them per signal. Primary doc: <span class="tag ok">Confirmed</span> <a href="https://opentelemetry.io/docs/collector/configuration/">Collector configuration</a>.</p>
+<pre>  app (SDK) ──OTLP──▶ agent collector (DaemonSet)
+                         │  batch, memory_limiter, redact PII
+                         ▼
+                 load-balancing exporter  (route by trace ID)
+                         ▼
+             gateway collectors (StatefulSet, tail_sampling)
+                    │                    │
+                    ▼                    ▼
+            traces backend         metrics / logs backend
+     (Tempo / Jaeger / vendor)   (Prometheus, OpenSearch)</pre>
+<p><strong>How real companies run it.</strong> The agent/gateway split above is the standard shape: a DaemonSet agent so apps only ever talk to localhost (no cross-AZ cost, no backend credentials in app pods), and a gateway tier that owns sampling, redaction and the vendor API key. The platform team ships an SDK wrapper or auto-instrumentation so product teams get HTTP, gRPC and database spans for free, and only hand-write spans for business steps ("charge_card", "kyc_check"). Attribute hygiene is enforced centrally &mdash; the fastest way to a surprise bill is a high-cardinality attribute such as a user ID or full URL with query string on every span. The gateway also carries a <code>memory_limiter</code> processor first in the pipeline, because a collector that OOMs during an incident takes your visibility away exactly when you need it.</p>
+<pre># gateway: keep errors and slow traces, sample the boring ones
+processors:
+  memory_limiter: { check_interval: 1s, limit_percentage: 75 }
+  batch: { timeout: 5s, send_batch_size: 8192 }
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      - name: errors,  type: status_code, status_code: {status_codes: [ERROR]}
+      - name: slow,    type: latency,     latency: {threshold_ms: 1500}
+      - name: baseline,type: probabilistic, probabilistic: {sampling_percentage: 5}
+service:
+  pipelines:
+    traces: {receivers: [otlp], processors: [memory_limiter,tail_sampling,batch], exporters: [otlp/tempo]}</pre>
+<p><strong>LAB (today, ~40 min).</strong> Run a collector and a two-service trace locally.</p>
+<pre>docker run --rm -p 4317:4317 -p 4318:4318 -p 8888:8888 \
+  -v $PWD/col.yaml:/etc/otelcol/config.yaml \
+  otel/opentelemetry-collector-contrib:latest
+# col.yaml: otlp receiver -> batch -> debug exporter (verbosity: detailed)
+
+# send one span by hand, no SDK needed:
+curl -X POST http://localhost:4318/v1/traces -H 'Content-Type: application/json' -d '{
+ "resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"checkout"}}]},
+ "scopeSpans":[{"spans":[{"traceId":"5b8efff798038103d269b633813fc60c",
+ "spanId":"eee19b7ec3c1b174","name":"POST /pay","kind":2,
+ "startTimeUnixNano":"1765600000000000000","endTimeUnixNano":"1765600000900000000"}]}]}]}'</pre>
+<p><strong>Success looks like:</strong> the collector prints the span with <code>service.name=checkout</code>; then send a second span with the <em>same</em> <code>traceId</code>, a new <code>spanId</code> and <code>parentSpanId</code> set to the first span &mdash; and you can explain out loud why those two rows are one trace. Then check <code>curl -s localhost:8888/metrics | grep otelcol_processor_batch</code> to see the collector's own telemetry.</p>
+<p><strong>ASSIGNMENT:</strong> write a 10-line "tracing standard" for a team: which attributes are mandatory (<code>service.name</code>, <code>deployment.environment</code>, <code>service.version</code>), which are banned (user ID, email, full query string, Authorization header), what the sampling policy is, and who pays for the backend. One page, no more.</p>
+
+<h5>Class 2 &mdash; Secrets management: Vault, Kubernetes and the cloud secret stores</h5>
+<p><strong>Objective:</strong> move from "the secret is in a Kubernetes Secret / a CI variable" to a model where credentials are short-lived, issued against a verified workload identity, and revocable in one command.</p>
+<p><strong>Theory.</strong> Every secrets system answers four questions: <em>authentication</em> (how does the caller prove who it is?), <em>authorisation</em> (which paths may it read?), <em>lifetime</em> (how long is the credential valid?) and <em>audit</em> (who read what, when?). Junior designs answer only the second. The senior move is to attack question three: a credential that lives 60 minutes is a far smaller problem than a perfect ACL on a credential that lives forever, because leaked long-lived keys are how almost every real breach escalates.</p>
+<p>That gives you the ladder, and you should be able to place any team on it:</p>
+<ol>
+<li><strong>Plaintext</strong> in Git or a CI variable. Rotation is a myth; blast radius is "everything".</li>
+<li><strong>Encrypted at rest</strong> &mdash; SOPS, sealed-secrets, <code>ansible-vault</code>. Good for GitOps, but still a static value with a decryption key that has its own problem.</li>
+<li><strong>Central store, static secrets</strong> &mdash; AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, Vault KV v2. Now you have versioning, access policy and audit, and you can automate rotation (<span class="tag ok">Confirmed</span> <a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_turn-on-for-other.html">Secrets Manager rotation for non-database secrets</a>).</li>
+<li><strong>Dynamic secrets</strong> &mdash; the store <em>creates</em> the credential on request with a TTL and deletes it on expiry. Vault's database engine issues a fresh Postgres user per pod per hour (<span class="tag ok">Confirmed</span> <a href="https://developer.hashicorp.com/vault/docs/secrets/databases">Vault database secrets engine</a>). Revocation becomes real: revoke the lease, the DB user is dropped.</li>
+<li><strong>No secret at all</strong> &mdash; federated workload identity. IAM roles for service accounts, GitHub Actions OIDC, Azure workload identity. Nothing to leak.</li>
+</ol>
+<p><strong>Identity is the hard part.</strong> If the app must present a token to get its secrets, where does <em>that</em> token come from? This is the secret-zero problem, and the modern answer is the platform's own identity: a Kubernetes projected ServiceAccount token, which Vault verifies against the cluster's token review API or its public JWKS (<span class="tag ok">Confirmed</span> <a href="https://developer.hashicorp.com/vault/docs/auth/kubernetes">Vault Kubernetes auth method</a>). The pod proves it is <code>payments/checkout-sa</code> in cluster X; Vault maps that to a role and a policy; no bootstrap secret anywhere.</p>
+<pre> pod ──(projected SA token)──▶ Vault  k8s auth
+                                 │ verify via TokenReview / JWKS
+                                 │ role: checkout → policy: read secret/data/payments/*
+                                 ▼
+                      Vault token (TTL 1h)  ──▶ db engine: CREATE USER v-checkout-9f2 ... VALID UNTIL
+                                                 lease revoked ⇒ DROP USER
+ Kubernetes side: External Secrets Operator syncs store → Secret, or the agent injects a file.</pre>
+<p><strong>How real companies run it.</strong> Two patterns dominate. (a) <strong>Sync</strong>: the External Secrets Operator reads from Vault/Secrets Manager/Key Vault and materialises a Kubernetes Secret, so apps need no SDK (<span class="tag ok">Confirmed</span> <a href="https://external-secrets.io/latest/introduction/overview/">External Secrets Operator overview</a>). Simple, GitOps-friendly, but the secret does land in etcd &mdash; so you must have encryption at rest and tight RBAC, since a Kubernetes Secret is only base64-encoded, not encrypted, by default (<span class="tag ok">Confirmed</span> <a href="https://kubernetes.io/docs/concepts/configuration/secret/">Kubernetes Secrets</a>). (b) <strong>Inject</strong>: a sidecar or CSI driver writes the secret to a tmpfs file the app reads and re-reads on rotation. Nothing in etcd, but the app must handle the file changing under it. For CI, the rule is simpler and non-negotiable: OIDC federation to the cloud, no static access keys in the runner.</p>
+<pre># Vault: a role that only a specific namespace+SA can assume
+vault write auth/kubernetes/role/checkout \
+  bound_service_account_names=checkout-sa \
+  bound_service_account_namespaces=payments \
+  policies=checkout-read ttl=1h
+# Dynamic DB credential, 1-hour lease
+vault read database/creds/checkout-ro
+vault lease revoke -prefix database/creds/checkout-ro   # kill switch</pre>
+<p><strong>Pitfalls I have cleaned up after.</strong> A Vault token TTL shorter than the app's retry budget, so the app dies at 03:00 every night when renewal fails silently. Dynamic DB users hitting Postgres <code>max_connections</code> because leases were never revoked after a crash loop. A "temporary" root token in a Jenkins credential that outlived two reorganisations. And the classic: rotating a secret in the store but never restarting the consumers, so the old value stays live in memory for weeks &mdash; rotation without a verified reload is theatre.</p>
+<p><strong>LAB (today, ~45 min).</strong> Dev-mode Vault, dynamic Postgres credentials:</p>
+<pre>vault server -dev -dev-root-token-id=root &amp;
+export VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=root
+docker run -d --name pg -e POSTGRES_PASSWORD=pw -p 5432:5432 postgres:16
+vault secrets enable database
+vault write database/config/pg plugin_name=postgresql-database-plugin \
+  allowed_roles="app" connection_url="postgresql://{{username}}:{{password}}@localhost:5432/postgres?sslmode=disable" \
+  username="postgres" password="pw"
+vault write database/roles/app db_name=pg default_ttl=5m max_ttl=15m \
+  creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}'; GRANT SELECT ON ALL TABLES IN SCHEMA public TO \"{{name}}\";"
+vault read database/creds/app
+docker exec pg psql -U postgres -c '\du'     # see the generated user</pre>
+<p><strong>Success looks like:</strong> <code>\du</code> shows a <code>v-root-app-...</code> user; after 5 minutes (or <code>vault lease revoke -prefix database/creds/app</code>) it is gone. Write down exactly what you would do if that database were production and a credential had leaked.</p>
+<p><strong>ASSIGNMENT:</strong> audit one repository and one pipeline you own. List every secret, mark each with its ladder level (1&ndash;5 above), and pick the single worst one to move up a level this week. One table, five minutes of work, and it is the kind of artefact that gets you taken seriously in a security review.</p>
+
+<h4>3. SCENARIO PRACTICE</h4>
+
+<h5>Scenario A (today's tools) &mdash; "The observability stack ate the disk"</h5>
+<p><strong>Environment.</strong> A 9-node EKS cluster in ap-south-1, nodes with 100&nbsp;GB gp3 root volumes. Logs go to an OpenTelemetry Collector DaemonSet via the filelog receiver, then to OpenSearch. Traces were enabled on the checkout service last Tuesday.</p>
+<p><strong>Symptoms, 02:40 IST.</strong> PagerDuty fires <code>KubeNodeDiskPressure</code> on three nodes. Developers report pods being evicted and new deploys stuck in <code>Pending</code>.</p>
+<pre>$ kubectl get nodes
+ip-10-0-2-41    Ready,SchedulingDisabled   ...   DiskPressure=True
+$ kubectl describe node ip-10-0-2-41 | grep -A3 Events
+  Warning  EvictionThresholdMet  node had condition: [DiskPressure]
+  Normal   NodeHasDiskPressure   kubelet is evicting pods to reclaim ephemeral-storage
+
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p1  100G   97G  2.1G  98% /
+
+$ sudo du -xh --max-depth=1 /var/lib | sort -h | tail -4
+1.2G    /var/lib/kubelet
+3.4G    /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs
+61G     /var/lib/docker/containers        # json-file logs
+</pre>
+<p><strong>Constraints:</strong> it is 02:40, the business opens at 09:00, you may not resize volumes without a change record, and the on-call developer has already restarted the checkout deployment twice (which did not help).</p>
+<p><strong>Three guiding questions:</strong> (1) What exactly is consuming the space, and is it the application's fault or the platform's? (2) What is the safe order of operations &mdash; what do you do first at 02:40 to stop evictions without destroying the evidence? (3) Why did this appear a week after tracing was switched on, when the log volume should not have changed?</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre># 1. Confirm the biggest offender precisely, not by guessing
+sudo du -xh /var/lib/docker/containers --max-depth=1 | sort -h | tail -5
+sudo ls -lhS /var/lib/docker/containers/*/*-json.log | head -5
+# one container's log file is 38G
+
+# 2. Which pod is that container?
+crictl ps -a | grep &lt;container-id-prefix&gt;
+kubectl -n payments logs deploy/checkout --tail=20
+
+# 3. Check the log line itself
+sudo tail -2 /var/lib/docker/containers/&lt;id&gt;/&lt;id&gt;-json.log | jq -r .log | cut -c1-200
+# -> DEBUG otel exporter retry: context deadline exceeded ... endpoint=otel-gateway:4317
+
+# 4. Check the collector
+kubectl -n observability logs ds/otel-agent --tail=50 | grep -i -E 'refus|queue|memory'
+kubectl -n observability top pods
+</pre>
+<p><strong>Root cause.</strong> Two faults compounding. The OTLP gateway Service was unreachable from the agent after a NetworkPolicy change on 9 Dec, so the SDK in checkout retried every export and logged a DEBUG line per failure &mdash; tens of thousands per minute. That alone would be noisy; what made it fatal is that the node's container runtime had <strong>no log rotation configured</strong> (<code>containerLogMaxSize</code> left at default and the older nodes still carrying a json-file driver with no <code>max-size</code>/<code>max-file</code>), so a single container log grew to 38&nbsp;GB. Restarting the deployment did not help because a new container starts a new log file while the old one is only deleted when the container object is garbage-collected.</p>
+<p><strong>Immediate fix (in this order).</strong> (1) Copy the last 50&nbsp;MB of the offending log to S3 for evidence. (2) Truncate, do not delete, the open file &mdash; <code>sudo truncate -s 0 /var/lib/docker/containers/&lt;id&gt;/&lt;id&gt;-json.log</code>; deleting it leaves the inode held by the runtime and reclaims nothing. (3) <code>kubectl -n payments scale deploy/checkout --replicas=0</code> only if truncation is not enough. (4) Fix the actual trigger: restore the NetworkPolicy egress rule to the gateway on port 4317, or set the SDK exporter to a local agent. (5) Uncordon and let evictions settle.</p>
+<p><strong>Long-term prevention.</strong> Set <code>containerLogMaxSize: 50Mi</code> and <code>containerLogMaxFiles: 3</code> in the kubelet config across every node group and verify on a fresh node. Put application logs on their own volume, or set <code>ephemeral-storage</code> requests and limits so a single pod cannot consume a node. Alert on disk at 75% with a 30-minute trend, not at 95%. Set the SDK log level for exporter internals to WARN. And make the telemetry pipeline itself a monitored dependency: a NetworkPolicy change that cuts the collector should fail a synthetic check in CI, not at 02:40.</p>
+
+<h5>Sample incident report (this is what you would write)</h5>
+<div class="box" style="--c:#64748b">
+<p><strong>INC-2026-1213-01 &mdash; Node disk exhaustion causing pod evictions (prod, ap-south-1)</strong></p>
+<p><strong>Summary.</strong> Between 02:12 and 03:25 IST on 13 Dec 2026, three of nine EKS worker nodes reached DiskPressure and evicted pods. Cause: unbounded container log growth from the checkout service after its OpenTelemetry exporter lost network access to the collector gateway. No customer transactions were lost; deploys were blocked for 73 minutes.</p>
+<p><strong>Impact.</strong> 14 pods evicted across 4 namespaces. Checkout ran at reduced replica count (3 of 6) for 41 minutes; p99 latency rose from 420&nbsp;ms to 1.9&nbsp;s. No failed payments recorded. CI deploys queued; 6 pipeline runs delayed.</p>
+<p><strong>Timeline (IST).</strong> 09 Dec 18:40 NetworkPolicy <code>default-deny-egress</code> applied in namespace <code>payments</code> (CR-4471), no egress rule for <code>otel-gateway:4317</code>. 13 Dec 02:12 first node crosses 90% disk. 02:40 page fires; on-call engineer acknowledges. 02:49 developer restarts checkout twice, no effect. 02:58 largest log file (38&nbsp;GB) identified. 03:04 log truncated after evidence copied to S3. 03:11 egress rule restored. 03:25 all nodes healthy, DiskPressure cleared. 03:40 incident closed.</p>
+<p><strong>Root cause.</strong> Missing kubelet container log rotation (<code>containerLogMaxSize</code> unset on the <code>ng-general-2024</code> node group) allowed one container's log to grow without bound. The trigger was a DEBUG-level retry log emitted per failed OTLP export, caused by CR-4471 blocking egress to the collector. Contributing factor: disk alert threshold set at 95%, leaving no lead time.</p>
+<p><strong>Resolution.</strong> Log file truncated in place; NetworkPolicy egress rule for the collector restored; nodes recovered without replacement.</p>
+<p><strong>Action items.</strong> (1) Set <code>containerLogMaxSize=50Mi</code>, <code>containerLogMaxFiles=3</code> on all node groups via Terraform &mdash; owner: Platform (S. Gandrath) &mdash; due 17 Dec. (2) Add disk-usage alert at 75% with 30-min trend &mdash; owner: Observability &mdash; due 16 Dec. (3) Add <code>ephemeral-storage</code> requests/limits to the top 20 deployments &mdash; owner: App teams via platform PR &mdash; due 31 Dec. (4) Add a synthetic OTLP export check to the NetworkPolicy change template &mdash; owner: Platform &mdash; due 23 Dec. (5) Set OTel exporter internal logging to WARN in the shared SDK config &mdash; owner: Platform &mdash; due 16 Dec.</p>
+<p><strong>Lessons.</strong> The monitoring system is a production dependency with its own failure modes. A default-deny policy is correct, but every default-deny needs a tested allow-list for the platform's own traffic.</p>
+</div>
+</details>
+
+<h5>Scenario B (senior level) &mdash; Network saturation and packet loss between AZs</h5>
+<p><strong>Environment.</strong> A payments API on EC2 behind an ALB in ap-south-1 (three AZs), talking to an Aurora PostgreSQL writer in AZ-a and to a self-hosted Kafka cluster spread across all three AZs. Nightly, a batch job replicates ~400&nbsp;GB to a reporting account.</p>
+<p><strong>Symptoms, 21:10 IST, every weeknight.</strong> API p99 rises from 300&nbsp;ms to 4&nbsp;s for roughly 40 minutes. Error rate stays under 0.5% &mdash; mostly timeouts, not 5xx from the app. CPU on the API instances is 22%. The database shows no slow queries.</p>
+<pre>$ ss -ti dst 10.0.3.44 | head
+ESTAB 0 0  10.0.1.12:51324  10.0.3.44:5432
+  cubic wscale:7,7 rto:412 rtt:187.4/42.1 ... retrans:0/1843 lost:12
+$ netstat -s | grep -iE 'retrans|collaps|prune'
+    1843 segments retransmitted
+    912 packets pruned from receive queue because of socket buffer overrun
+CloudWatch (EC2, m6i.large):  NetworkPacketsOut  spikes 21:08-21:52
+                              bw_out_allowance_exceeded  2.1M packets  (was 0 before 9 Dec)
+Kafka broker log: ISR shrink/expand for 6 partitions, 21:12 and 21:31
+</pre>
+<p><strong>Constraints:</strong> the batch job is a compliance requirement with a 23:00 deadline, instance type changes need a maintenance window, and the team that owns the batch job reports to a different manager.</p>
+<p><strong>Three guiding questions:</strong> (1) RTT is 187&nbsp;ms on a path that should be under 2&nbsp;ms &mdash; what does that tell you about where the queue is? (2) What single CloudWatch metric here is close to a smoking gun, and what does it mean physically? (3) How do you fix this tonight without an instance resize and without a fight with the other team?</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<pre># 1. Is loss on the path, or at the instance?
+mtr -rwzc 100 10.0.3.44          # within-VPC: loss should be 0 at every hop
+ethtool -S ens5 | grep -E 'exceeded|allowance'
+#   bw_out_allowance_exceeded: 2103441      <-- EC2 shaping, not the network
+#   pps_allowance_exceeded:    0
+#   conntrack_allowance_exceeded: 0
+
+# 2. Who is sending?
+sudo iftop -i ens5 -n -P -t -s 10
+sudo ss -tin | awk '/ESTAB/{print $5}' | cut -d: -f1 | sort | uniq -c | sort -rn | head
+
+# 3. Correlate with the batch window
+aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name NetworkOut \
+  --dimensions Name=InstanceId,Value=i-0abc --start-time 2026-12-12T15:00:00Z \
+  --end-time 2026-12-12T18:30:00Z --period 60 --statistics Average
+</pre>
+<p><strong>Root cause.</strong> The nightly replication job was moved on 9 Dec to run on the same Auto Scaling group as the API (someone "reused spare capacity" to save cost). <code>m6i.large</code> has a burst-based network allowance; the batch job exhausts the outbound bandwidth credit within minutes, after which the ENA driver <em>shapes</em> traffic. Shaping is not packet loss on the wire &mdash; it is queueing at the instance, which is exactly what a 187&nbsp;ms RTT on a sub-millisecond path means, and it is why <code>mtr</code> shows a clean path while the application times out. The Kafka ISR flapping and the database timeouts are both downstream symptoms of the same shaping, not independent faults. The <code>bw_out_allowance_exceeded</code> counter going from 0 to 2.1&nbsp;M on 9 Dec is the smoking gun.</p>
+<p><strong>Fix tonight (no resize, no fight).</strong> (1) Move the batch job off the API ASG onto its own instance &mdash; even a small one, because the point is isolation, not size. If that cannot happen tonight, (2) rate-limit the transfer: <code>aws s3 cp</code> honours <code>max_bandwidth</code> in the CLI config, or wrap the copy in <code>trickle</code>/<code>tc</code>. (3) Shift the start to 23:30 after agreeing with the owning team &mdash; bring the graph, not the complaint: "your job and our API share an ENA allowance; here is the counter". A graph ends these conversations in five minutes; an opinion does not.</p>
+<p><strong>Long-term prevention.</strong> Alarm on <code>bw_out_allowance_exceeded</code>, <code>pps_allowance_exceeded</code> and <code>conntrack_allowance_exceeded</code> &mdash; almost nobody does, and they explain a surprising share of "mystery latency". Give bulk data movement its own instances or an S3 gateway endpoint so it never touches the shared path. Codify the rule in the platform: latency-sensitive and throughput-heavy workloads do not share an ENA. Add the network allowance counters to the instance-type selection checklist, so "m6i.large is cheaper" is argued against a number.</p>
+
+<h5>Sample change record (what you file for the fix)</h5>
+<div class="box" style="--c:#64748b">
+<p><strong>CR-4498 &mdash; Separate nightly reporting replication from the payments API Auto Scaling group</strong></p>
+<p><strong>Requested by:</strong> Platform/SRE. <strong>Type:</strong> normal (standard window). <strong>Risk:</strong> medium. <strong>Window:</strong> 15 Dec 2026, 22:00&ndash;23:00 IST.</p>
+<p><strong>Reason.</strong> Since CR-4462 (9 Dec) the reporting replication runs on the payments API ASG. The job exhausts the EC2 outbound network allowance on <code>m6i.large</code>, causing instance-level traffic shaping. Effect: API p99 4&nbsp;s for ~40 minutes nightly, Kafka ISR flapping on 6 partitions. Evidence: <code>ethtool -S ens5</code> <code>bw_out_allowance_exceeded</code> 0 → 2.1M/night from 9 Dec; INC-2026-1211-03.</p>
+<p><strong>Change.</strong> Terraform: new single-instance ASG <code>reporting-batch</code> (<code>m6i.xlarge</code>, same subnets), job scheduled there via systemd timer at 22:30; remove the timer unit from the API launch template; add S3 gateway endpoint usage for the transfer.</p>
+<p><strong>Validation.</strong> After the first run: <code>bw_out_allowance_exceeded</code> remains 0 on API instances; API p99 stays below 500&nbsp;ms through the batch window; batch completes before 23:00; Kafka under-replicated partitions stays at 0.</p>
+<p><strong>Rollback.</strong> Re-enable the timer in the API launch template and roll the ASG (12 minutes). No data migration involved, so rollback is safe at any point.</p>
+<p><strong>Approvals.</strong> Payments engineering lead; Reporting team lead (job owner); Platform on-call. <strong>Communications.</strong> #payments-ops notice 24 h before and at completion.</p>
+<p><strong>Post-change action items.</strong> (1) CloudWatch alarms on all three ENA allowance counters, fleet-wide &mdash; owner: SRE &mdash; due 19 Dec. (2) Add "does this workload share an ENA with a latency-sensitive service?" to the workload placement checklist &mdash; owner: Platform &mdash; due 22 Dec.</p>
+</div>
+</details>
+<h4>4. INTERVIEW PRACTICE (AWS, scenario-based)</h4>
+
+<p><strong>Q1.</strong> "Our EC2 application needs to read from an S3 bucket in another AWS account, and that bucket is encrypted with a customer-managed KMS key. The developer says 'I gave the role s3:GetObject and it still says Access Denied.' What would you do?"</p>
+<details><summary>Show answer</summary>
+<p>I would stop guessing and walk the evaluation chain, because a cross-account encrypted read needs four separate allows, and the error message is the same for all of them.</p>
+<ol>
+<li><strong>Reproduce with the exact identity</strong> &mdash; not my own admin session: <code>aws sts assume-role</code> into the app's role, then <code>aws s3api get-object --bucket X --key Y out.bin --debug</code>. The debug output tells me whether the denial came from S3 or KMS, which halves the search immediately.</li>
+<li><strong>Check all four layers:</strong> (a) the identity policy on the EC2 role &mdash; <code>s3:GetObject</code> on <code>arn:aws:s3:::bucket/*</code>, and <code>kms:Decrypt</code> on the key ARN; (b) the bucket policy in the owning account must allow my role as principal; (c) the <strong>KMS key policy</strong> in the owning account must allow <code>kms:Decrypt</code> for my principal &mdash; this is the one people forget, because IAM alone cannot grant it; (d) any SCP or permissions boundary in my account.</li>
+<li><strong>Use the tools instead of trial and error:</strong> IAM policy simulator for the identity side, and CloudTrail in the <em>owning</em> account filtered on <code>errorCode=AccessDenied</code> &mdash; the event shows which service denied and which policy type was responsible.</li>
+<li><strong>Fix properly:</strong> add <code>kms:Decrypt</code> on the key policy scoped to my role ARN with a <code>kms:ViaService: s3.ap-south-1.amazonaws.com</code> condition, so the key cannot be used directly by a leaked credential. Set bucket ownership to BucketOwnerEnforced if objects are written cross-account, otherwise object ACLs bite you later.</li>
+<li><strong>Write it down</strong> &mdash; a four-line runbook entry, because this exact ticket returns every quarter.</li>
+</ol>
+<p><em>What the interviewer is checking:</em> whether you know that IAM, resource policy and KMS key policy are independent allows that AND together, and whether you debug with evidence (CloudTrail, STS as the real principal) rather than widening permissions until it works.</p>
+</details>
+
+<p><strong>Q2.</strong> "Traffic doubled at 19:00 and the service fell over even though the Auto Scaling group had capacity headroom and the target tracking policy was set to 50% CPU. What happened and what would you change?"</p>
+<details><summary>Show answer</summary>
+<p>Target tracking is a feedback loop with lag, and 'headroom' in instance count is not headroom in time. My reasoning order:</p>
+<ol>
+<li><strong>Measure the lag.</strong> Alarm evaluation (usually 3 minutes at 1-minute resolution) + scaling cooldown + instance boot + userdata/AMI pull + app warm-up + ELB health-check passes. I have seen that chain run to 8&ndash;11 minutes. If the traffic ramp is faster than that, you lose regardless of maximum capacity.</li>
+<li><strong>Check whether CPU was even the right signal.</strong> If the bottleneck is a database connection pool or an external API, CPU stays flat while latency explodes &mdash; and the ASG never scales. I would check <code>RequestCountPerTarget</code> and <code>TargetResponseTime</code> on the ALB against CPU.</li>
+<li><strong>Check what killed the instances:</strong> if health checks started failing during the ramp, the ASG replaces healthy-but-slow instances and makes it worse &mdash; the classic scaling death spiral. Health-check grace period and a <em>liveness</em> check that does not depend on the database are the fixes.</li>
+</ol>
+<p><strong>Changes I would make:</strong> scale on <code>RequestCountPerTarget</code> (a leading indicator) rather than CPU (a lagging one); add a scheduled scale-out before the known 19:00 peak, because predictable load should never be handled reactively; bake the AMI so boot time is 60 seconds not 6 minutes (or move to a warm pool); set the health-check grace period above real warm-up time; and add a step-scaling policy for the steep case alongside target tracking. Then test it &mdash; a load test that reproduces the ramp rate, not just the peak.</p>
+<p><em>What the interviewer is checking:</em> that you think in terms of time-to-capacity rather than capacity, and that you know predictable load is a scheduling problem, not an autoscaling problem.</p>
+</details>
+
+<p><strong>Q3.</strong> "Finance says the AWS bill rose 38% this month and nobody knows why. You have read access to the accounts. First 48 hours &mdash; what do you do?"</p>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Find the delta, not the total.</strong> Cost Explorer, group by service, compare month-on-month with a daily granularity. The shape tells you the class of problem: a step change on one date means a deploy or a config change; a steady ramp means growth or a leak; a spike-and-return means a batch job.</li>
+<li><strong>Drill one level at a time:</strong> service → usage type → linked account → resource (with Cost and Usage Report in Athena if tags are poor). Usage type is the most under-used field: it distinguishes <code>NatGateway-Bytes</code> from <code>DataTransfer-Out</code>, or <code>EBS:VolumeUsage.gp3</code> from <code>EBS:snapshots</code>.</li>
+<li><strong>Correlate with change history:</strong> CloudTrail for the date of the step, plus the deploy log and Terraform applies. In practice the top causes I have found are: cross-AZ or NAT gateway data transfer after a topology change, forgotten non-production environments, log/metric ingestion into an observability vendor, snapshot sprawl, and an unbounded Lambda/SQS retry loop.</li>
+<li><strong>Report in business terms within 48 hours</strong> even if the fix takes longer: "38% = ₹X. 60% of the increase is NAT gateway data transfer from the new EKS node group in AZ-c; 25% is OpenSearch storage from the tracing rollout; 15% is unexplained and I am still digging."</li>
+<li><strong>Then prevent:</strong> cost allocation tags enforced by policy, AWS Budgets with anomaly detection, and a monthly 30-minute cost review with the owning teams. Do not start by deleting things &mdash; a cost incident that causes an availability incident ends your credibility.</li>
+</ol>
+<p><em>What the interviewer is checking:</em> structured drill-down, awareness that data transfer and observability are the usual culprits, and whether you can report to finance in money and percentages rather than in resource IDs.</p>
+</details>
+
+<h4>5. INDUSTRY PULSE</h4>
+
+<p><strong>Incident 1 &mdash; GitHub Actions disruption, 7 Dec 2026 (event and publication same day).</strong> <span class="tag ok">Confirmed</span> GitHub's status page records a critical incident from 19:29 to 20:09 UTC on 7 Dec 2026. The final update states that "a database routing component that Actions uses to create workflow runs stalled and left database transactions open". Reported impact: <strong>13.82% of workflow runs were delayed and 0.06% failed</strong>. Source: <a href="https://stspg.io/cnznxb68y8n8">GitHub status incident 53t083fsgv4t</a>.</p>
+<ul>
+<li><strong>Root cause pattern:</strong> a stalled component holding open transactions. Open transactions in Postgres/MySQL block vacuum/purge and hold locks, so a stall in one small routing service degrades the database for everyone using it &mdash; a textbook shared-fate failure.</li>
+<li><strong>Prevention to copy:</strong> statement and idle-in-transaction timeouts (<code>idle_in_transaction_session_timeout</code>, <code>statement_timeout</code>) set at the database, not trusted to the application; alerting on longest-running transaction age; and circuit breakers so a stalled dependency sheds load rather than queueing.</li>
+<li><strong>Lesson for you:</strong> when CI is slow, your first question should not be "is the runner pool full" but "what is CI's database doing". Note also what good disclosure looks like &mdash; a percentage of affected runs, not the word "some".</li>
+</ul>
+<p>Related and worth reading the same week: <span class="tag ok">Confirmed</span> a separate critical GitHub incident on 10 Dec 2026 (17:16&ndash;17:32 UTC) where "an update to tools on our database servers was redeployed several times in a short period", with <strong>1.7% of requests to GitHub.com returning errors</strong> (<a href="https://stspg.io/63dlnl09zxzw">incident 07jlls0lbzmr</a>). Two database-adjacent incidents in four days at one of the most mature engineering organisations on earth &mdash; a useful antidote to the idea that your team is uniquely bad at this.</p>
+
+<p><strong>Incident 2 &mdash; Cloudflare SSL certificate provisioning delays, 10 Dec 2026.</strong> <span class="tag ok">Confirmed</span> Cloudflare's status page opened an incident at 11:53 UTC on 10 Dec 2026, stating it was "investigating delays in provisioning SSL certificates specific to Google. New SSL certificate provisioning is taking up to 120 minutes. SSL certificates already in production remain unaffected". Identified at 12:42 UTC, resolved 16:33 UTC. Source: <a href="https://www.cloudflarestatus.com/incidents/xgmf2gi54roi">Cloudflare status incident xgmf2gi54roi</a>. <span class="tag bad">Unverified</span> no public root-cause write-up had been published at the time of writing.</p>
+<ul>
+<li><strong>Impact shape:</strong> nothing broke for existing traffic &mdash; only <em>new</em> certificate issuance was slow. That is the best kind of degradation, and it is a design choice: the issuance control plane is separated from the serving data plane.</li>
+<li><strong>Prevention to copy:</strong> never let certificate renewal be a just-in-time operation. Renew at 30 days remaining, alert at 21, page at 14. If your automation depends on a third-party CA or a partner's provisioning path, a two-hour delay must be a non-event.</li>
+<li><strong>Lesson for you:</strong> ask of your own systems, "which control-plane operations are on the critical path for serving traffic?" Certificate issuance, secret rotation, image pulls and DNS changes are the four that most often turn a vendor's slow day into your outage.</li>
+</ul>
+<p><strong>Context worth knowing:</strong> <span class="tag ok">Confirmed</span> Cloudflare's own close-out post on its "Code Orange: Fail Small" programme (published 1 May 2026) describes the shared failure mode behind its November and December 2025 outages as "code that assumed inputs would always be valid, with no graceful degradation when that assumption broke", and the remedies as gradual, health-mediated configuration rollout with automated rollback, plus explicit per-case decisions about whether a component should fail stale, fail open or fail closed. <a href="https://blog.cloudflare.com/code-orange-fail-small-complete/">Cloudflare: Code Orange, Fail Small</a>. "Fail stale &mdash; keep the last known good configuration" is the single most portable idea there; apply it to your own config loaders this month.</p>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> Configuration is treated as a deployment artefact: staged rollout, health gates, automatic rollback, last-known-good fallback. Teams increasingly ask in interviews how you would roll back a <em>config</em> change, not just a code change &mdash; the pattern Cloudflare documents above is becoming the expected answer.</li>
+<li><span class="tag info">Direction</span> Public incident write-ups now carry percentages and timestamps (see both GitHub incidents above). The equivalent expectation internally is that you can state impact numerically &mdash; "13.8% of runs delayed for 40 minutes" &mdash; rather than "some users affected".</li>
+<li><span class="tag info">Direction</span> Credential posture is a hiring filter: OIDC federation for CI, short-lived or dynamic database credentials, no long-lived cloud access keys. If your CV still implies static keys in Jenkins, that is a visible gap at the senior level.</li>
+</ul>
+
+<h4>6. AIOPS &mdash; predictive infrastructure monitoring</h4>
+<p><strong>Where AI genuinely helps.</strong> Not in replacing thresholds, but in two narrow jobs: (a) <em>forecasting</em> a slow-moving resource to the point where it crosses a limit &mdash; disk fill, certificate expiry, IP exhaustion in a subnet, database connection growth, quota consumption; and (b) <em>seasonality-aware anomaly detection</em>, where a flat threshold is wrong because Monday 10:00 does not look like Sunday 03:00. Scenario A today is exactly the first case: a linear fill that was perfectly predictable six hours before it paged anyone.</p>
+<p>The honest version is that most of this value comes from plain statistics, not an LLM. Prometheus gives you the forecast for free:</p>
+<pre># Will the root filesystem fill within 6 hours? (alert long before 95%)
+predict_linear(node_filesystem_avail_bytes{mountpoint="/"}[2h], 6*3600) &lt; 0
+# Seasonality-aware: today's rate vs the same hour last week
+rate(http_requests_total[10m])
+  / (rate(http_requests_total[10m] offset 1w) + 1) &gt; 3</pre>
+<p><strong>Where an LLM adds something:</strong> turning a set of forecasts into a prioritised, human-readable weekly risk note. One concrete prompt:</p>
+<pre>You are assisting an SRE. Input: a JSON list of capacity forecasts, each with
+{resource, current_value, limit, predicted_breach_time, confidence, owning_team}.
+Task: (1) rank by predicted_breach_time, (2) for each of the top 5, write one
+sentence stating what breaks when the limit is hit and the cheapest mitigation,
+(3) flag any resource whose confidence is below 0.7 as "needs manual review".
+Rules: use only the fields provided; do not invent resources, numbers or owners;
+output a markdown table and nothing else.</pre>
+<p><strong>Risks and guardrails.</strong> Forecasts on bursty series produce confident nonsense &mdash; <code>predict_linear</code> on a sawtooth log volume will promise a breach that never comes, and three false pages train your team to ignore the real one. Never let a prediction trigger an automatic destructive action (deleting logs, resizing a volume down, terminating instances); predictions open tickets, humans approve changes. Keep the model's input free of secrets and customer data. And always show the engineer the underlying series next to the prediction &mdash; an alert that cannot be verified in five seconds will be muted.</p>
+
+<h4>7. LAB CHECKLIST</h4>
+<pre>[ ] Run the OTel Collector locally with an OTLP receiver and debug exporter
+[ ] Send a span by hand with curl; confirm service.name appears
+[ ] Send a second span with the same traceId + parentSpanId; explain why it is one trace
+[ ] Read the collector's own metrics on :8888 and find the batch processor counters
+[ ] Write the 10-line team tracing standard (mandatory/banned attributes, sampling, owner)
+[ ] Start dev-mode Vault; enable the database secrets engine against local Postgres
+[ ] Issue a dynamic credential; see the generated user in psql \du
+[ ] Revoke the lease; confirm the user is dropped
+[ ] Audit one repo + one pipeline: list every secret and its ladder level (1-5)
+[ ] Pick the single worst secret and write the one-line plan to move it up a level
+[ ] Scenario A: write your own answer before opening the solution
+[ ] Scenario B: compute the time-to-capacity chain for one of your own ASGs
+[ ] Weekend assessment: take the 10-question self-test and score it honestly</pre>
+
+<h4>8. CAREER &mdash; how seniors approach production problems</h4>
+<p>There is a visible difference between how you and a good senior behave in the first ten minutes of an incident, and it is not knowledge. It is sequencing.</p>
+<p><strong>A senior stabilises before diagnosing.</strong> The question at minute one is never "why" &mdash; it is "what is the fastest action that reduces customer pain, and is it reversible?" Roll back, scale out, fail over, shed load, disable the feature flag. Curiosity is expensive during an incident; satisfy it afterwards, in the postmortem, where it belongs. You saw this in Scenario A: copy the evidence, truncate, restore, and only then explain.</p>
+<p><strong>A senior forms a hypothesis and tries to kill it.</strong> Juniors collect facts until a pattern appears; seniors say out loud "I think the batch job is saturating the ENA &mdash; if I am right, <code>bw_out_allowance_exceeded</code> is non-zero and <code>mtr</code> shows zero loss. If both are not true, I am wrong." That sentence does three things: it is falsifiable, it tells everyone else what to check, and it makes being wrong cheap. Debugging is not a search, it is a sequence of bets, and the skill is making each bet eliminate half the space.</p>
+<p><strong>A senior narrates.</strong> Every 15 minutes, in the channel: what we know, what we have tried, what we are trying next, what we need. Not because process demands it, but because an incident is a coordination problem as much as a technical one, and the person with the context in their head is a single point of failure. The moment you can hand the incident to someone else without a ten-minute briefing, you are operating at senior level.</p>
+<p><strong>A senior respects the blast radius of the fix.</strong> The most damaging incidents I have seen were not caused by the original fault; they were caused by the remediation &mdash; a cache flush at peak, a "quick" index rebuild, a restart of all replicas at once. Before any action: what breaks if this is wrong, and how do I undo it? If you cannot answer the second, you are not ready to run the command.</p>
+<p><strong>And a senior protects the people.</strong> They stop the heroics at hour four, hand over cleanly, and in the postmortem attack the system, never the engineer who typed the command. Blameless is not kindness; it is the only way to get the truth, and without the truth you fix nothing.</p>
+<p><strong>Say it like this (to a manager or CTO):</strong> "During the incident my priority was recovery, not diagnosis &mdash; we restored service in 23 minutes and I kept the evidence so the root cause analysis would still be possible. The permanent fix is four action items with owners and dates; two of them are done."</p>
+<p><strong>Skill-gap action for today (15 minutes):</strong> take the last incident you were part of and write the one sentence you <em>should</em> have said at minute one: the falsifiable hypothesis. If you cannot write it even now, with hindsight, that is the gap to train &mdash; and today's two scenarios are the training.</p>
+
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS</h4>
+
+<h5>(a) Quick recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>Command or config</th><th>Official doc</th></tr>
+<tr><td><span class="og-linux"></span> Linux and shell</td><td>Deleting an open log file frees nothing; truncate it instead.</td><td><code>truncate -s 0 /var/log/app.log</code></td><td><a href="https://man7.org/linux/man-pages/man1/truncate.1.html">truncate(1)</a></td></tr>
+<tr><td><span class="og-git"></span> Git/GitHub</td><td>A secret in history survives a later delete commit; rewrite or rotate.</td><td><code>git log -p -S'AKIA' --all</code></td><td><a href="https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning">Secret scanning</a></td></tr>
+<tr><td><span class="og-jenkins"></span> Jenkins</td><td>Credentials bound in a step are masked in logs; built strings are not.</td><td><code>withCredentials([string(credentialsId:'t',variable:'T')]) { ... }</code></td><td><a href="https://www.jenkins.io/doc/book/pipeline/jenkinsfile/#handling-credentials">Handling credentials</a></td></tr>
+<tr><td><span class="og-githubactions"></span> CI/CD</td><td>OIDC removes static cloud keys from runners entirely.</td><td><code>permissions: {id-token: write, contents: read}</code></td><td><a href="https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect">Actions OIDC</a></td></tr>
+<tr><td><span class="og-docker"></span> Docker</td><td>Without log driver limits, one container log can fill the host disk.</td><td><code>--log-opt max-size=50m --log-opt max-file=3</code></td><td><a href="https://docs.docker.com/engine/logging/configure/">Configure logging drivers</a></td></tr>
+<tr><td><span class="og-kubernetes"></span> Kubernetes</td><td>Kubelet rotates container logs; defaults may be too generous for small disks.</td><td><code>containerLogMaxSize: 50Mi</code></td><td><a href="https://kubernetes.io/docs/concepts/cluster-administration/logging/">Cluster logging architecture</a></td></tr>
+<tr><td><span class="og-terraform"></span> Terraform</td><td>Any secret you pass to a resource is stored in plain text in state.</td><td><code>terraform state pull | jq '.resources[].type'</code></td><td><a href="https://developer.hashicorp.com/terraform/language/state/sensitive-data">Sensitive data in state</a></td></tr>
+<tr><td><span class="og-aws"></span> AWS</td><td>ENA allowance counters explain latency that looks like network loss.</td><td><code>ethtool -S ens5 | grep allowance</code></td><td><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-network-performance-ena.html">ENA network performance metrics</a></td></tr>
+<tr><td><span class="og-azure"></span> Azure</td><td>Key Vault soft-delete and purge protection stop an irreversible delete.</td><td><code>az keyvault update -n kv --enable-purge-protection true</code></td><td><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview">Key Vault soft delete</a></td></tr>
+<tr><td><span class="og-gcp"></span> GCP</td><td>Workload Identity Federation lets external CI get GCP tokens without keys.</td><td><code>gcloud iam workload-identity-pools create ci --location=global</code></td><td><a href="https://cloud.google.com/iam/docs/workload-identity-federation">Workload Identity Federation</a></td></tr>
+<tr><td><span class="og-ansible"></span> Ansible</td><td>Lookups run on the controller, so Vault lookups need controller credentials.</td><td><code>{{ lookup('community.hashi_vault.vault_kv2_get','app') }}</code></td><td><a href="https://docs.ansible.com/ansible/latest/collections/community/hashi_vault/">community.hashi_vault</a></td></tr>
+<tr><td><span class="og-prometheus"></span> Prometheus/Grafana</td><td><code>predict_linear</code> turns a capacity alert into a lead-time alert.</td><td><code>predict_linear(node_filesystem_avail_bytes[2h], 21600) &lt; 0</code></td><td><a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#predict_linear">predict_linear</a></td></tr>
+<tr><td><span class="og-elastic"></span> ELK/OpenSearch</td><td>ILM moves indices through hot/warm/cold and deletes them on schedule.</td><td><code>PUT _ilm/policy/logs {"policy":{"phases":{"delete":{"min_age":"30d"}}}}</code></td><td><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/index-lifecycle-management.html">Index lifecycle management</a></td></tr>
+<tr><td><span class="og-python"></span> Python</td><td>boto3 refreshes assumed-role credentials automatically; do not cache keys.</td><td><code>boto3.Session(profile_name='prod').client('s3')</code></td><td><a href="https://boto3.amazonaws.com/v1/documentation/api/latest/guide/credentials.html">boto3 credentials</a></td></tr>
+<tr><td><span class="og-argocd"></span> GitOps</td><td>Never commit plaintext secrets to the GitOps repo; reference a store instead.</td><td><code>kind: ExternalSecret</code></td><td><a href="https://external-secrets.io/latest/introduction/overview/">External Secrets Operator</a></td></tr>
+<tr><td><span class="og-trivy"></span> DevSecOps</td><td>Scan for secrets as well as CVEs; leaked keys outrank most CVEs.</td><td><code>trivy fs --scanners secret,vuln .</code></td><td><a href="https://trivy.dev/latest/docs/scanner/secret/">Trivy secret scanning</a></td></tr>
+<tr><td><span class="og-grafana"></span> SRE (SLI/SLO)</td><td>Your telemetry pipeline needs its own SLO; blind is an outage too.</td><td><code>up{job="otel-collector"} == 1</code></td><td><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE: SLOs</a></td></tr>
+<tr><td><span class="og-aws"></span> FinOps/Platform</td><td>Observability ingest is often the third-largest bill line; sample on purpose.</td><td><code>tail_sampling: {policies: [...]}</code></td><td><a href="https://opentelemetry.io/docs/collector/configuration/">Collector configuration</a></td></tr>
+<tr><td><span class="og-openai"></span> AI in DevOps</td><td>Give the model forecasts and logs, never the credentials they describe.</td><td><code>trivy fs --scanners secret . &amp;&amp; redact | llm</code></td><td><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks</h5>
+<h5>TOOL: DevSecOps &mdash; shifting secrets detection left and right</h5>
+<p><strong>What it is:</strong> putting security checks into the same pipeline that builds and deploys, so findings arrive as build feedback rather than as an audit report. <strong>Why it matters:</strong> a leaked credential is exploited in minutes; a CVE in a container that never faces the internet may not matter for weeks. Ranking by exploitability, not by CVSS, is what separates a useful programme from alert fatigue. <strong>How it works:</strong></p>
+<pre>commit ─▶ pre-commit (gitleaks) ─▶ CI: SCA + secret scan + SBOM
+   │                                     │ fail on: any secret, CVSS>=7 reachable
+   └── push protection (platform) ◀──────┘
+deploy ─▶ admission policy: signed image only ─▶ runtime: rotate on detection</pre>
+<p>Note the right-hand side: detection without <em>rotation</em> is not remediation. The moment a secret is found, the clock that matters is time-to-revoke, not time-to-fix-the-commit. <strong>AI prompt:</strong> "Here is a gitleaks JSON report and the repo's file list. For each finding, state the credential type, which system it grants access to, and the exact revocation command for that provider. Do not print the secret values."</p>
+
+<h5>TOOL: SRE &mdash; error budget policy, not just error budget</h5>
+<p><strong>What it is:</strong> the written agreement about what <em>happens</em> when the budget is spent &mdash; e.g. feature freeze until the service is back within SLO. <strong>Why it matters:</strong> an SLO without a policy is a dashboard; an SLO with a policy is a decision-making tool that ends the "ship vs stabilise" argument before it starts, because the rule was agreed when nobody was angry. <strong>How it works:</strong></p>
+<pre>SLO 99.9% / 30d  ⇒ budget = 43m 12s
+burn rate = (observed error ratio) / (1 - SLO)
+ 14.4x over 1h  → page   (2% of budget in an hour)
+ 6x over 6h     → ticket
+ budget < 0     → policy triggers: freeze features, fix reliability</pre>
+<p>Multi-window, multi-burn-rate alerts are what stop both false pages and slow leaks. <strong>AI prompt:</strong> "Given this 30-day availability series and a 99.9% SLO, compute the remaining error budget, the current burn rate over 1h and 6h windows, and state whether the error budget policy should trigger. Show the arithmetic."</p>
+
+<h5>TOOL: FinOps and platform engineering &mdash; making the cheap path the easy path</h5>
+<p><strong>What it is:</strong> encoding cost decisions into the platform's defaults (golden paths, templates, modules) instead of asking engineers to be frugal. <strong>Why it matters:</strong> cost is a design property. A Terraform module that defaults to one NAT gateway per AZ quietly commits the company to a recurring bill that no amount of later "optimisation" recovers. <strong>How it works:</strong></p>
+<pre>golden module  ─▶ defaults: gp3 not io2, 1 NAT in dev, 7-day log retention,
+                  required tags: owner, env, cost-centre
+   │
+   └─▶ policy gate (OPA/Sentinel): deny untagged resources
+          └─▶ showback: weekly cost per team, in the team's own channel</pre>
+<p>Showback beats chargeback early on: teams change behaviour when they can see their number, long before anyone bills them for it. <strong>AI prompt:</strong> "Given this Terraform plan JSON, list every resource that will incur recurring cost, estimate monthly cost with the assumptions stated explicitly, and flag any resource missing the owner or cost-centre tag."</p>
+
+<h5>Recap questions</h5>
+<p><strong>Q1.</strong> Your trace for a single checkout appears as two separate traces in the backend. Name two likely causes.</p>
+<details><summary>Show answer</summary><p>(1) Context propagation is broken at a hop &mdash; a proxy, gateway or message queue is not forwarding the W3C <code>traceparent</code> header, or an async worker did not carry the context across threads. (2) The two services use different propagators (e.g. one on B3, one on W3C) so the incoming header is ignored and a new root span is started. A third, less common cause: tail sampling with spans of one trace landing on different collector instances, so each sees a partial trace &mdash; fixed by load-balancing by trace ID.</p></details>
+<p><strong>Q2.</strong> Why is a dynamic database credential with a 1-hour TTL safer than a perfectly scoped static one, even if both have identical permissions?</p>
+<details><summary>Show answer</summary><p>Because the risk is not only "what can it do" but "for how long, and can I prove it is gone". A static credential leaked into a log, a laptop backup or an image layer stays valid until someone notices and rotates it &mdash; and rotation requires finding and restarting every consumer. A dynamic credential expires by itself, is unique per consumer (so audit logs tell you exactly which workload acted), and can be revoked centrally with one lease revoke that actually drops the database user. Short lifetime converts an unbounded incident into a bounded one.</p></details>
+<p><strong>Q3.</strong> On an EC2 instance, <code>mtr</code> shows zero packet loss to the database but the application sees 4-second responses and <code>ss -ti</code> shows a 187&nbsp;ms RTT. What is the most likely explanation, and which counter confirms it?</p>
+<details><summary>Show answer</summary><p>Instance-level traffic shaping, not network loss: the instance has exhausted its EC2 network allowance, so packets queue in the driver rather than being dropped on the wire &mdash; which is why ICMP from <code>mtr</code> looks clean while TCP latency explodes. Confirm with <code>ethtool -S ens5 | grep allowance</code> and look for non-zero <code>bw_in/out_allowance_exceeded</code>, <code>pps_allowance_exceeded</code> or <code>conntrack_allowance_exceeded</code>. The fix is workload isolation or a larger instance class, not a network change.</p></details>
+
+<h4>10. AI PRO &mdash; agent architectures: planner/executor, multi-agent and memory</h4>
+<p><strong>The first decision is whether you need an agent at all.</strong> Anthropic's engineering guidance draws the line clearly: <em>workflows</em> orchestrate LLM calls along predefined code paths, while <em>agents</em> let the model direct its own process and tool use. Workflows win whenever the task decomposes predictably &mdash; they are cheaper, testable and debuggable. Agents earn their cost only when the number of steps cannot be known in advance and the environment gives real feedback. <span class="tag ok">Confirmed</span> <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic: Building effective AI agents</a>.</p>
+<p><strong>The core loop</strong> is small: observe → decide → act → observe. The architecture is everything around it.</p>
+<pre> ┌───────── planner ─────────┐        plan = ordered list of steps
+ │ decompose goal → steps    │        (produced once, or re-planned
+ └───────────┬───────────────┘         when an executor step fails)
+             ▼
+   ┌──── executor loop ────┐   tools: read_metrics, run_query, open_ticket
+   │ pick tool → call → observe → judge │
+   └────────┬──────────────┘
+            ▼
+   memory: scratchpad (this run) | episodic (past runs) | semantic (retrieved docs)
+            ▼
+   verifier: does the result satisfy the acceptance check?  → stop or re-plan</pre>
+<p><strong>Separating planner from executor</strong> buys you three things: you can use a stronger, slower model for planning and a cheaper one for the many execution steps; you can show the plan to a human for approval before anything is executed (essential for anything touching infrastructure); and you can retry a failed step without re-deriving the whole plan. The cost is a new failure mode &mdash; a plan written against a stale view of the world, executed faithfully into a wall. The mitigation is a cheap re-plan trigger: if two consecutive steps fail, discard the plan rather than patching it.</p>
+<p><strong>Multi-agent</strong> (an orchestrator delegating to subagents with their own context windows) is genuinely useful for parallel, independent research or review tasks where each subagent returns a small summary. It is usually the wrong choice for anything that must share mutable state, because subagents cannot see each other's work and will duplicate or contradict it. Rule of thumb: parallelise reading, serialise writing.</p>
+<p><strong>Memory</strong> is where most production agents fail quietly. Three kinds, with different risks: the <em>scratchpad</em> (this run's history) grows until it crowds out the instructions &mdash; compact it with a summary step rather than letting it truncate silently; <em>episodic</em> memory of past runs poisons future ones if a wrong conclusion is ever written down &mdash; store observations, not conclusions, and timestamp everything; <em>semantic</em> memory (retrieval) is the injection surface, because any document the agent reads can contain instructions.</p>
+<pre># Minimal shape: plan approved by a human, executor with an allow-list
+plan = planner(goal, tools=TOOL_SPECS)            # strong model, no side effects
+if plan.touches_production: require_human_approval(plan)
+for step in plan.steps:
+    if step.tool not in ALLOWED_TOOLS: raise PolicyError
+    obs = run(step)                               # idempotent, keyed by step.id
+    if obs.failed and (fails := fails+1) >= 2: plan = planner(goal, context=obs)
+</pre>
+<p><strong>Evaluation, security, cost.</strong> Evaluate on trajectories, not just final answers: step count, tool-error rate, cost per solved task, and the rate of unsafe tool calls blocked by policy. Keep every tool idempotent and keyed, because retries are inevitable. Treat all tool output as untrusted input &mdash; an agent reading a web page or a log line is reading attacker-controllable text, so instructions in that text must never be able to escalate the tool allow-list. For cost, the dominant term is tokens re-sent each loop iteration: cache the stable prefix (system prompt and tool definitions), and cap the loop with a hard step and spend budget. An agent without a budget cap is an incident waiting to be filed.</p>
+<h4>11. WEEKEND LEARNING AND ASSESSMENT (Sunday)</h4>
+
+<h5>Weekly revision &mdash; what you covered 8&ndash;13 Dec</h5>
+<ul>
+<li><strong>Configuration management (Ansible):</strong> idempotency, check mode, handlers vs tasks, rolling runs with <code>serial</code>, <code>no_log</code> and Vault for secrets. Core idea: a run that reports "changed" every time is hiding drift, not fixing it.</li>
+<li><strong>Metrics (Prometheus and Grafana):</strong> pull model, labels and cardinality, recording rules, alert routing. Core idea: alert on symptoms customers feel, not on every resource that moves.</li>
+<li><strong>Logging (ELK/OpenSearch) and Python automation:</strong> parsing pipelines, index lifecycle, retention as a cost decision; boto3 and scripts that are safe to re-run.</li>
+<li><strong>GitOps (Argo CD, Helm) and DevSecOps:</strong> Git as the source of truth, drift detection, prune as a weapon that fires both ways; scanning, SBOM, signing, admission policy.</li>
+<li><strong>Cloud security and SRE:</strong> IAM policy evaluation order, KMS key policies, VPC endpoints and conditions; SLI/SLO, error budgets and burn-rate alerting.</li>
+<li><strong>FinOps and platform engineering:</strong> cost as a design property, golden paths, showback, tagging enforced by policy.</li>
+<li><strong>Today:</strong> OpenTelemetry and distributed tracing (context propagation, head vs tail sampling, agent/gateway collector topology) and secrets management (the five-rung ladder, workload identity, dynamic credentials, revocation).</li>
+<li><strong>The thread connecting all of it:</strong> every one of these tools answers "what is true in production, who changed it, and what did it cost". You now have a dedicated class on all 18 tools; from here the work is depth and judgement, not coverage.</li>
+</ul>
+
+<h5>Interview questions with detailed answers (9)</h5>
+<p><strong>1. What is the difference between metrics, logs and traces, and when is a trace the wrong tool?</strong></p>
+<details><summary>Show answer</summary><p>Metrics are cheap aggregates over time and are what you alert on; logs are per-event detail and are what you read during diagnosis; traces are causal trees across services and are what you use to find <em>where</em> latency or errors originate in a distributed call. A trace is the wrong tool for a single-process monolith (a profiler is better), for batch jobs with no request boundary, and for anything you need statistically &mdash; because sampling means a trace is an example, not a measurement. Never compute an SLI from sampled traces; compute it from metrics and use traces to explain the metric.</p></details>
+
+<p><strong>2. Explain head sampling versus tail sampling and the operational cost of each.</strong></p>
+<details><summary>Show answer</summary><p>Head sampling decides at the root span (keep 5% of traces) and propagates the decision in trace flags, so traces stay whole and cost is predictable; the flaw is that the rare error or slow request is probably discarded. Tail sampling buffers all spans of a trace at a collector until the trace is complete (or a timeout elapses), then applies policies &mdash; keep all errors, all traces slower than N ms, plus a probabilistic baseline. Operational cost: the collector must hold spans in memory for the decision window (so memory sizing and a <code>memory_limiter</code> matter), and every span of a trace must reach the same collector instance, which requires a load-balancing exporter that hashes on trace ID in front of the tail-sampling tier. Tail sampling is strictly better for debugging and strictly more work to run.</p></details>
+
+<p><strong>3. Why is a Kubernetes Secret not "secure", and what would you add?</strong></p>
+<details><summary>Show answer</summary><p>By default a Secret is base64-encoded, not encrypted, and is stored in etcd; anyone with read access to Secrets in the namespace, or to an etcd backup, has the plaintext. Additions, in order of value: encryption at rest for etcd (KMS provider), tight RBAC so no broad <code>get secrets</code> at cluster scope, no secrets in environment variables of pods that dump env on crash, sourcing values from an external store via the External Secrets Operator or a CSI driver so Git never holds them, short rotation with a verified consumer reload, and audit logging on Secret reads. The strategic answer is to prefer workload identity so there is no stored secret to protect at all.</p></details>
+
+<p><strong>4. A teammate proposes putting the database password in a Terraform variable marked <code>sensitive</code>. What do you say?</strong></p>
+<details><summary>Show answer</summary><p>That <code>sensitive = true</code> only redacts it from CLI output and plan rendering &mdash; the value is still written in plain text into the state file, and state is read by everyone who can run <code>terraform plan</code>. So: the state backend must be encrypted, versioned and access-controlled (S3 with KMS and a locking mechanism), state must never be in Git, and ideally Terraform should not hold the password at all &mdash; let it create the database with a generated password written directly to a secret store, or let the application fetch dynamic credentials at runtime so no long-lived password exists. I would also point out that <code>terraform state pull</code> by any engineer with plan rights is a realistic exfiltration path that nobody logs.</p></details>
+
+<p><strong>5. What is an error budget policy and why does it matter more than the SLO number?</strong></p>
+<details><summary>Show answer</summary><p>The SLO is a target; the error budget is the allowed failure (1 - SLO over the window); the <em>policy</em> is the pre-agreed consequence when the budget is exhausted &mdash; typically feature work stops and reliability work takes priority until the service is back inside SLO. It matters more than the number because the number alone changes no behaviour. The policy converts reliability from an opinion fight during a stressful week into a rule agreed in a calm one, and it gives the team air cover to refuse a risky release. A good policy also states who can override it and how that override is recorded.</p></details>
+
+<p><strong>6. How do you decide what to alert on?</strong></p>
+<details><summary>Show answer</summary><p>Alert on symptoms that map to user pain and to an SLO: availability, latency, error rate, and queue age or data freshness for asynchronous systems. Each page must be actionable, urgent and novel &mdash; if the responder's action is "acknowledge and wait", it should be a ticket, not a page. Use multi-window, multi-burn-rate alerting so a fast burn pages and a slow leak files a ticket. Everything else &mdash; CPU, memory, disk &mdash; is diagnostic context, with two exceptions worth paging on because they are predictable and fatal: capacity forecasts (disk, certificates, quotas, IP exhaustion) and the health of the monitoring system itself.</p></details>
+
+<p><strong>7. Argo CD shows an application as <code>OutOfSync</code> but the cluster looks correct. Causes?</strong></p>
+<details><summary>Show answer</summary><p>Common causes: a mutating admission webhook or a controller (HPA, service mesh injector, cloud load-balancer controller) adds fields after apply, so live state differs from Git &mdash; fix with <code>ignoreDifferences</code> on those paths; defaulted fields the API server fills in; a Helm chart whose rendered output is not deterministic (timestamps, random values); CRDs applied by a different tool; or a manual <code>kubectl edit</code> that someone made during an incident and never reverted. The discipline point: investigate before enabling auto-sync with prune, because auto-prune against a misrendered manifest deletes live resources &mdash; that is one of the most common self-inflicted GitOps outages.</p></details>
+
+<p><strong>8. Walk me through how a pod in Kubernetes gets a database credential, with no static secret anywhere.</strong></p>
+<details><summary>Show answer</summary><p>The pod's ServiceAccount gets a projected token with an audience bound to the secret store. At start-up (or via an injector sidecar / CSI driver), the workload presents that JWT to Vault's Kubernetes auth method; Vault verifies it against the cluster's TokenReview API or public JWKS and checks the role's bound service account name and namespace. Vault returns a short-lived token with a policy allowing one path. The workload then reads <code>database/creds/&lt;role&gt;</code>; Vault connects to the database with its own admin credential and runs the creation statement, producing a unique user with a TTL. The app uses it, renews the lease while alive, and on expiry or revocation the user is dropped. No long-lived secret is stored anywhere; the only trusted thing is the platform's identity. On AWS the equivalent is IRSA/Pod Identity to an IAM role, with RDS IAM authentication.</p></details>
+
+<p><strong>9. Your observability bill tripled after a tracing rollout. What do you do?</strong></p>
+<details><summary>Show answer</summary><p>First measure where the money goes: ingest volume by service, by signal and by attribute cardinality &mdash; usually two or three services and one or two attributes dominate. Then act in order of least harm: remove high-cardinality attributes (user ID, full URL, request body size per span), turn off auto-instrumentation for noisy internal libraries, and move from a high head-sampling rate to tail sampling that keeps 100% of errors and slow traces plus a small baseline. Shorten retention for raw traces while keeping aggregated metrics longer &mdash; most trace value decays within days. Finally set a budget alert on ingest and make each team's ingest visible to that team; showback fixes this faster than any central effort. Do not fix it by disabling tracing on the service you most need it for.</p></details>
+
+<h5>Scenario exercises (2)</h5>
+<p><strong>Exercise 1.</strong> Argo CD reports every application as <code>Unknown</code>, no syncs have happened for 9 hours, and the repo-server pod logs show <code>x509: certificate signed by unknown authority</code> when reaching your internal Git server. Developers can clone the same repo from laptops. Nothing was deployed to Argo CD in that window. What is going on and how do you fix it?</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong> Confirm the scope: <code>kubectl -n argocd get applications -o wide</code> (all Unknown, so it is Argo CD, not one app). Check the repo-server: <code>kubectl -n argocd logs deploy/argocd-repo-server --tail=100</code>. Reproduce from inside the pod: <code>kubectl -n argocd exec deploy/argocd-repo-server -- sh -c 'echo | openssl s_client -connect git.internal:443 2>/dev/null | openssl x509 -noout -dates -issuer'</code>. Compare the issuer with what laptops trust (<code>openssl s_client</code> from your machine).</p>
+<p><strong>Root cause.</strong> The internal Git server's certificate was renewed by a different team, and the new certificate is issued by a new intermediate CA. Laptops and browsers pick up the organisation's root bundle automatically; the Argo CD repo-server trusts only the CA bundle mounted into it (the <code>argocd-tls-certs-cm</code> ConfigMap), which still contains the old chain. Nothing changed in Argo CD &mdash; its dependency changed underneath it. This is the same class of failure as Scenario A today: a platform component broken by someone else's correct change.</p>
+<p><strong>Fix.</strong> Add the new CA to the Argo CD TLS certificate ConfigMap and restart the repo-server: <code>kubectl -n argocd patch cm argocd-tls-certs-cm --type merge -p '{"data":{"git.internal":"&lt;PEM&gt;"}}'</code> then <code>kubectl -n argocd rollout restart deploy/argocd-repo-server</code>. Verify with a manual refresh of one application. If you need recovery in the next two minutes and the CA is not yet available, the temporary option is <code>insecure</code> repo configuration &mdash; but write the ticket to remove it the same day, or it becomes permanent.</p>
+<p><strong>Prevention.</strong> Treat the CA bundle as a managed artefact distributed by configuration management to every consumer, not only to laptops. Add a synthetic check that clones the repo from inside the cluster every 5 minutes and alerts on failure &mdash; a 9-hour silent GitOps stall is worse than a loud one, because deployments appear to succeed in Git while nothing reaches the cluster. Finally, add "list the non-human consumers of this certificate" to the certificate renewal runbook; that one line prevents the whole class.</p>
+</details>
+
+<p><strong>Exercise 2.</strong> A nightly Ansible playbook that patches 300 VMs has started taking 4 hours instead of 40 minutes. It still succeeds. <code>serial: 50</code>, <code>gather_facts: true</code>, and the inventory is dynamic from AWS. The team that owns the playbook changed nothing. Find the cause and fix it without reducing coverage.</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong> Turn on profiling rather than guessing: add <code>callbacks_enabled = profile_tasks, timer</code> to <code>ansible.cfg</code> and run with <code>ANSIBLE_CALLBACKS_ENABLED=profile_tasks ansible-playbook ... --check --limit 'batch1'</code>. Read the top five tasks by duration. In parallel, time the inventory itself: <code>time ansible-inventory --list &gt; /dev/null</code> &mdash; a dynamic AWS inventory that is being throttled (API rate limits) can take many minutes before a single task runs. Check SSH: <code>ansible all -m ping -o | grep -c SUCCESS</code> and look for hosts that time out and retry.</p>
+<p><strong>Likely root causes, in the order I would test them.</strong> (1) The fleet grew &mdash; 300 hosts is what the team remembers, <code>ansible-inventory --list | jq '._meta.hostvars | length'</code> says 520. With <code>serial: 50</code> that is more batches, linearly more time. (2) Fact gathering against new hosts in another region adds round-trip latency to every batch. (3) A package repository mirror changed and each <code>yum/apt</code> task now reaches a slow remote mirror. (4) SSH connection re-establishment because pipelining or <code>ControlPersist</code> was disabled by a hardening change on the hosts.</p>
+<p><strong>Fix without reducing coverage.</strong> Enable pipelining and persistent connections (<code>ssh_args = -o ControlMaster=auto -o ControlPersist=60s</code>, <code>pipelining = true</code>) &mdash; frequently a 2&ndash;3x win on its own. Set <code>gather_facts: false</code> on plays that do not use facts, or restrict with <code>gather_subset: '!all,!any,network,hardware'</code>. Cache facts (<code>fact_caching = jsonfile</code> with a sensible timeout). Raise <code>forks</code> in <code>ansible.cfg</code> &mdash; the default of 5 is almost always the real bottleneck, and <code>serial</code> controls safety batching while <code>forks</code> controls parallelism within a batch. Cache the dynamic inventory to a file for the run. Then re-measure: the point of profiling first is that you can prove which change bought what.</p>
+<p><strong>Prevention.</strong> Record the playbook's duration as a metric and alert when it exceeds 1.5x its 7-day median &mdash; a job that degrades slowly while still succeeding is invisible until it collides with the maintenance window. Put fleet size on the same dashboard so growth explains itself.</p>
+</details>
+
+<h5>Practical assignment (mini-project): a secrets-and-telemetry golden path</h5>
+<p><strong>Goal:</strong> deploy one small service that has no static secret and emits traces, end to end, in a sandbox cluster (kind or minikube is fine).</p>
+<ol>
+<li>Run Vault in dev mode in the cluster; enable the Kubernetes auth method and bind a role to one ServiceAccount in one namespace.</li>
+<li>Enable the database secrets engine against a Postgres pod; create a role with <code>default_ttl=1h</code>.</li>
+<li>Deploy a tiny app (any language) whose ServiceAccount is the bound one; have it authenticate with its projected token and read a dynamic credential. No secret in the manifest, none in Git.</li>
+<li>Deploy an OpenTelemetry Collector (agent + gateway, two deployments is enough) and point the app at the agent; add one hand-written span around the database call.</li>
+<li>Add a tail-sampling policy that keeps all errors and traces over 500&nbsp;ms.</li>
+<li>Break it on purpose: revoke the lease with <code>vault lease revoke -prefix database/creds/&lt;role&gt;</code> and observe what the app does.</li>
+</ol>
+<p><strong>Acceptance checks:</strong> (a) <code>grep -ri 'password\|token' manifests/</code> returns nothing sensitive; (b) <code>psql \du</code> shows a generated user that disappears after revocation; (c) a trace for one request shows both the HTTP server span and the database span with the same trace ID; (d) the error trace from step 6 is present in the backend while a normal fast trace is sampled away; (e) you can state in one sentence what the app does when its credential is revoked mid-flight &mdash; and if the honest answer is "crashes", that is a finding, not a failure.</p>
+
+<h5>Three advanced questions</h5>
+<p><strong>A1. Your tail-sampling collectors are at 90% memory and dropping spans during incidents &mdash; exactly when traces matter most. How do you fix it without buying more nodes?</strong></p>
+<details><summary>Show answer</summary><p>Understand the physics first: memory is roughly (span rate) x (average span size) x (decision wait). So there are three levers before capacity. Reduce decision wait (10s → 5s) and accept that very long traces get an incomplete decision. Reduce span size by dropping fat attributes at the agent, before they reach the gateway &mdash; redaction and attribute pruning belong at the edge. Reduce span rate at the agent with a cheap probabilistic pre-filter for known-boring, high-volume endpoints (health checks, static assets) so tail sampling only decides on traffic that matters. Then make the degradation safe: <code>memory_limiter</code> as the first processor so the collector refuses new data rather than OOM-killing itself, and a persistent sending queue so backend slowness does not become span loss. The strategic fix is a composite policy: never sample by volume alone, sample by value.</p></details>
+
+<p><strong>A2. You must rotate a database credential that 40 services use, with no downtime and no coordinated restart. Design it.</strong></p>
+<details><summary>Show answer</summary><p>Use the two-credential pattern. The database holds two valid users (A and B) at any time. Rotation: provision B, update the secret store to point at B, let consumers pick it up on their own schedule (sidecar/CSI file watch, or a short-TTL cache in the app &mdash; no restart required), verify by connection source that nobody is still using A, then disable A and finally drop it. The verification step is the one people skip and it is the only one that makes the rotation safe: query <code>pg_stat_activity</code> grouped by <code>usename</code> until A's count is zero for a full peak period. AWS Secrets Manager implements exactly this as the alternating-users rotation strategy. The real lesson: rotation is a <em>pipeline</em> with a verification gate, not a single update, and the only way to know it works is to run it routinely &mdash; a rotation path exercised once a year will fail the day you need it.</p></details>
+
+<p><strong>A3. Define an SLO for an asynchronous payment settlement pipeline where "availability" is meaningless.</strong></p>
+<details><summary>Show answer</summary><p>Use freshness and correctness instead of availability. Freshness SLI: the fraction of settlement records processed within N minutes of being enqueued &mdash; measured as a ratio of good events to valid events, e.g. "99.5% of records settle within 15 minutes over a rolling 28 days". Add a throughput/backlog guardrail (queue age at the 99th percentile, not queue length, because length without age is meaningless) and a correctness SLI (records settled exactly once, reconciliation mismatches per million). Each needs a stated measurement point &mdash; measure at the boundary the customer experiences, not at your own consumer. Then define the error budget policy: if freshness burns, no new pipeline features until the backlog pattern is fixed. The general principle: for async systems, the user-visible failure is lateness and duplication, so those are what you must put a number on.</p></details>
+
+<h5>Self-assessment (10 questions)</h5>
+<ol>
+<li>Which HTTP header carries W3C trace context between services?</li>
+<li>What must be true about routing for tail sampling to work correctly across multiple collector instances?</li>
+<li>Name the processor that should normally be first in a Collector pipeline, and why.</li>
+<li>True or false: deleting a large open log file with <code>rm</code> immediately frees the disk space.</li>
+<li>Which Prometheus function would you use to alert six hours before a disk fills?</li>
+<li>In Vault's Kubernetes auth method, what does Vault actually verify?</li>
+<li>Why is a credential's TTL a stronger control than a perfectly scoped policy?</li>
+<li>Where does Terraform store a value you marked <code>sensitive = true</code>?</li>
+<li>Which EC2 counter distinguishes instance-level traffic shaping from real network packet loss?</li>
+<li>What are the three components of an error budget alerting rule that avoids both false pages and slow leaks?</li>
+</ol>
+<details><summary>Show answer key</summary>
+<ol>
+<li><code>traceparent</code> (with optional <code>tracestate</code>).</li>
+<li>All spans of one trace must reach the same collector instance &mdash; achieved with a load-balancing exporter hashing on trace ID.</li>
+<li><code>memory_limiter</code>, so the collector sheds load instead of being OOM-killed and taking your visibility away during an incident.</li>
+<li>False. The inode is held open by the writing process; space is freed only when the process closes it or the file is truncated. Use <code>truncate -s 0</code>.</li>
+<li><code>predict_linear(node_filesystem_avail_bytes[2h], 6*3600) &lt; 0</code>.</li>
+<li>The pod's projected ServiceAccount JWT &mdash; validated via the cluster's TokenReview API or its public JWKS &mdash; and then the role's bound service account name and namespace.</li>
+<li>Because it bounds the damage of a leak automatically and makes revocation verifiable, whereas a scoped static credential stays valid until a human notices and every consumer is updated.</li>
+<li>In the state file, in plain text. <code>sensitive</code> only redacts CLI/plan output.</li>
+<li><code>bw_in/out_allowance_exceeded</code> (and <code>pps_allowance_exceeded</code>, <code>conntrack_allowance_exceeded</code>) from <code>ethtool -S</code>; shaping queues packets, so RTT rises while path loss stays zero.</li>
+<li>Multiple windows (e.g. 1h and 6h), multiple burn-rate thresholds (e.g. 14.4x pages, 6x tickets), and a short-window confirmation to avoid firing on a brief spike.</li>
+</ol>
+</details>
+<p><strong>Scoring guide.</strong> <strong>9&ndash;10:</strong> you are at the level where the next gain comes from designing these systems for others &mdash; write the tracing standard and the rotation runbook from today's assignments and get them reviewed. <strong>7&ndash;8:</strong> solid; re-read the one area you missed and do the mini-project end to end, because the gaps at this level are almost always in the operational detail, not the concept. <strong>5&ndash;6:</strong> you know the names but not the failure modes &mdash; redo Lab 1 and Lab 2 by hand (no copy-paste) and write the answers in your own words. <strong>Below 5:</strong> do not move on. Spend this week on the two classes from today plus the Week 3 Kubernetes NetworkPolicy lab you still owe; coverage without depth is exactly what gets caught in a senior interview.</p>
+</article>
+
 <article class="entry" id="career-2026-12-11">
 <h3>Study plan, Fri 11 Dec 2026 (Week 4, Day 2)</h3>
 <p class="meta">Teacher's note: Friday. Two classes (cloud security: IAM least privilege, KMS and network boundaries; then SRE: SLI, SLO and error budgets), two scenarios (a failed release that needs a rollback decision, and an AWS region impairment at senior level), Terraform interview practice, two real GitHub incidents from the official November availability report published 9 Dec, AIOps on alert correlation, a career lesson on making infrastructure and deployment decisions, the daily recap with deeper blocks on GCP, Ansible and Prometheus/Grafana, and an AI Pro lesson on RAG. Labs in a sandbox account only. Write your own answer before opening any solution.</p>
