@@ -3814,7 +3814,7 @@ print(msg.content[0].text)</code></pre>
 <p class="meta">Daily: industry incidents, corporate documents (HLD, LLD, SOP, RCA, DR), hands-on skills, production scenarios, AIOps, interview practice and career lessons. Weekends: revision and assessment.</p>
 <!-- ROADMAP-START -->
 <div class="box" style="--c:#b45309">
-<h4>8-week roadmap (you are here: Week 4, Day 4)</h4>
+<h4>8-week roadmap (you are here: Week 4, Day 5)</h4>
 <div class="tw"><table>
 <tr><th>Week</th><th>Two themes</th><th>Outcome you can show</th></tr>
 <tr><td>W1</td><td>Linux production troubleshooting, networking and shell scripting; Git/GitHub workflows</td><td>A production-safe shell script and a clean branching and PR workflow</td></tr>
@@ -3826,10 +3826,465 @@ print(msg.content[0].text)</code></pre>
 <tr><td>W7</td><td>DevSecOps and cloud security; SRE (SLI/SLO, incident response, DR) and FinOps</td><td>A secured pipeline, an SLO document and a cost review</td></tr>
 <tr><td>W8</td><td>Platform engineering, HA system design and AIOps; interview and leadership readiness, 90-day senior plan</td><td>A system design write-up and your 90-day senior plan</td></tr>
 </table></div>
-<p class="meta">Note: the daily class sequence has run ahead of this plan (Ansible, Prometheus, ELK and Python came in Week 3; GitOps and DevSecOps on 10 Dec; cloud security and SRE on 11 Dec; FinOps and platform engineering on 12 Dec; observability/OpenTelemetry and secrets management today). Treat those as first contact and revisit them as depth in Weeks 6 and 7. The Week 4 Terraform and AWS core work continues through the daily recap blocks, scenarios and interview practice.</p>
+<p class="meta">Note: the daily class sequence has completed one full pass of the 24-topic skill list (Linux through secrets management, 19 Nov &ndash; 13 Dec) and from today starts a <strong>second, deeper pass</strong>: the same tools, but at the depth a senior is expected to operate at. Today is Linux resource control and Linux networking internals &mdash; same names as Week 1, completely different altitude. The Week 4 Terraform and AWS core work continues through the daily recap blocks, scenarios and interview practice.</p>
 </div>
 <!-- ROADMAP-END -->
 <!-- NEW-CAREER-ENTRY-HERE -->
+<article class="entry" id="career-2026-12-14">
+<h3>Study plan, Mon 14 Dec 2026 (Week 4, Day 5)</h3>
+<p class="meta">Teacher's note: today the syllabus loops back to Linux &mdash; and I want you to resist the reflex of "I know Linux". You know Linux the way you know a city you have driven through. The first pass in Week 1 was processes, systemd, journald, <code>ss</code>, <code>tcpdump</code>. The second pass, starting today, is the layer underneath: <strong>cgroup v2 and pressure stall information</strong>, then <strong>the kernel's connection queues and conntrack</strong>. These are the two areas where "the app is slow" and "Kubernetes killed my pod" actually get explained. Two classes, two scenarios (an application latency investigation, and a senior-level HA design review), Azure interview practice, two real incidents from the last 48 hours including the live Azure Storage event, AIOps on AI-assisted root cause analysis, a career lesson on talking to architects and CTOs, the 18-tool recap with deeper blocks on Linux, Git and Jenkins, and an AI Pro lesson on designing MCP servers safely. Labs in a sandbox only.</p>
+
+<h4>1. YOU ARE HERE (roadmap)</h4>
+<p><strong>Today: Week 4, Day 5 of 8 weeks</strong> (Monday 14 Dec 2026). Week 4 runs 10&ndash;16 Dec. Overall: study day 26 of 56.</p>
+<ul>
+<li><strong>Week 4 themes:</strong> Terraform and IaC at scale; AWS core (VPC, IAM, EC2/ASG, ELB, RDS, S3). Those stay alive today in the recap table, Scenario 2 and the interview section.</li>
+<li><strong>Covered so far (pass 1, complete):</strong> all 24 skill topics &mdash; Linux basics and networking, shell scripting, Git, Jenkins, CI/CD design, Docker, Kubernetes, Terraform, AWS, Azure, GCP, Ansible, Prometheus/Grafana, ELK, Python, GitOps, DevSecOps, cloud security, SRE, FinOps, platform engineering, OpenTelemetry and secrets management (13 Dec).</li>
+<li><strong>What changes from today:</strong> pass 2. Same tool names, senior depth. Today: Linux resource control (cgroup v2, PSI, systemd slices, journald at scale) and Linux networking internals (accept queues, conntrack, TCP tuning, retransmits).</li>
+<li><strong>Next:</strong> Tue 15 Dec &mdash; shell scripting at production grade and Git at scale (monorepo, bisect, reflog recovery, signed commits). Wed 16 Dec closes Week 4 with Jenkins and CI/CD design at scale.</li>
+</ul>
+<p><strong>Progress:</strong> 26/56 days &middot; 50 of 50 planned classes delivered in pass 1 &middot; 50 scenarios solved &middot; pass 2 begins today.</p>
+
+<h4>2. TWO CLASSES OF THE DAY</h4>
+
+<h3>Class A (1 of 2): Linux resource control &mdash; cgroup v2, PSI and why your pod really got killed</h3>
+<p><strong>Objective.</strong> By the end of this class you can explain, in an incident channel, exactly which kernel mechanism throttled or killed a workload, and you can prove it with numbers from <code>/sys/fs/cgroup</code> rather than guessing from a Grafana panel.</p>
+
+<p><strong>Theory, from the bottom up.</strong> Every process on a modern Linux box lives in a <em>control group</em>. Since cgroup v2 (unified hierarchy, the default on RHEL 9, Ubuntu 22.04+, and required by recent Kubernetes and systemd), there is one tree, not one tree per controller, and each node can be given limits for memory, CPU, IO and PIDs. systemd owns that tree: every service is a <em>unit</em> inside a <em>slice</em> (<code>system.slice</code>, <code>user.slice</code>, <code>kubepods.slice</code>), and containers are just cgroups with namespaces bolted on. "Docker killed my process" is a sentence with no mechanism in it; "the memory controller for <code>kubepods.slice/&hellip;/container</code> hit <code>memory.max</code> and the kernel OOM killer selected the largest RSS in that cgroup" is the sentence a senior writes.</p>
+
+<p>The two knobs people confuse constantly:</p>
+<ul>
+<li><code>memory.max</code> &mdash; a hard wall. Exceed it and the kernel reclaims aggressively; if it cannot, it OOM-kills <em>inside that cgroup</em>. This is what a Kubernetes memory <em>limit</em> becomes.</li>
+<li><code>memory.high</code> &mdash; a soft wall. Above it the kernel throttles the allocating process and reclaims hard, but does not kill. There is no Kubernetes field for it today; it is the knob you reach for on VMs and systemd services where a slow process beats a dead one.</li>
+</ul>
+<p>CPU is different and worse understood. <code>cpu.max</code> is a quota per 100&nbsp;ms period. A container with <code>cpu.max = "50000 100000"</code> (0.5 CPU) that uses its 50&nbsp;ms in the first 20&nbsp;ms of the period is <em>frozen for 80&nbsp;ms</em>. For a latency-sensitive service this produces exactly the symptom you will meet in Scenario A: perfect averages, catastrophic p99. The evidence is <code>nr_throttled</code> and <code>throttled_usec</code> in <code>cpu.stat</code> &mdash; not CPU utilisation, which will look calm.</p>
+
+<p>The modern addition is <strong>PSI (Pressure Stall Information)</strong>: the kernel reports, per cgroup and system-wide, the percentage of wall time tasks were stalled waiting for CPU, memory or IO. Utilisation tells you a resource is busy; PSI tells you work is being <em>lost</em>. "Disk at 100% util" may be fine; "io some avg10=43.2" means for 43% of the last 10 seconds something was blocked. PSI is the single best early-warning signal on a Linux node and almost nobody in a 2-year career has used it.</p>
+
+<pre>  systemd / kubelet
+        │  writes limits
+        ▼
+/sys/fs/cgroup/            (cgroup v2, unified)
+  ├─ system.slice/sshd.service/
+  ├─ kubepods.slice/
+  │    └─ kubepods-burstable.slice/
+  │         └─ ...podUID.slice/
+  │              └─ cri-containerd-&lt;id&gt;.scope/
+  │                   memory.max   memory.high   memory.current
+  │                   cpu.max      cpu.stat (nr_throttled)
+  │                   io.max       pids.max
+  │                   memory.pressure  cpu.pressure  io.pressure  ← PSI
+  └─ user.slice/
+          ▲
+          └── kernel enforces: reclaim → throttle → OOM kill (cgroup-scoped)</pre>
+
+<p><strong>How real companies run this.</strong> Three practices I expect to see in a mature shop. (1) Protect the control plane: systemd slices with <code>MemoryMin</code>/<code>CPUWeight</code> reservations for sshd, the kubelet and the container runtime, so a runaway workload never locks you out of the box &mdash; this is what <code>systemReserved</code> and <code>kubeReserved</code> do in kubelet config. (2) Alert on PSI, not just utilisation; node-exporter exposes <code>node_pressure_*_waiting_seconds_total</code>. (3) Treat CPU limits as a deliberate choice: many SRE teams set requests but <em>no</em> CPU limit for latency-sensitive services (accepting noisy-neighbour risk to avoid throttling), while keeping memory limits always &mdash; because memory has no graceful degradation.</p>
+
+<pre># Which cgroup is a PID in, and what is it allowed?
+cat /proc/$(pgrep -f myapp | head -1)/cgroup
+cd /sys/fs/cgroup/system.slice/myapp.service
+cat memory.max memory.high memory.current memory.peak
+cat cpu.max; cat cpu.stat        # nr_throttled, throttled_usec
+
+# Was it the kernel that killed it? (cgroup-scoped OOM)
+grep -i -E 'oom|killed process' /var/log/kern.log
+journalctl -k --since -1h | grep -i 'memory cgroup out of memory'
+cat memory.events               # low high max oom oom_kill counters
+
+# Pressure: are we LOSING time, not just busy?
+cat /proc/pressure/{cpu,memory,io}
+cat /sys/fs/cgroup/kubepods.slice/memory.pressure
+#  some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+#  full avg10=0.00 ...
+
+# Apply a limit to a running service, without editing unit files
+systemctl set-property myapp.service MemoryHigh=1200M MemoryMax=1500M CPUQuota=80%
+systemd-cgtop -1                 # live per-cgroup CPU/mem/IO</pre>
+
+<p><strong>LAB (45 min, sandbox VM or a throwaway container host).</strong></p>
+<ol>
+<li>Create a scratch service: <code>systemd-run --unit=lab --slice=lab.slice -p MemoryMax=200M -p MemoryHigh=150M stress-ng --vm 1 --vm-bytes 400M --timeout 120</code> (install <code>stress-ng</code>).</li>
+<li>In another shell watch <code>watch -n1 'cat /sys/fs/cgroup/lab.slice/memory.current /sys/fs/cgroup/lab.slice/memory.events'</code>. Record the moment <code>high</code> starts incrementing versus when <code>oom_kill</code> increments. <em>Success:</em> you can state, from counters alone, that the process was first throttled and then killed.</li>
+<li>Now the CPU half: <code>systemd-run --unit=cpu-lab -p CPUQuota=20% stress-ng --cpu 2 --timeout 60</code>, and read <code>/sys/fs/cgroup/system.slice/cpu-lab.service/cpu.stat</code>. <em>Success:</em> <code>nr_throttled</code> is large while <code>top</code> shows the box far from busy &mdash; the exact illusion that hides throttling in dashboards.</li>
+<li>Read <code>/proc/pressure/cpu</code> during step 3 and after. <em>Success:</em> you can describe the difference between <code>some</code> and <code>full</code> pressure in one sentence.</li>
+</ol>
+<p><strong>ASSIGNMENT.</strong> Pick one real service you own. Write five lines: its current memory limit, its 7-day peak (<code>memory.peak</code> or the Prometheus <code>container_memory_working_set_bytes</code> max), whether it has a CPU limit, its <code>nr_throttled</code> trend, and your recommendation with a one-line justification. If the answer is "remove the CPU limit", say what you would monitor to prove it was safe.</p>
+
+<h3>Class B (2 of 2): Linux networking internals &mdash; accept queues, conntrack and the retransmit story</h3>
+<p><strong>Objective.</strong> Be able to decide, within five minutes and with evidence, whether a connection problem is the application, the kernel's queues, conntrack, or the network itself. These four are confused daily and each has a different fix.</p>
+
+<p><strong>Theory.</strong> When a client connects to your server, the kernel does the three-way handshake <em>for</em> the application. There are two queues. The <strong>SYN queue</strong> (half-open, sized by <code>net.ipv4.tcp_max_syn_backlog</code>) holds handshakes in progress. When the handshake completes, the connection moves to the <strong>accept queue</strong> (sized by the smaller of the <code>listen()</code> backlog the app requested and <code>net.core.somaxconn</code>), where it waits for the application to call <code>accept()</code>. If the application is slow &mdash; a stalled thread pool, a GC pause, a blocked database call &mdash; the accept queue fills, and the kernel silently <em>drops</em> new completed handshakes (or sends RST if <code>tcp_abort_on_overflow=1</code>). The client sees a hang, then a timeout, then a retry. Every dashboard shows the server as healthy: low CPU, few requests, no errors. This is the single most common "mysterious latency" in containerised estates, and the counter that proves it is <code>ListenOverflows</code> in <code>nstat</code>.</p>
+
+<p>The second trap is <strong>conntrack</strong>. Any box doing NAT &mdash; a Kubernetes node with kube-proxy in iptables mode, a NAT instance, a Docker host &mdash; keeps a connection-tracking table. It has a hard size (<code>nf_conntrack_max</code>). Full table means <code>nf_conntrack: table full, dropping packet</code> in dmesg and random, non-reproducible connection failures across <em>all</em> workloads on the node. High connection churn (short-lived HTTP without keep-alive, health checks every second, a load test) fills it quickly, and the default UDP and TIME_WAIT timeouts keep entries around far longer than the connection lived.</p>
+
+<p>The third is the one engineers reach for first and should reach for last: packet loss. Prove it with retransmit counters before you blame the network. <code>ss -ti</code> gives per-socket RTT, cwnd and retransmits; <code>nstat</code> gives the system-wide totals.</p>
+
+<pre>client ──SYN──▶ ┌───────────────┐
+                │  SYN queue    │ tcp_max_syn_backlog
+                └──────┬────────┘
+       handshake done  ▼
+                ┌───────────────┐   app slow / blocked
+                │ accept queue  │────────────┐
+                │ min(backlog,  │            │ FULL
+                │   somaxconn)  │            ▼
+                └──────┬────────┘     silent drop → client timeout
+          accept()     ▼              counter: ListenOverflows / ListenDrops
+                 application
+
+NAT path:  packet ─▶ nf_conntrack table (nf_conntrack_max)
+                      └── full ⇒ "table full, dropping packet" in dmesg</pre>
+
+<p><strong>How real companies run this.</strong> Baselines are codified, not tribal: <code>somaxconn</code> and <code>tcp_max_syn_backlog</code> raised in the node image or a <code>tuned</code> profile; <code>nf_conntrack_max</code> sized to the node's memory and alerted at 80% of <code>nf_conntrack_count</code>; keep-alive enforced between services so conntrack churn stays low. And crucially: the application's own <code>listen()</code> backlog is raised too &mdash; raising <code>somaxconn</code> alone does nothing if the app asked for 128. In Kubernetes these land as a privileged init container or a node bootstrap script, with the values in Git, reviewed, and documented with the reason.</p>
+
+<pre># The five commands that settle most connection arguments
+ss -ltn                        # Recv-Q = current accept queue, Send-Q = its max
+nstat -az | grep -E 'ListenOverflows|ListenDrops|TCPSynRetrans|TcpExtTCPTimeouts'
+ss -ti dst 10.0.3.4            # per-socket: rtt, cwnd, retrans, bytes_retrans
+cat /proc/sys/net/netfilter/nf_conntrack_count /proc/sys/net/netfilter/nf_conntrack_max
+dmesg -T | grep -i conntrack
+
+# Tuning (put in /etc/sysctl.d/99-net.conf, not on the command line)
+net.core.somaxconn = 4096
+net.ipv4.tcp_max_syn_backlog = 8192
+net.netfilter.nf_conntrack_max = 262144
+net.ipv4.tcp_tw_reuse = 1
+# then: sysctl --system
+
+# Who is actually retransmitting, live
+ss -ti state established | awk '/retrans/ {print}' | head</pre>
+
+<p><strong>LAB (40 min).</strong></p>
+<ol>
+<li>Write a deliberately slow TCP server in Python: <code>s.listen(1)</code> then <code>time.sleep(60)</code> before any <code>accept()</code>. Run it.</li>
+<li>Fire 50 connections at it (<code>for i in $(seq 50); do (exec 3&lt;&gt;/dev/tcp/127.0.0.1/9000) &amp; done</code>).</li>
+<li>Observe <code>ss -ltn</code>: <em>Success:</em> <code>Recv-Q</code> climbs to the <code>Send-Q</code> value and stops. Then <code>nstat -az | grep ListenOverflows</code> &mdash; the counter is non-zero. You have just reproduced, on purpose, the failure that takes teams six hours to find.</li>
+<li>Repeat with <code>s.listen(1024)</code> and <code>somaxconn</code> raised; confirm overflows stay at zero. Write down which of the two changes mattered.</li>
+<li>Bonus: on a Docker host, run <code>watch -n1 'cat /proc/sys/net/netfilter/nf_conntrack_count'</code> while running <code>ab -n 20000 -c 200</code> against a container. Watch the churn.</li>
+</ol>
+<p><strong>ASSIGNMENT.</strong> On one production-like node you have access to, record today's values: <code>somaxconn</code>, the app's actual backlog (<code>ss -ltn</code> Send-Q), <code>ListenOverflows</code>, <code>nf_conntrack_count</code> vs <code>max</code>. Put them in a 6-line note titled "Node network baseline" with one sentence on which value you would change first and why. That note is the start of a standard; standards are how seniors scale themselves.</p>
+<p class="meta">Primary sources for both classes: <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html" target="_blank" rel="noopener">Kernel docs: Control Group v2</a> &middot; <a href="https://docs.kernel.org/accounting/psi.html" target="_blank" rel="noopener">Kernel docs: PSI</a> &middot; <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html" target="_blank" rel="noopener">systemd.resource-control(5)</a> &middot; <a href="https://man7.org/linux/man-pages/man7/tcp.7.html" target="_blank" rel="noopener">tcp(7)</a> &middot; <a href="https://man7.org/linux/man-pages/man2/listen.2.html" target="_blank" rel="noopener">listen(2)</a> &middot; <a href="https://man7.org/linux/man-pages/man8/ss.8.html" target="_blank" rel="noopener">ss(8)</a>.</p>
+
+<h4>3. SCENARIO PRACTICE</h4>
+
+<h3>Scenario 1 (on today's tools): the checkout API that is slow only when it is quiet</h3>
+<p><strong>Symptoms.</strong> Monday 09:40 IST. The payments team reports that <code>checkout-api</code> p99 latency is 4.1&nbsp;s against an SLO of 800&nbsp;ms. It started after Friday's release. Oddly, p50 is 42&nbsp;ms and healthy, and the problem is <em>worse</em> in the low-traffic early morning window than at peak.</p>
+<pre>Grafana (checkout-api, last 24h)
+  rate(http_requests_total[5m])        ~ 180 rps peak, 25 rps at 04:00
+  histogram p50 42ms   p95 310ms   p99 4,120ms
+  container_cpu_usage_seconds / limit  = 31% average
+  container_memory_working_set         = 610Mi of 1Gi limit, flat
+  http_requests_total{code="5xx"}      = 0
+
+kubectl top pod checkout-api-7c9f...   CPU 155m   MEM 610Mi
+Pod spec: resources: {requests: {cpu: 200m}, limits: {cpu: 500m, memory: 1Gi}}
+
+$ kubectl exec checkout-api-7c9f... -- cat /sys/fs/cgroup/cpu.stat
+usage_usec 918273645
+nr_periods 1288400
+nr_throttled 402118
+throttled_usec 1109233000
+
+Upstream nginx error log (sample):
+  upstream timed out (110: Connection timed out) while reading response header
+</pre>
+<p><strong>Constraints.</strong> It is Monday morning; the next release window is Wednesday. You may change configuration but a code change needs a full regression cycle. The service is a Spring Boot app with a 4-core-assuming thread pool.</p>
+<p><strong>Three guiding questions.</strong> (1) Why would latency be worse at <em>low</em> traffic? (2) Average CPU is 31% &mdash; reconcile that with <code>nr_throttled = 402118</code>. (3) What is the single fastest safe mitigation, and what is the permanent fix?</p>
+<details><summary>Show solution</summary>
+<p><strong>Investigation.</strong></p>
+<ol>
+<li><strong>Read the throttle ratio, not the utilisation.</strong> <code>nr_throttled / nr_periods = 402118 / 1288400 = 31%</code> of all 100&nbsp;ms periods ended with the cgroup frozen. Average CPU of 31% is an <em>average over 100&nbsp;ms windows</em>; a burst that consumes the whole 50&nbsp;ms quota in 10&nbsp;ms leaves the container suspended for 90&nbsp;ms and still reports low utilisation. The dashboard was never going to show this. <code>throttled_usec</code> ÷ <code>nr_throttled</code> ≈ 2.76&nbsp;ms average stall per throttled period, and several stacked stalls per request give you seconds.</li>
+<li><strong>Explain the low-traffic paradox.</strong> At 25&nbsp;rps the JVM's JIT has deoptimised, connection pools have shrunk and TLS sessions have expired, so each request does more work &mdash; a burstier CPU profile against the same fixed quota. At peak the work is amortised and steady, which fits comfortably inside the quota. Low traffic plus a hard CPU quota is a classic p99 killer.</li>
+<li><strong>Confirm on the node, not just in the pod.</strong>
+<pre>kubectl exec -it checkout-api-7c9f... -- sh -c 'cat /sys/fs/cgroup/cpu.max; cat /proc/pressure/cpu'
+# cpu.max: 50000 100000       (0.5 CPU)
+# cpu some avg10=38.21 avg60=35.9   ← tasks stalled waiting for CPU
+kubectl exec ... -- nproc        # returns 8 → the JVM sized its pools for 8 cores
+</pre>
+That last line is the compounding error: the JVM sees the <em>node's</em> 8 CPUs (unless <code>UseContainerSupport</code> is honoured with the right limit), creates 8+ worker and GC threads, and then all of them share 0.5 CPU of quota. More threads against a fixed quota means more context switching and longer stalls.</li>
+<li><strong>Rule out the usual suspects</strong> so the RCA is credible: memory flat at 610Mi, so no GC-thrash from heap pressure; <code>ss -ltn</code> shows <code>Recv-Q</code> 0, so it is not accept-queue overflow (today's Class B failure mode); zero 5xx, so it is not dependency failure. The nginx timeouts are a symptom, not a cause.</li>
+</ol>
+<p><strong>Root cause.</strong> Friday's release raised the CPU <em>limit</em>-to-<em>request</em> ratio in the wrong direction: the limit was lowered from 2 CPU to 500m while thread pools stayed sized for the node. CFS quota throttling on a bursty, JIT-dependent workload produced multi-second stalls on the tail, which nginx surfaced as upstream timeouts.</p>
+<p><strong>Fix (today, config only).</strong> Raise the limit to 2 CPU and the request to 500m (<code>kubectl set resources deploy/checkout-api --limits=cpu=2 --requests=cpu=500m</code>), rolling. Verify <code>nr_throttled</code> stops advancing and p99 falls within 15 minutes. Do <em>not</em> remove the memory limit.</p>
+<p><strong>Permanent prevention.</strong> (a) Set <code>-XX:ActiveProcessorCount</code> or rely on container-aware sizing so thread pools match the quota. (b) Add a standing alert: <code>rate(container_cpu_cfs_throttled_periods_total[5m]) / rate(container_cpu_cfs_periods_total[5m]) &gt; 0.05</code>. (c) Add throttle ratio to the service dashboard next to CPU utilisation, permanently. (d) Policy decision for latency-sensitive tiers: requests sized to p95 usage, CPU limits either absent or ≥4× the request &mdash; written into the Helm chart defaults so nobody re-learns this.</p>
+
+<hr>
+<p><strong>The document a senior would write</strong></p>
+<p><strong>INCIDENT REPORT &mdash; INC-2026-1214-01: checkout-api p99 latency breach</strong></p>
+<p><strong>Summary.</strong> Between 11 Dec 18:20 IST and 14 Dec 11:05 IST, <code>checkout-api</code> p99 latency exceeded its 800&nbsp;ms SLO, peaking at 4.1&nbsp;s. Cause: CPU quota throttling after a resource-limit change in release 2026.12.11. No data loss; no failed payments confirmed.</p>
+<p><strong>Impact.</strong> p99 latency 4.1&nbsp;s (SLO 800&nbsp;ms) for 64 hours. Approximately 0.9% of checkout requests exceeded the 3&nbsp;s upstream timeout and were retried by the client; 0 requests failed permanently. Error budget consumed: 41% of the December latency budget. Customer complaints: 3 (via support, "payment page spinning").</p>
+<p><strong>Timeline (IST).</strong><br>
+11 Dec 18:20 &mdash; Release 2026.12.11 deployed; CPU limit changed 2000m → 500m as part of a cost-reduction PR.<br>
+11 Dec 18:35 &mdash; Latency SLO burn-rate alert fires at 6h window; routed to a ticket, not a page (correct per policy).<br>
+14 Dec 09:40 &mdash; Payments team reports slow checkout; incident declared, severity 3.<br>
+14 Dec 10:05 &mdash; CPU utilisation found normal; investigation widened to cgroup counters.<br>
+14 Dec 10:22 &mdash; <code>cpu.stat</code> shows 31% of periods throttled; root cause identified.<br>
+14 Dec 10:48 &mdash; CPU limit raised to 2000m, request to 500m; rolling restart begins.<br>
+14 Dec 11:05 &mdash; p99 returns to 290&nbsp;ms; <code>nr_throttled</code> flat. Incident resolved.<br>
+14 Dec 11:30 &mdash; Monitoring confirmed stable; incident closed.</p>
+<p><strong>Root cause.</strong> A cost-optimisation change reduced the container CPU limit to 500m without accounting for the workload's bursty CPU profile or its JVM thread-pool sizing (8 threads sized from the node's core count, not the cgroup quota). The Linux CFS bandwidth controller froze the container for the remainder of each 100&nbsp;ms period once the quota was consumed, adding multi-second stalls to tail requests. Detection was delayed because dashboards displayed average CPU utilisation (31%), which does not reveal throttling.</p>
+<p><strong>Resolution.</strong> CPU limit restored to 2000m and request raised to 500m. Verified via <code>cpu.stat</code> throttling counters and p99 latency.</p>
+<p><strong>Action items.</strong><br>
+1. Add CFS throttle-ratio alert (&gt;5% over 5m) to the platform alert pack &mdash; <em>owner: Platform (S. Gandrath) &mdash; due 17 Dec</em>.<br>
+2. Add throttle ratio panel to the standard service dashboard template &mdash; <em>owner: Observability &mdash; due 19 Dec</em>.<br>
+3. Set <code>-XX:ActiveProcessorCount</code> from the CPU limit in the shared JVM base image &mdash; <em>owner: App platform &mdash; due 24 Dec</em>.<br>
+4. Document the resource-sizing standard for latency-sensitive services in the Helm chart defaults; require an SLO impact note on any PR lowering a CPU limit &mdash; <em>owner: Platform &mdash; due 24 Dec</em>.<br>
+5. Review why a 6h burn-rate ticket sat unactioned for 64 hours &mdash; <em>owner: Payments on-call lead &mdash; due 18 Dec</em>.</p>
+</details>
+
+<h3>Scenario 2 (senior level): the HA design review that has to say "no"</h3>
+<p><strong>Situation.</strong> You are the senior reviewer on a design for a new regulated payments platform going live in 10 weeks. Stated requirement: 99.99% availability, RPO 0, RTO 5 minutes. The proposed design, as written:</p>
+<pre>Region: ap-south-1 only
+  - EKS, 2 node groups, both in ap-south-1a (chosen for low cross-AZ cost)
+  - Aurora PostgreSQL, Multi-AZ writer + 1 reader
+  - Redis: single ElastiCache node, no replica (cache only, "safe to lose")
+  - ALB in 2 AZs
+  - Terraform: single state file, single AWS account (prod + staging), manual apply from laptops
+  - Backups: automated Aurora snapshots, 7-day retention. Never restored.
+  - DR: "we will restore from snapshot into another region if needed"
+  - Secrets: in a sealed-secrets file in the app repo
+</pre>
+<p><strong>Constraints.</strong> 10 weeks. Three engineers. The architect who wrote it is senior to you and the cost ceiling is fixed. You cannot redesign everything; you must pick the fights that matter.</p>
+<p><strong>Three guiding questions.</strong> (1) Which single element makes the 99.99% target arithmetically impossible, regardless of effort? (2) Which stated requirement is contradicted by the design in a way the team has not noticed? (3) If you can only fix three things in 10 weeks, which three, and how do you say so without blowing up the relationship?</p>
+<details><summary>Show solution</summary>
+<p><strong>Analysis, in the order a senior does it.</strong></p>
+<ol>
+<li><strong>Start with the numbers, not opinions.</strong> 99.99% allows 52.6 minutes of downtime per year, i.e. ~4.4 minutes per month. Then test each component against it:
+<pre>Single AZ for all compute   → one AZ event = full outage, typically 30m–several hours
+                              ⇒ one such event alone breaks the annual budget
+Single-AZ compute + Multi-AZ DB = the DB failover you paid for cannot help you
+Aurora failover               ~30–120s  (fits RTO 5m, fine)
+Snapshot restore cross-region ~hours    (does NOT fit RTO 5m)
+RPO 0 + 7-day snapshots only  = contradiction: snapshots are point-in-time, not zero</pre></li>
+<li><strong>Answer Q1.</strong> Both node groups in <code>ap-south-1a</code>. Every other decision is tunable; this one caps availability at single-AZ availability. The cross-AZ data transfer saving is real but small relative to the stated target &mdash; and the honest framing is not "you were wrong", it is "the design is currently buying a 99.9%-class topology while the contract promises 99.99%; we should either spread the node groups or renegotiate the number."</li>
+<li><strong>Answer Q2.</strong> The DR plan contradicts RPO 0 / RTO 5m. Snapshot-restore DR is an RPO of up to 24 hours and an RTO of hours. If RPO 0 is genuinely contractual, the design needs cross-region replication (Aurora Global Database, ~1s typical replica lag &mdash; which is <em>not</em> RPO 0 either, and that should be said plainly). Most of the time the correct outcome of this review is that the business discovers it does not actually need RPO 0 and writes down what it does need. Forcing that conversation is the highest-value thing you will do all quarter.</li>
+<li><strong>The quieter risks</strong> worth listing but not dying on: shared account for prod and staging (blast radius, and a compliance finding waiting to happen); single Terraform state (one corrupt state file, one lock conflict, and nobody can deploy &mdash; and a <code>terraform destroy</code> typo reaches everything); manual apply from laptops (no audit trail, drift, bus factor); "Redis is safe to lose" is almost never true &mdash; losing a cache at peak means a thundering herd onto the database, which is how a cache incident becomes a database outage; untested backups are not backups.</li>
+<li><strong>Answer Q3 &mdash; the three fights.</strong> (a) Spread node groups across three AZs and set PodDisruptionBudgets plus topology spread constraints. (b) Resolve the RPO/RTO contradiction in writing with the business, and implement whatever the agreed number actually requires. (c) Split Terraform state and accounts (prod separate from staging) and move apply into CI with OIDC &mdash; cheap, fast, and it removes the two most likely self-inflicted outages. Everything else goes into a ranked backlog with the risk written next to it.</li>
+<li><strong>How you say it.</strong> Not "this design is wrong". You say: "I've modelled the design against the stated SLO. Two of the requirements can't both be met as drawn, and I'd rather we choose deliberately than discover it in month three. Here's the arithmetic, here are three changes that fit the 10 weeks, and here's what I'd defer with the risk written down." Numbers, options, a recommendation, and a decision asked for. That is a senior review.</li>
+</ol>
+
+<hr>
+<p><strong>The document a senior would write</strong></p>
+<p><strong>DESIGN REVIEW / CHANGE RECORD &mdash; DR-2026-118: Payments platform HA architecture</strong></p>
+<p><strong>Summary.</strong> Review of the proposed ap-south-1 payments platform against its stated availability targets (99.99% availability, RPO 0, RTO 5 minutes). The design as submitted cannot meet the stated targets. Three changes are recommended inside the current timeline; four risks are accepted and tracked.</p>
+<p><strong>Impact if unchanged.</strong> Availability is capped at single-AZ characteristics (~99.9% class). A single AZ event would exceed the entire annual downtime budget. The documented DR path (cross-region snapshot restore) yields RPO up to 24h and RTO in hours, against stated RPO 0 / RTO 5m. Regulatory exposure: untested restores and shared prod/non-prod account boundaries are likely audit findings.</p>
+<p><strong>Timeline (review).</strong> 09 Dec design submitted &middot; 12 Dec availability modelling completed &middot; 14 Dec review meeting, findings presented &middot; 16 Dec decision required from product owner on RPO/RTO.</p>
+<p><strong>Root cause of the gap.</strong> Availability targets were set commercially and the topology was optimised for cost (single-AZ node placement, snapshot-only DR) without an explicit availability budget calculation. No component-level failure analysis was performed before the design was submitted.</p>
+<p><strong>Resolution (recommended, fits the 10-week window).</strong><br>
+R1. Distribute EKS node groups across three AZs; add topology spread constraints and PDBs. Accept cross-AZ data transfer cost (estimated and attached).<br>
+R2. Product owner to confirm the true RPO/RTO. If RPO &lt; 5 minutes is required, adopt Aurora Global Database and document that replica lag means RPO is "seconds", not zero. If hours are acceptable, restate the contract.<br>
+R3. Separate AWS accounts for prod and non-prod; split Terraform state per environment and per layer (network / data / app); move <code>apply</code> into CI with OIDC and no long-lived keys.</p>
+<p><strong>Accepted risks (tracked, not blocking).</strong> A1 single Redis node (mitigate with a replica or request coalescing before go-live+30d). A2 secrets in repo (migrate to AWS Secrets Manager / External Secrets, go-live+30d). A3 backups never restored. A4 no chaos or failover game day.</p>
+<p><strong>Action items.</strong><br>
+1. Multi-AZ node groups + PDB + topology spread &mdash; <em>owner: Platform &mdash; due 09 Jan</em>.<br>
+2. RPO/RTO decision recorded as an ADR &mdash; <em>owner: Product owner + architect &mdash; due 16 Dec</em>.<br>
+3. Account split and Terraform state split; CI apply with OIDC &mdash; <em>owner: S. Gandrath &mdash; due 16 Jan</em>.<br>
+4. Restore drill: full Aurora restore into a scratch account, timed, result documented &mdash; <em>owner: Data &mdash; due 23 Jan</em>.<br>
+5. Failover game day before go-live (kill an AZ, kill the writer, kill Redis) &mdash; <em>owner: SRE &mdash; due 30 Jan</em>.</p>
+</details>
+
+<h4>4. INTERVIEW PRACTICE (Azure, scenario-based)</h4>
+
+<p><strong>Q1.</strong> "Your company runs AKS in Azure. A developer says their pod cannot reach Azure SQL Database, but the same code works from their laptop. What would you do?"</p>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Classify the failure first.</strong> From inside the pod: <code>nslookup &lt;server&gt;.database.windows.net</code>. If it resolves to a public IP but the firm uses Private Link, DNS is the problem (the private DNS zone <code>privatelink.database.windows.net</code> is not linked to the AKS VNet). If it resolves privately, test reachability: <code>nc -zv &lt;host&gt; 1433</code>.</li>
+<li><strong>Then the three usual causes, in order of frequency.</strong> (a) <em>Azure SQL firewall</em>: the laptop works because the developer's IP was added; the AKS egress IP (the Standard Load Balancer outbound IP or NAT Gateway IP) was not. (b) <em>Private endpoint / DNS</em> as above. (c) <em>NSG or route table</em> blocking 1433, or a UDR forcing traffic through a firewall appliance that denies it.</li>
+<li><strong>Check identity, not just network.</strong> If it connects but authentication fails, the modern answer is Microsoft Entra Workload ID: the pod's service account is federated to a managed identity which must be a database user. <code>az aks show --query oidcIssuerProfile</code>, then confirm the federated credential subject matches <code>system:serviceaccount:&lt;ns&gt;:&lt;sa&gt;</code>, and that <code>CREATE USER [&lt;identity&gt;] FROM EXTERNAL PROVIDER</code> was run in the database.</li>
+<li><strong>Prove and document.</strong> Reproduce with a debug pod in the same namespace (so it inherits the same networking and identity), capture the exact error, and record the fix in the runbook &mdash; AKS-to-PaaS connectivity is the single most repeated support ticket in Azure shops.</li>
+</ol>
+<p><em>What the interviewer is checking:</em> that you separate DNS, network and identity instead of guessing; that you know Private Link changes DNS; and that you know the pod's egress IP is not the node's or the developer's.</p>
+</details>
+
+<p><strong>Q2.</strong> "A subscription's cost jumped 60% this month and nobody admits to changing anything. Walk me through your first day on Azure."</p>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Find the delta.</strong> Azure Cost Management → Cost analysis, group by <em>Service name</em>, daily granularity, this month vs last. The shape names the class: a step change on one date means a deployment; a ramp means growth or a leak; a spike-and-return means a job.</li>
+<li><strong>Drill: service → resource group → resource → meter.</strong> The meter (not the service) is what tells you it is egress versus storage versus compute hours. Export the Cost details / usage data to a storage account if you need to pivot properly.</li>
+<li><strong>Correlate with change.</strong> Azure Activity Log filtered to the step date, plus deployment history on the resource groups. In my experience the top Azure causes are: a Log Analytics workspace ingesting a newly enabled diagnostic setting at full verbosity; a premium SKU chosen by default (App Gateway WAF v2, Premium Blob, Ultra Disk); forgotten non-production environments; and egress from a chatty cross-region data path.</li>
+<li><strong>Report in money within 48 hours</strong>, even if the fix takes longer, with a split: "60% increase = ₹X. 55% of it is Log Analytics ingestion from diagnostic settings enabled on 2 Dec; 30% is a Premium disk tier on the new scale set; 15% is unexplained."</li>
+<li><strong>Prevent.</strong> Azure Budgets with alerts and anomaly detection, a tagging policy enforced with Azure Policy (deny untagged), daily cap or table-level retention on Log Analytics, and a monthly cost review with the owning teams.</li>
+</ol>
+<p><em>What the interviewer is checking:</em> methodical drill-down, Azure-specific knowledge (Activity Log, meters, Log Analytics as the classic culprit), and whether you report to a business audience in currency and percentages.</p>
+</details>
+
+<p><strong>Q3.</strong> "You need to give a CI pipeline permission to deploy to Azure. The team currently uses a service principal secret stored in the pipeline. What would you change and why?"</p>
+<details><summary>Show answer</summary>
+<ol>
+<li><strong>Name the risk precisely:</strong> a long-lived client secret is a bearer credential. It is copied into a second CI system "temporarily", it appears in a support ticket, it survives the departure of the person who created it, and rotation requires finding every consumer. Scope is also usually wrong &mdash; most such principals end up Contributor at subscription scope.</li>
+<li><strong>Replace it with workload identity federation (OIDC).</strong> The pipeline presents a short-lived token issued by GitHub/Azure DevOps; Entra ID trusts it via a federated credential bound to a specific repository, branch or environment. No secret exists to leak.
+<pre>az ad app federated-credential create --id $APP_ID --parameters '{
+  "name":"gh-main",
+  "issuer":"https://token.actions.githubusercontent.com",
+  "subject":"repo:org/repo:ref:refs/heads/main",
+  "audiences":["api://AzureADTokenExchange"]}'</pre>
+In the workflow: <code>permissions: {id-token: write}</code> plus <code>azure/login</code> with client-id, tenant-id and subscription-id &mdash; no secret.</li>
+<li><strong>Fix the scope at the same time.</strong> Separate identities per environment, assigned at resource-group scope with the narrowest built-in role that works (or a custom role). Production deploys require an environment approval, so a merge alone cannot reach prod.</li>
+<li><strong>Migrate safely:</strong> add the federated credential alongside the secret, switch one non-production pipeline, verify, roll forward, then <em>delete</em> the secret &mdash; and verify deletion, because a disabled-but-present credential is still a credential.</li>
+</ol>
+<p><em>What the interviewer is checking:</em> whether you reach for keyless authentication by default in 2026, whether you think about scope and not just authentication, and whether your migration plan ends with the old credential actually destroyed.</p>
+</details>
+
+<h4>5. INDUSTRY PULSE</h4>
+
+<p><strong>Incident 1 &mdash; Azure Storage, multi-region, began ~17:30 UTC 13 Dec 2026 (ongoing at time of writing, 14 Dec).</strong> <span class="tag ok">Confirmed</span> Microsoft's status page states: "Starting at approximately 17:30 UTC on 13 December 2026, we identified an issue affecting a subset of Azure Storage infrastructure across multiple regions", with "some storage resources becoming unavailable and causing failures for customers accessing affected resources", and that "Other Azure services that depend on the impacted storage infrastructure may also experience disruption." On cause: "This component, known as the Host Agent (RDAgent), is unexpectedly terminating or failing to start, causing affected servers to enter an unhealthy state"; Microsoft adds "We have identified indications of memory corruption within the Host Agent", that "we have not yet confirmed the specific change or the underlying root cause", and that "Our initial analysis has found no evidence of a cybersecurity event." Status as of the 02:40 UTC 14 Dec update: "The activity responsible for triggering the issue has been identified and stopped", with "strong recovery across impacted regions" and "a tail of resources" still needing intervention. Source: <a href="https://azure.status.microsoft/en-us/status" target="_blank" rel="noopener">Azure status</a>. <span class="tag warn">Reported</span> Secondary coverage lists affected dependants including Virtual Machines, VM Scale Sets, Azure SQL Database, Cosmos DB, Key Vault, Container Registry, Service Bus, Event Hubs, Logic Apps and Web Apps (<a href="https://www.theregister.com/off-prem/2026/12/13/microsoft-has-broken-its-own-cloud-again-this-time-azure-storage-and-a-dozen-downstream-services/" target="_blank" rel="noopener">The Register, 13 Dec</a>). <span class="tag bad">Unverified</span> No Post Incident Review has been published; the Azure history page shows nothing newer than September 2026 PIRs.</p>
+<ul>
+<li><strong>Root cause pattern:</strong> a <em>host agent</em> &mdash; infrastructure software that runs on every server, below every customer workload &mdash; failing to start. This is the most dangerous class of change in any fleet, because the blast radius is the fleet, and the thing that is broken is the thing you would normally use to fix it.</li>
+<li><strong>Prevention to copy:</strong> agents are software and need the same discipline as applications &mdash; staged rollout by ring, health gates between rings, automated rollback, and an out-of-band recovery path that does not depend on the agent being healthy. Note Microsoft's own mitigation language: deployments paused, triggering activity stopped. Pausing the pipeline is a first-class mitigation; make sure yours can be paused in one command.</li>
+<li><strong>Lesson for you:</strong> make the list, this week, of every daemon that runs on every node you own &mdash; monitoring agent, log shipper, security agent, CSI driver, CNI. For each, write how it is upgraded and how you would roll it back if it would not start. If any answer is "it just updates itself", you have found your next risk item. (This is the same lesson as the 10 Dec security-agent scenario, now validated at hyperscaler scale.)</li>
+</ul>
+
+<p><strong>Incident 2 &mdash; Microsoft 365 desktop sign-in failures, 12 Dec 2026 (incident OP1589375).</strong> <span class="tag warn">Reported</span> Microsoft tracked an incident in which users repeatedly received Microsoft 365 sign-in prompts but could not view the sign-in page because of script errors; Word, Excel and Outlook desktop clients were affected. Reported start of investigation ~15:14 UTC, with impact reported resolved the same afternoon; sources differ on the exact end time (17:45 vs 18:12 UTC), so treat the duration as approximate. Microsoft did not publicly disclose the cause. Primary record is the service health entry OP1589375 in the Microsoft 365 admin centre (tenant-authenticated, not publicly linkable); public summary: <a href="https://windowsreport.com/a-brief-microsoft-365-outage-triggered-desktop-sign-in-issues-but-its-finally-fixed/" target="_blank" rel="noopener">Windows Report, 12 Dec 2026</a>. <span class="tag bad">Unverified</span> cause, exact impact percentage and whether a post-incident review will be published.</p>
+<ul>
+<li><strong>Impact shape:</strong> an authentication-surface failure, not an authentication failure &mdash; the identity service was fine; the page that renders the prompt broke. Front-end assets on the critical path of sign-in are an under-appreciated single point of failure.</li>
+<li><strong>Prevention to copy:</strong> treat the login surface as a tier-0 service with its own synthetic monitoring that actually completes a sign-in, not a 200-check on the page. A health check that does not exercise the user journey is theatre.</li>
+<li><strong>Lesson for you:</strong> when a vendor says "resolved" and your users still cannot log in, the gap is usually cached assets or client state &mdash; Microsoft's advice here was to sign out and back in. Have that in your own service desk runbook before you need it.</li>
+</ul>
+
+<p><strong>What companies expect from DevOps engineers now</strong></p>
+<ul>
+<li><span class="tag info">Direction</span> Fleet-wide agent and daemon lifecycle management is becoming an interview topic in its own right: how do you roll out a node-level agent safely, and how do you recover a node whose agent will not start? The Azure incident above is the canonical example to cite.</li>
+<li><span class="tag info">Direction</span> Resource-limit literacy at the kernel level &mdash; CPU throttling, cgroup memory semantics, PSI &mdash; now separates "has used Kubernetes" from "can operate Kubernetes". Both of today's classes exist because this gap shows up in almost every senior screen.</li>
+<li><span class="tag info">Direction</span> Keyless cloud authentication (OIDC federation, workload identity) is now the default expectation rather than a nice-to-have; being able to describe the migration path off static secrets, including deleting the old credential, is a routine question.</li>
+</ul>
+<h4>6. AIOPS &mdash; AI-assisted root cause analysis</h4>
+<p><strong>Where it genuinely helps.</strong> Not at "what is the root cause" &mdash; at <em>correlation and elimination</em>, which is where human time actually goes. In Scenario 1 today, the hard part was not understanding CFS throttling; it was noticing that a resource-limit change three days earlier coincided with a latency shift, among forty other changes. That is a join across deploy events, config diffs, metric change-points and log signatures &mdash; exactly the mechanical work a model does well and a tired on-call engineer at 02:00 does badly.</p>
+<p>The design that works in practice is narrow: the model never queries production. A pipeline assembles a structured evidence bundle (change events in the window, top metric deviations with their series, error-log clusters, recent incidents with similar signatures), and the model is asked to rank hypotheses and &mdash; crucially &mdash; to state what evidence would <em>disprove</em> each one. Ranked falsifiable hypotheses are useful even when the top one is wrong, because they direct the next command.</p>
+<pre>Prompt (pasted with a redacted evidence bundle):
+
+You are assisting an incident investigation. Evidence follows:
+ - Service: checkout-api. SLO: p99 < 800ms. Observed p99: 4.1s since 11 Dec 18:20 IST.
+ - Change events in window: [deploy 2026.12.11 18:20; helm values diff: resources.limits.cpu 2000m->500m;
+   node pool AMI unchanged; no DB schema change]
+ - Metrics: cpu usage 31% avg (flat), memory 610Mi/1Gi (flat),
+   cpu.stat nr_periods=1288400 nr_throttled=402118 throttled_usec=1109233000,
+   http 5xx = 0, p50 = 42ms
+ - Logs: nginx "upstream timed out (110)" 1,204 occurrences
+
+Task: list the top 3 root-cause hypotheses ranked by likelihood. For each give:
+(a) the mechanism in one sentence, (b) the single command or query that would
+DISPROVE it, (c) the expected output if the hypothesis is false.
+Rules: use only the evidence given. Do not invent metrics, versions or log lines.
+If the evidence is insufficient for a hypothesis, say so explicitly.</pre>
+<p><strong>Risks and guardrails.</strong> Three failure modes, all of which I have watched cost real time. (1) <em>Confident narrative</em>: the model will produce a plausible causal story from a coincidence, and a tired engineer will accept it &mdash; which is why you demand disproof steps, not conclusions. (2) <em>Evidence poisoning</em>: log lines are attacker- and user-controlled text; anything you paste into a model is untrusted input, so never let the model's output trigger an action directly. (3) <em>Data leakage</em>: evidence bundles contain hostnames, customer IDs, tokens in URLs &mdash; redact before sending, and keep a log of what was sent. The hard rule: AI may propose, humans dispose. An AI-generated RCA that nobody independently verified is worse than no RCA, because it gets filed and believed.</p>
+
+<h4>7. LAB CHECKLIST</h4>
+<pre>[ ] Create a scratch systemd unit with MemoryHigh/MemoryMax; watch memory.events
+[ ] State from counters alone when throttling began vs when the OOM kill happened
+[ ] Run a CPUQuota=20% unit; read nr_throttled while top shows an idle box
+[ ] Read /proc/pressure/{cpu,memory,io}; explain "some" vs "full" in one sentence
+[ ] Audit one real service: limit, 7-day peak, CPU limit, throttle trend, recommendation
+[ ] Write the slow-accept Python server; fire 50 connections; watch ss -ltn Recv-Q
+[ ] Confirm nstat ListenOverflows is non-zero, then fix it and confirm it stays zero
+[ ] Record which mattered: the app's listen() backlog or somaxconn
+[ ] Watch nf_conntrack_count during an ab load test on a Docker host
+[ ] Write the 6-line "Node network baseline" note
+[ ] Scenario 1: write your own diagnosis and first three commands before opening it
+[ ] Scenario 2: do the 99.99% arithmetic yourself before reading the solution
+[ ] List every per-node daemon you own and how you would roll each one back
+[ ] Career action: draft the 5-sentence architect update (section 8)</pre>
+
+<h4>8. CAREER &mdash; communicating with architects and CTOs</h4>
+<p>You already know how to talk to developers (concretely, with a reproduction) and to managers (in risk, dates and people). Architects and CTOs are a third language, and getting it wrong is why good engineers stay invisible.</p>
+<p><strong>An architect buys constraints and trade-offs.</strong> They do not want your solution; they want the <em>shape</em> of the problem and the options you rejected. When you say "we should use Aurora Global Database", you have given them nothing to think with. When you say "the stated RPO is 0, Global Database gives us seconds of replica lag at roughly 2× the data cost, and snapshot DR gives us hours at today's cost &mdash; which of those does the business actually need?", you have handed them a decision. The highest-status thing you can do in an architecture conversation is to present an option you do not prefer, fairly. It signals you analysed rather than advocated, and it is the single fastest way to be trusted with bigger designs.</p>
+<p><strong>A CTO buys risk, money and time &mdash; in that order, in one page.</strong> They are deciding between your problem and eleven others they cannot see from where you sit. So lead with the exposure, quantify it, state what you need, and stop. "Our prod and staging share one AWS account. One mistaken <code>terraform destroy</code> reaches production, and it is also a likely audit finding before the March review. Splitting the accounts is three weeks of one engineer. I recommend we start in January; if we defer past February it collides with the go-live freeze." Five sentences: risk, impact, cost, recommendation, deadline. No architecture diagram, no tooling names, no explanation of what Terraform is.</p>
+<p><strong>Three rules that took me years to learn.</strong> First, <em>never bring a problem without a recommendation</em> &mdash; even a weak one. Senior people are not paid to generate options for you; they are paid to choose between yours. Second, <em>say the uncomfortable number out loud</em>. "The design as drawn is a 99.9% topology and we have promised 99.99%" is the sentence that earns respect, and the one most 2-year engineers swallow. The fear is that you will be wrong in front of senior people; the reality is that nobody remembers a corrected estimate and everybody remembers the person who saw it first. Third, <em>write it down before you say it</em>. A one-page document circulated before the meeting changes the meeting from "convince them" to "review my analysis", and your analysis is almost always stronger than your improvisation.</p>
+<p>The pattern underneath all three: at 2 years you are rewarded for solving the problem you were given. From senior onwards you are rewarded for correctly framing the problem nobody has framed yet. Today's Scenario 2 was a rehearsal for exactly that.</p>
+<p><strong>Say it like this (to a manager or CTO):</strong> "I modelled our availability target against the current design. Two of the stated requirements can't both be met as drawn &mdash; here's the arithmetic. I've recommended three changes that fit the existing timeline and listed four risks I'd accept and track. I need a decision on the RPO number by Tuesday; everything else I can run."</p>
+<p><strong>Skill-gap action for today (20 minutes):</strong> take one real risk you have been quietly worrying about and write it as the five-sentence CTO paragraph above: risk, impact, cost, recommendation, deadline. Send it to your lead. The exercise is not the sending &mdash; it is discovering whether you can actually quantify the impact. If you cannot, that is the gap, and it is a research task, not a writing task.</p>
+
+<h4>9. DAILY RECAP OF ALL YOUR TOOLS</h4>
+
+<h5>(a) Quick recap table</h5>
+<div class="tw"><table>
+<tr><th>Tool</th><th>Remember today</th><th>Command or config</th><th>Official doc</th></tr>
+<tr><td><span class="og-linux"></span> Linux and shell</td><td>PSI shows time lost to stalls; utilisation only shows busy.</td><td><code>cat /proc/pressure/io</code></td><td><a href="https://docs.kernel.org/accounting/psi.html" target="_blank" rel="noopener">Kernel: PSI</a></td></tr>
+<tr><td><span class="og-git"></span> Git/GitHub</td><td><code>git bisect run</code> automates the search for the commit that broke it.</td><td><code>git bisect start HEAD v1.2 &amp;&amp; git bisect run ./test.sh</code></td><td><a href="https://git-scm.com/docs/git-bisect" target="_blank" rel="noopener">git-bisect</a></td></tr>
+<tr><td><span class="og-jenkins"></span> Jenkins</td><td>A <code>lock</code> step serialises a shared resource so parallel builds cannot collide.</td><td><code>lock(resource: 'prod-deploy') { ... }</code></td><td><a href="https://plugins.jenkins.io/lockable-resources/" target="_blank" rel="noopener">Lockable Resources</a></td></tr>
+<tr><td><span class="og-githubactions"></span> CI/CD</td><td>Concurrency groups cancel superseded runs instead of queueing them.</td><td><code>concurrency: {group: ${{ github.ref }}, cancel-in-progress: true}</code></td><td><a href="https://docs.github.com/en/actions/using-jobs/using-concurrency" target="_blank" rel="noopener">Actions concurrency</a></td></tr>
+<tr><td><span class="og-docker"></span> Docker</td><td>A container sees the host's CPU count, not its quota, unless the runtime tells it.</td><td><code>docker run --cpus=1 alpine nproc</code></td><td><a href="https://docs.docker.com/engine/containers/resource_constraints/" target="_blank" rel="noopener">Resource constraints</a></td></tr>
+<tr><td><span class="og-kubernetes"></span> Kubernetes</td><td>CPU limits throttle per 100ms period; memory limits kill. Different physics.</td><td><code>kubectl exec pod -- cat /sys/fs/cgroup/cpu.stat</code></td><td><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" target="_blank" rel="noopener">Managing resources</a></td></tr>
+<tr><td><span class="og-terraform"></span> Terraform</td><td>Split state by blast radius: network, data and app change at different speeds.</td><td><code>terraform state list | wc -l</code></td><td><a href="https://developer.hashicorp.com/terraform/language/state/remote" target="_blank" rel="noopener">Remote state</a></td></tr>
+<tr><td><span class="og-aws"></span> AWS</td><td>Spreading node groups across AZs is what buys you the second nine, not the DB.</td><td><code>aws ec2 describe-availability-zones --region ap-south-1</code></td><td><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html" target="_blank" rel="noopener">AWS fault isolation boundaries</a></td></tr>
+<tr><td><span class="og-azure"></span> Azure</td><td>A broken host agent breaks the fleet &mdash; agents need ringed rollout like apps.</td><td><code>az vm get-instance-view -g rg -n vm --query instanceView.vmAgent</code></td><td><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/extensions/agent-linux" target="_blank" rel="noopener">Azure Linux Agent</a></td></tr>
+<tr><td><span class="og-gcp"></span> GCP</td><td>Regional GKE clusters replicate the control plane across zones; zonal ones do not.</td><td><code>gcloud container clusters create c --region=asia-south1</code></td><td><a href="https://cloud.google.com/kubernetes-engine/docs/concepts/types-of-clusters" target="_blank" rel="noopener">GKE cluster types</a></td></tr>
+<tr><td><span class="og-ansible"></span> Ansible</td><td><code>--check --diff</code> is your plan; run it before every production play.</td><td><code>ansible-playbook site.yml --check --diff --limit web01</code></td><td><a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html" target="_blank" rel="noopener">Check mode</a></td></tr>
+<tr><td><span class="og-prometheus"></span> Prometheus/Grafana</td><td>Alert on throttled-period ratio, not CPU percentage, for latency services.</td><td><code>rate(container_cpu_cfs_throttled_periods_total[5m]) / rate(container_cpu_cfs_periods_total[5m])</code></td><td><a href="https://github.com/google/cadvisor/blob/master/docs/storage/prometheus.md" target="_blank" rel="noopener">cAdvisor metrics</a></td></tr>
+<tr><td><span class="og-elastic"></span> ELK/OpenSearch</td><td>Field explosion from dynamic mapping is the usual cause of a dying cluster.</td><td><code>PUT idx/_mapping {"dynamic":"strict"}</code></td><td><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/dynamic.html" target="_blank" rel="noopener">Dynamic mapping</a></td></tr>
+<tr><td><span class="og-python"></span> Python</td><td><code>psutil</code> reads host-level stats; for container limits read the cgroup files.</td><td><code>open('/sys/fs/cgroup/memory.max').read()</code></td><td><a href="https://docs.python.org/3/library/os.html#os.sched_getaffinity" target="_blank" rel="noopener">os.sched_getaffinity</a></td></tr>
+<tr><td><span class="og-argocd"></span> GitOps</td><td>Sync waves order dependent resources; without them, apps start before their config.</td><td><code>argocd.argoproj.io/sync-wave: "-1"</code></td><td><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/" target="_blank" rel="noopener">Argo CD sync waves</a></td></tr>
+<tr><td><span class="og-trivy"></span> DevSecOps</td><td>Pin GitHub Actions to a commit SHA; a tag can be moved by an attacker.</td><td><code>uses: actions/checkout@&lt;40-char-sha&gt;</code></td><td><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" target="_blank" rel="noopener">Hardening Actions</a></td></tr>
+<tr><td><span class="og-grafana"></span> SRE (SLI/SLO)</td><td>99.99% = 4m23s per month; one single-AZ event spends a year of budget.</td><td><code>budget_min = 43200 * (1 - SLO)</code></td><td><a href="https://sre.google/workbook/implementing-slos/" target="_blank" rel="noopener">SRE Workbook: implementing SLOs</a></td></tr>
+<tr><td><span class="og-aws"></span> FinOps/Platform</td><td>Cutting a CPU limit to save money can cost more in SLO breach than it saves.</td><td><code>kubectl set resources deploy/x --limits=cpu=2</code></td><td><a href="https://kubernetes.io/docs/tasks/configure-pod-container/assign-cpu-resource/" target="_blank" rel="noopener">Assign CPU resources</a></td></tr>
+<tr><td><span class="og-openai"></span> AI in DevOps</td><td>Ask the model for disproof steps, not conclusions; ranked hypotheses beat answers.</td><td><code>"list 3 hypotheses + the command that disproves each"</code></td><td><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener">MCP authorization</a></td></tr>
+</table></div>
+
+<h5>(b) Deeper blocks</h5>
+<h5>TOOL: Linux and shell &mdash; pressure stall information as the node's early-warning signal</h5>
+<p><strong>What it is:</strong> a kernel accounting feature exposing, per resource and per cgroup, the share of wall time tasks were stalled waiting for CPU, memory or IO. <strong>Why it matters:</strong> utilisation saturates and then tells you nothing &mdash; a disk at 100% util may be perfectly healthy, while PSI distinguishes "busy" from "work is being lost". It is the signal that fires before a node goes NotReady. <strong>How it works:</strong></p>
+<pre>$ cat /proc/pressure/memory
+some avg10=0.17 avg60=0.08 avg300=0.02 total=18273
+full avg10=0.00 avg60=0.00 avg300=0.00 total=291
+       ▲                 ▲
+   some = at least one task stalled
+   full = ALL non-idle tasks stalled (the node is doing no useful work)</pre>
+<p>Rule of thumb: <code>some</code> rising means contention; <code>full</code> above a few percent sustained means you are already in an incident. <strong>AI prompt:</strong> "Given these per-node PSI series for cpu, memory and io over 24 hours, identify nodes where <code>full</code> pressure exceeded 1% for more than 5 minutes, and for each state which resource and what workload change would relieve it. Use only the data given."</p>
+
+<h5>TOOL: Git/GitHub &mdash; bisect, and recovering what you think you lost</h5>
+<p><strong>What it is:</strong> <code>git bisect</code> is a binary search across history for the commit that introduced a behaviour; <code>git reflog</code> is the local log of where HEAD has been, which makes most "I destroyed my work" situations recoverable. <strong>Why it matters:</strong> at 2 years you find regressions by reading diffs; at senior level you find them in O(log n) with a script, and you can rescue a colleague's bad <code>reset --hard</code> in thirty seconds, which buys more goodwill than any design document. <strong>How it works:</strong></p>
+<pre>git bisect start HEAD v2.3.0      # bad=now, good=last known release
+git bisect run ./check.sh         # exit 0 = good, 1 = bad
+# 1024 commits → 10 test runs
+
+git reflog                        # HEAD@{3}: reset: moving to HEAD~5
+git branch rescue HEAD@{3}        # the commits were never deleted</pre>
+<p>Note that <code>bisect run</code> needs a deterministic test; flaky tests make bisect lie. Mark them <code>git bisect skip</code>. <strong>AI prompt:</strong> "Write a bash script for <code>git bisect run</code> that exits 1 if the binary's startup time exceeds 500 ms and 125 (skip) if the build fails for an unrelated reason. Keep it POSIX-compatible and explain each exit code."</p>
+
+<h5>TOOL: Jenkins &mdash; shared libraries and the controller as a single point of failure</h5>
+<p><strong>What it is:</strong> a Groovy library loaded from its own repository (<code>vars/</code>, <code>src/</code>) that gives every pipeline a versioned set of steps, so 200 Jenkinsfiles become 200 three-line Jenkinsfiles. <strong>Why it matters:</strong> duplicated pipeline logic is where security controls go to die &mdash; one team updates the scan step, 199 do not. Versioning the library (<code>@Library('platform@v3')</code>) also lets you roll out a pipeline change the way you roll out an application. <strong>How it works:</strong></p>
+<pre>@Library('platform-lib@v3') _
+standardJavaPipeline(service: 'checkout-api', deployTo: ['dev','stg'])
+        │
+        └─ vars/standardJavaPipeline.groovy
+              build → test → trivy scan → sign → deploy (shared, reviewed once)</pre>
+<p>The matching production practice: the controller is a stateful single point of failure &mdash; back up <code>$JENKINS_HOME</code>, keep job config in Git (JCasC), and run builds on ephemeral agents so a controller rebuild is boring. <strong>AI prompt:</strong> "Here is a Jenkinsfile repeated across 6 repos. Extract the common stages into a shared-library <code>vars/</code> step with parameters for service name and deploy targets, and list every behaviour that would change for a repo that currently deviates from the pattern."</p>
+
+<h5>Recap questions</h5>
+<p><strong>Q1.</strong> A container shows 25% average CPU usage and its application has terrible p99 latency. Which single file settles the argument, and what are you looking for?</p>
+<details><summary>Show answer</summary><p><code>/sys/fs/cgroup/cpu.stat</code> inside the container (or <code>container_cpu_cfs_throttled_periods_total</code> in Prometheus). Compare <code>nr_throttled</code> with <code>nr_periods</code>: the ratio is the fraction of 100&nbsp;ms periods in which the cgroup exhausted its quota and was frozen for the remainder. Average utilisation hides this completely because it averages across the whole period. Anything above ~5% sustained is worth acting on for a latency-sensitive service; <code>throttled_usec / nr_throttled</code> gives the average stall length, which you can compare directly against your latency budget.</p></details>
+<p><strong>Q2.</strong> Clients report intermittent connection timeouts to a service. CPU, memory and application error rates are all normal, and <code>mtr</code> shows no packet loss. What do you check next, and why does the application look healthy?</p>
+<details><summary>Show answer</summary><p>Check the accept queue: <code>ss -ltn</code> (<code>Recv-Q</code> near <code>Send-Q</code> means the queue is full) and <code>nstat -az | grep ListenOverflows</code>. When the queue overflows, the kernel drops the completed handshake <em>before</em> the application ever sees it, so the application has no error to report and no request to log &mdash; it genuinely looks healthy, which is why this is so often missed. The cause is usually the application being slow to call <code>accept()</code> (blocked worker threads, GC, a slow downstream) or an undersized backlog. Fix both sides: raise <code>net.core.somaxconn</code> <em>and</em> the application's own <code>listen()</code> backlog, then address why <code>accept()</code> is slow.</p></details>
+<p><strong>Q3.</strong> A design promises 99.99% availability but places all compute in one availability zone. Quantify why that cannot work.</p>
+<details><summary>Show answer</summary><p>99.99% permits 52.6 minutes of downtime per year, about 4m23s per month. A single AZ impairment is typically measured in tens of minutes to hours, so one such event consumes the entire annual budget on its own &mdash; and AZ events are not rare enough to assume zero per year. The arithmetic, not the opinion, is the argument: downtime budget = 525,600 minutes &times; (1 &minus; SLO). The correct senior response is to present the number and ask the business to choose between funding a multi-AZ topology and restating the SLO &mdash; note also that a Multi-AZ database behind single-AZ compute buys nothing, because the compute fails first.</p></details>
+
+<h4>10. AI PRO &mdash; designing MCP servers: auth, least privilege and blast radius</h4>
+<p>If you build any internal AI tooling this year, you will build an MCP server: the standard way to expose tools, data and prompts to a model client. For a platform engineer it is best understood as <em>an API gateway whose caller is a non-deterministic agent acting with a human's authority</em>. That framing drives every design decision below.</p>
+<p><strong>What changed in the 2026-07-28 revision</strong> (<span class="tag ok">Confirmed</span>, official changelog). The protocol became stateless: the spec "Remove[s] protocol-level sessions and the <code>Mcp-Session-Id</code> header from the Streamable HTTP transport" and makes MCP stateless by removing the <code>initialize</code>/<code>notifications/initialized</code> handshake, with protocol version and client capabilities now carried per-request in <code>_meta</code> and a new <code>server/discover</code> RPC that servers MUST implement. SSE resumability (<code>Last-Event-ID</code>) and <code>ping</code> are gone. On authorization, Dynamic Client Registration is deprecated in favour of Client ID Metadata Documents, and clients MUST validate a present <code>iss</code> parameter (RFC 9207) against the recorded issuer before redeeming an authorization code &mdash; a direct defence against OAuth mix-up attacks. Roots, Sampling, Logging and the HTTP+SSE transport are deprecated, with a minimum twelve-month deprecation window. Source: <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog" target="_blank" rel="noopener">MCP specification changelog, 2026-07-28</a>.</p>
+<p><strong>The architecture that survives a security review.</strong></p>
+<pre>  agent/client ──OAuth(PKCE S256, resource=…)──▶ Authorization Server
+        │                                              │ token (aud = this MCP server)
+        ▼                                              ▼
+   MCP server (resource server)  ── MUST validate aud (RFC 8707)
+        │   ├─ tools: read-only by default, one job each
+        │   ├─ allow-list of targets, no free-form shell/SQL
+        │   ├─ per-tool rate limit + cost limit + audit log (who, what, args)
+        │   └─ MUST NOT pass the caller's token upstream
+        ▼
+   upstream API  ◀── separate token from the upstream AS, narrower scope</pre>
+<p><strong>Trade-offs.</strong> Statelessness makes horizontal scaling and load balancing trivial (any replica can serve any request) at the cost of losing resumable streams &mdash; a broken stream loses the in-flight request and the client must re-issue it with a new request ID, so your tools must be <strong>idempotent</strong> or guarded by an idempotency key. Coarse tools ("run_query") are flexible and dangerous; fine tools ("get_pod_logs(namespace, pod, since)") are safe and need more of them. Choose fine; the model is better at composing small tools than you fear, and a narrow tool is the only enforceable permission boundary you have.</p>
+<p><strong>Failure modes to design against.</strong> (1) <em>Confused deputy</em>: the spec requires that proxy servers using static client IDs obtain user consent for each dynamically registered client before forwarding to third-party authorization servers. (2) <em>Token passthrough</em>: "The MCP server MUST NOT pass through the token it received from the MCP client" &mdash; always exchange for a separate upstream token, or your server becomes a universal credential relay. (3) <em>Prompt injection via tool output</em>: a log line, a ticket description, a README is attacker-controlled text that the model will read as instruction. Mitigate structurally &mdash; write tools are separated from read tools, write tools require human approval, and output is wrapped/labelled as data. (4) <em>Audience confusion</em>: servers MUST validate that tokens were issued for them and MUST reject tokens that do not include them in the audience claim. Source: <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener">MCP authorization (2026-07-28)</a>.</p>
+<pre># Sketch: a narrow, auditable tool
+@tool("get_pod_logs", read_only=True)
+def get_pod_logs(namespace: str, pod: str, since_seconds: int = 300) -> str:
+    assert namespace in ALLOWED_NAMESPACES          # allow-list, not regex
+    assert 0 &lt; since_seconds &lt;= 3600                # bounded cost
+    audit.log(actor=ctx.subject, tool="get_pod_logs",
+              args={"ns": namespace, "pod": pod})    # who, what, when — always
+    out = k8s.read_namespaced_pod_log(pod, namespace,
+                                      since_seconds=since_seconds, tail_lines=500)
+    return redact(out)[:200_000]                     # redact secrets, cap tokens</pre>
+<p><strong>Evaluation, security and cost.</strong> Evaluate tools the way you evaluate an API: a golden set of 30&ndash;50 realistic requests with the expected tool call and arguments, run on every change, asserting that the model selects the right tool and that no forbidden tool is ever reachable. Security: PKCE with S256 is mandatory, redirect URIs match exactly, HTTPS everywhere, and tokens are stored securely. Cost: every tool must cap its own output &mdash; an unbounded <code>get_logs</code> will return 40&nbsp;MB and burn your context window and your budget in one call; cap tail lines, cap bytes, and put a per-actor spend limit in front of the whole server. The guardrails are not around the model; they are inside each tool.</p>
+
+</article>
+
 <article class="entry" id="career-2026-12-13">
 <h3>Study plan, Sun 13 Dec 2026 (Week 4, Day 4)</h3>
 <p class="meta">Teacher's note: Sunday, so this is a long one. Two classes (observability with OpenTelemetry and distributed tracing; then secrets management with Vault and the cloud secret stores), two scenarios (a disk-full incident caused by your own telemetry, and a senior-level network saturation and packet-loss investigation), AWS interview practice, two real December incidents from official status pages, AIOps on predictive monitoring, a career lesson on how seniors approach production problems, the full 18-tool recap with deeper blocks on DevSecOps, SRE and FinOps/Platform, an AI Pro lesson on agent architectures, and the weekend revision and assessment at the end. Labs in a sandbox only. Write your own answer before opening any solution.</p>
